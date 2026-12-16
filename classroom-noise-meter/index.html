@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/WebApplication">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google tag (gtag.js) — analytics only; AdSense intentionally omitted on this page -->
+    <script defer src="https://www.googletagmanager.com/gtag/js?id=G-VBFVZM0MP6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-VBFVZM0MP6');
+    </script>
+
+    <title>Free Classroom Noise Meter Online | RealTimeSoundMeter</title>
+    <meta name="title" content="Free Classroom Noise Meter Online | RealTimeSoundMeter">
+    <meta name="description" content="Monitor classroom noise in real time with a free visual noise meter, adjustable sensitivity and a full-screen display. Relative 0–100 scale — not a calibrated dB SPL meter.">
+    <meta name="author" content="RealtimeSoundMeter.org">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://realtimesoundmeter.org/classroom-noise-meter/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://realtimesoundmeter.org/classroom-noise-meter/">
+    <meta property="og:site_name" content="RealTimeSoundMeter">
+    <meta property="og:title" content="Free Classroom Noise Meter Online | RealTimeSoundMeter">
+    <meta property="og:description" content="Projector-friendly classroom volume meter with activity presets, hysteresis, and a relative 0–100 scale. No sign-up.">
+    <meta property="og:image" content="https://realtimesoundmeter.org/apple-touch-icon.svg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://realtimesoundmeter.org/classroom-noise-meter/">
+    <meta name="twitter:title" content="Free Classroom Noise Meter Online">
+    <meta name="twitter:description" content="Visual classroom noise meter for teachers — fullscreen, presets, relative volume.">
+    <meta name="twitter:image" content="https://realtimesoundmeter.org/apple-touch-icon.svg">
+
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="icon" type="image/svg+xml" sizes="32x32" href="../favicon-32x32.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.svg">
+    <link href="/css/style.css" rel="stylesheet">
+
+    <style>
+        .cnm-meter-shell[data-tone="comfortable"] {
+            background: linear-gradient(160deg, #ecfdf5 0%, #ffffff 55%, #f0fdf4 100%);
+            border-color: #6ee7b7;
+        }
+        .cnm-meter-shell[data-tone="getting"] {
+            background: linear-gradient(160deg, #fffbeb 0%, #ffffff 55%, #fef3c7 100%);
+            border-color: #fbbf24;
+        }
+        .cnm-meter-shell[data-tone="loud"] {
+            background: linear-gradient(160deg, #fef2f2 0%, #ffffff 45%, #fee2e2 100%);
+            border-color: #f87171;
+        }
+        .cnm-meter-shell[data-tone="comfortable"] #cnm-level { color: #047857; }
+        .cnm-meter-shell[data-tone="getting"] #cnm-level { color: #b45309; }
+        .cnm-meter-shell[data-tone="loud"] #cnm-level { color: #b91c1c; }
+        .cnm-level-bar-track { background: #e5e7eb; }
+        .cnm-meter-shell[data-tone="comfortable"] #cnm-level-bar { background: #10b981; }
+        .cnm-meter-shell[data-tone="getting"] #cnm-level-bar { background: #f59e0b; }
+        .cnm-meter-shell[data-tone="loud"] #cnm-level-bar { background: #ef4444; }
+        .cnm-preset-active {
+            background: #1d4ed8 !important;
+            color: #fff !important;
+            border-color: #1d4ed8 !important;
+        }
+        .cnm-hide-in-fs { display: none !important; }
+        html.cnm-immersive body > header,
+        html.cnm-immersive body > footer,
+        html.cnm-immersive #cnm-seo,
+        html.cnm-immersive #cnm-shycritters {
+            display: none !important;
+        }
+        html.cnm-immersive #cnm-tool {
+            min-height: 100vh;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            max-width: none !important;
+        }
+        html.cnm-immersive #cnm-exit-immersive {
+            display: inline-flex !important;
+        }
+        #cnm-exit-immersive { display: none; }
+        #cnm-level {
+            font-variant-numeric: tabular-nums;
+            line-height: 0.95;
+            font-size: clamp(4.5rem, 18vw, 9rem);
+        }
+        #cnm-state-label {
+            font-size: clamp(1.5rem, 4.5vw, 2.75rem);
+        }
+        @media (min-aspect-ratio: 4/3) {
+            #cnm-tool .cnm-compact-pad { padding-top: 1rem; padding-bottom: 1rem; }
+        }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Classroom Noise Meter",
+      "url": "https://realtimesoundmeter.org/classroom-noise-meter/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser classroom noise meter with relative volume, activity presets, and fullscreen display. Not a calibrated sound level meter."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this a real decibel (dB SPL) meter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The Classroom Noise Meter uses a relative 0–100 scale for classroom management. It is not a calibrated Class 1/2 sound level meter and should not be used for occupational compliance or legal evidence. For estimated environmental dB readings, use the main Sound Meter on RealTimeSoundMeter.org."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it record students or upload audio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Microphone audio is processed locally in your browser to compute a loudness number and is not recorded, stored, or uploaded. Stopping the meter or leaving the page releases the microphone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use it on a projector or smartboard?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open this page on the computer connected to the display, allow microphone access, pick an activity preset, press Start, then Fullscreen. Place the microphone where it can hear the room, not next to a fan or projector speaker."
+          }
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800 flex flex-col">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-white text-blue-700 px-4 py-2 rounded-lg shadow-lg ring-2 ring-blue-500">Skip to content</a>
+
+    <header class="bg-white shadow-md border-b border-gray-300 relative z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-3">
+                <a href="/" class="flex items-center gap-2">
+                    <img src="../logo.svg" alt="Sound Meter" class="h-10 w-auto sm:h-12">
+                </a>
+                <nav aria-label="Primary" class="hidden md:flex items-center gap-4 text-sm">
+                    <a href="/" class="text-gray-500 hover:text-blue-600 px-2 py-2">Sound Meter</a>
+                    <a href="/classroom-noise-meter/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md font-medium" aria-current="page">Classroom Noise Meter</a>
+                    <a href="/microphone-test/" class="text-gray-500 hover:text-blue-600 px-2 py-2">Mic Test</a>
+                    <a href="/blog/classroom-noise-levels-guide" class="text-gray-500 hover:text-blue-600 px-2 py-2">Classroom Guide</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 text-center mb-1">Classroom Noise Meter</h1>
+            <p class="text-center text-sm text-gray-600 mb-4">Relative volume 0–100 for class management — <strong>not</strong> calibrated dB SPL.</p>
+        </div>
+
+        <section id="cnm-tool" class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pb-6">
+            <div class="cnm-meter-shell cnm-compact-pad rounded-2xl border-2 shadow-xl p-4 sm:p-8" id="cnm-meter-shell" data-tone="comfortable">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="cnm-status-pill" class="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/80 text-gray-600 border border-gray-200">Ready</span>
+                    <p class="text-xs text-gray-500">Relative scale · local mic only</p>
+                </div>
+
+                <div class="flex flex-col items-center text-center mb-4">
+                    <div class="flex items-end gap-3">
+                        <span id="cnm-state-icon" class="text-3xl sm:text-4xl font-black text-gray-500 mb-2" aria-hidden="true">OK</span>
+                        <div id="cnm-level" class="font-black text-emerald-700">0</div>
+                        <span class="text-xl sm:text-2xl font-semibold text-gray-500 mb-3">/ 100</span>
+                    </div>
+                    <p id="cnm-state-label" class="font-extrabold text-gray-900 mt-1">Comfortable</p>
+                    <p class="sr-only" id="cnm-live" aria-live="polite"></p>
+                </div>
+
+                <div class="cnm-level-bar-track h-4 sm:h-5 rounded-full overflow-hidden mb-5" role="presentation">
+                    <div id="cnm-level-bar" class="h-full w-0 transition-[width] duration-150 ease-out rounded-full"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-center mb-4" role="group" aria-label="Activity presets">
+                    <button type="button" data-preset="silent_work" class="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-medium">Silent Work</button>
+                    <button type="button" data-preset="independent_work" class="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-medium">Independent Work</button>
+                    <button type="button" data-preset="partner_work" class="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-medium">Partner Work</button>
+                    <button type="button" data-preset="group_work" class="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-medium">Group Work</button>
+                    <button type="button" data-preset="custom" class="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-medium">Custom</button>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-center mb-4">
+                    <button type="button" id="cnm-start" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm">Start</button>
+                    <button type="button" id="cnm-pause" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Pause</button>
+                    <button type="button" id="cnm-resume" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Resume</button>
+                    <button type="button" id="cnm-stop" class="bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Stop</button>
+                    <button type="button" id="cnm-reset" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold py-3 px-5 rounded-xl">Reset</button>
+                    <button type="button" id="cnm-settings-toggle" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold py-3 px-5 rounded-xl" aria-expanded="false" aria-controls="cnm-settings">Settings</button>
+                    <button type="button" id="cnm-fullscreen" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm">Fullscreen</button>
+                    <button type="button" id="cnm-exit-immersive" class="bg-white border border-gray-300 text-gray-800 font-semibold py-3 px-5 rounded-xl">Exit Fullscreen</button>
+                </div>
+
+                <div id="cnm-error" class="hidden mb-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl p-3" role="alert"></div>
+
+                <div id="cnm-settings" class="hidden mb-4 rounded-xl border border-gray-200 bg-white/90 p-4 text-left">
+                    <h2 class="text-base font-bold text-gray-900 mb-3">Settings</h2>
+                    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                        <label class="block">Comfortable max (0–100)
+                            <input id="cnm-comfortable-max" type="number" min="5" max="90" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </label>
+                        <label class="block">Too loud from (0–100)
+                            <input id="cnm-too-loud-at" type="number" min="10" max="98" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </label>
+                        <label class="block sm:col-span-2">Sensitivity <span id="cnm-sensitivity-val" class="font-mono text-gray-600">1.00</span>
+                            <input id="cnm-sensitivity" type="range" min="0.4" max="2.5" step="0.05" value="1" class="mt-1 w-full">
+                        </label>
+                        <label class="block">Enter Too Loud after (ms)
+                            <input id="cnm-enter-ms" type="number" min="500" max="8000" step="100" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </label>
+                        <label class="block">Recover after (ms)
+                            <input id="cnm-exit-ms" type="number" min="500" max="8000" step="100" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </label>
+                        <label class="flex items-center gap-2 sm:col-span-2">
+                            <input id="cnm-sound-feedback" type="checkbox" class="rounded border-gray-300">
+                            Soft chime when Too Loud (off by default)
+                        </label>
+                    </div>
+                    <div class="mt-4 border-t border-gray-100 pt-3">
+                        <p class="text-sm font-semibold text-gray-900 mb-2">Quick Calibration</p>
+                        <p class="text-xs text-gray-600 mb-2">Start the meter, sample a quiet background, then normal classroom talking. We suggest Custom thresholds for this device.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="cnm-cal-ambient" class="px-3 py-2 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 font-medium">1. Sample background</button>
+                            <button type="button" id="cnm-cal-speech" class="px-3 py-2 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 font-medium">2. Sample talking</button>
+                        </div>
+                        <p id="cnm-cal-status" class="text-xs text-gray-600 mt-2"></p>
+                    </div>
+                    <button type="button" id="cnm-save-settings" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl">Save settings</button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3">
+                        <p class="text-xs text-gray-500 uppercase tracking-wide">Session</p>
+                        <p id="cnm-stat-session" class="text-lg font-bold tabular-nums">0:00</p>
+                    </div>
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3">
+                        <p class="text-xs text-gray-500 uppercase tracking-wide">Comfortable time</p>
+                        <p id="cnm-stat-comfortable" class="text-lg font-bold tabular-nums">0:00</p>
+                    </div>
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3 col-span-2 sm:col-span-1">
+                        <p class="text-xs text-gray-500 uppercase tracking-wide">Within target</p>
+                        <p id="cnm-stat-within" class="text-lg font-bold tabular-nums">0%</p>
+                    </div>
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3">
+                        <p class="text-xs text-gray-500">Comfortable share</p>
+                        <p id="cnm-stat-share-comfortable" class="font-semibold tabular-nums">0%</p>
+                    </div>
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3">
+                        <p class="text-xs text-gray-500">Getting Loud share</p>
+                        <p id="cnm-stat-share-getting" class="font-semibold tabular-nums">0%</p>
+                    </div>
+                    <div class="rounded-xl bg-white/80 border border-gray-200 p-3">
+                        <p class="text-xs text-gray-500">Too Loud share</p>
+                        <p id="cnm-stat-share-loud" class="font-semibold tabular-nums">0%</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside id="cnm-shycritters" class="hidden max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pb-4">
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+                <p class="font-semibold mb-1">Looking for a playful way to encourage a quieter classroom?</p>
+                <p class="mb-2">Try ShyCritters, where friendly creatures appear when the room is quiet.</p>
+                <a data-shy-link href="https://shycritters.com/?utm_source=realtimesoundmeter&amp;utm_medium=referral&amp;utm_campaign=classroom_noise_meter" target="_blank" rel="noopener noreferrer" class="text-emerald-800 font-semibold underline">Visit ShyCritters →</a>
+            </div>
+        </aside>
+
+        <article id="cnm-seo" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 prose prose-sm sm:prose-base text-gray-700">
+            <h2 class="text-xl font-bold text-gray-900">How to use this classroom noise meter</h2>
+            <ol class="list-decimal pl-5 space-y-2 text-sm sm:text-base">
+                <li>Open this page on the computer connected to your projector or smartboard.</li>
+                <li>Choose an activity preset (or Custom), then press <strong>Start</strong> and allow the microphone.</li>
+                <li>Place the device where it can hear the whole room — not beside a fan, open window, or projector speaker.</li>
+                <li>Press <strong>Fullscreen</strong> so students can see the status from the back row.</li>
+                <li>Press <strong>Stop</strong> when class ends to release the microphone.</li>
+            </ol>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">Activity presets</h2>
+            <p class="text-sm sm:text-base">Presets set starting thresholds on a <strong>relative 0–100</strong> scale. They are teaching aids, not regulatory limits. Adjust sensitivity or run Quick Calibration if your laptop mic is unusually quiet or hot.</p>
+            <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base">
+                <li><strong>Silent Work</strong> — tests, quiet reading.</li>
+                <li><strong>Independent Work</strong> — solo desks, low murmur.</li>
+                <li><strong>Partner Work</strong> — paired discussion.</li>
+                <li><strong>Group Work</strong> — lively collaboration.</li>
+                <li><strong>Custom</strong> — your saved thresholds and sensitivity.</li>
+            </ul>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">Quick Calibration</h2>
+            <p class="text-sm sm:text-base">Optional: while listening, sample a quiet background, then normal talking for the activity you want. The tool suggests Comfortable / Too Loud cutoffs for <em>this device</em> and saves them as Custom. Recalibrate if you change rooms or microphones.</p>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">Projector and Chromebook tips</h2>
+            <p class="text-sm sm:text-base">Works in modern Chrome, Edge, Safari, and Firefox. On managed Chromebooks, microphone permission may need IT approval. If the board has no mic, run the meter on a laptop and mirror the screen. Prefer landscape 16:9 or 4:3; the large number and status words remain readable without relying on color alone.</p>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">Privacy</h2>
+            <p class="text-sm sm:text-base">Audio is processed locally to produce a loudness number and is discarded immediately. We do not record students, upload audio, or keep per-second volume history. Session totals stay in memory until you reset or leave. Settings (thresholds, sensitivity) can be saved in your browser’s local storage only. See our <a href="/privacy.html" class="text-blue-700 underline">Privacy Policy</a>.</p>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">Related tools</h2>
+            <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base">
+                <li><a href="/" class="text-blue-700 underline">Online Sound Meter</a> — estimated environmental dB for awareness (still not a Class 1 meter).</li>
+                <li><a href="/blog/classroom-noise-levels-guide" class="text-blue-700 underline">Classroom noise levels guide</a> — typical ranges and learning impact.</li>
+                <li><a href="/microphone-test/" class="text-blue-700 underline">Microphone Test</a> — check that the browser can hear your mic.</li>
+            </ul>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">FAQ</h2>
+            <h3 class="text-base font-semibold text-gray-900">Is this a real decibel (dB SPL) meter?</h3>
+            <p class="text-sm sm:text-base">No. It uses a relative 0–100 scale for classroom management. For estimated dB-style readings, use the main Sound Meter — and treat both as non-certified estimates.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">Why doesn’t the status flip on every cough?</h3>
+            <p class="text-sm sm:text-base">Hysteresis requires noise to stay above the Too Loud line for a short time (shorter if it is far above). Recovery also waits briefly so the display stays calm for students.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">Do paused or background tabs count toward stats?</h3>
+            <p class="text-sm sm:text-base">No. Session statistics pause while the meter is paused, the tab is in the background, or samples are invalid.</p>
+        </article>
+    </main>
+
+    <footer class="bg-gray-900 text-white mt-4">
+        <div class="max-w-7xl mx-auto px-4 py-8 text-sm">
+            <div class="flex flex-wrap gap-4 justify-center mb-4">
+                <a href="/" class="hover:text-blue-400">Sound Meter</a>
+                <a href="/classroom-noise-meter/" class="hover:text-blue-400">Classroom Noise Meter</a>
+                <a href="/blog/classroom-noise-levels-guide" class="hover:text-blue-400">Classroom Guide</a>
+                <a href="/privacy.html" class="hover:text-blue-400">Privacy</a>
+                <a href="/methodology.html" class="hover:text-blue-400">Methodology</a>
+            </div>
+            <p class="text-center text-xs text-gray-500">© 2026 RealtimeSoundMeter.org · Classroom tool for awareness, not compliance measurements.</p>
+        </div>
+    </footer>
+
+    <script src="../js/classroom-noise-core.js"></script>
+    <script src="../js/classroom-noise-meter.js"></script>
+</body>
+</html>

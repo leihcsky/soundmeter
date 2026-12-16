@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install
+        run: npm install
+      - name: Unit tests
+        run: npm test
+      - name: Tailwind build
+        run: npm run build
+      - name: Classroom page smoke
+        run: |
+          test -f classroom-noise-meter/index.html
+          test -f js/classroom-noise-core.js
+          test -f js/classroom-noise-meter.js
+          grep -q 'Classroom Noise Meter' classroom-noise-meter/index.html
+          grep -q 'adsbygoogle' classroom-noise-meter/index.html && exit 1 || true
+          grep -q 'classroom-noise-meter/' sitemap.xml
