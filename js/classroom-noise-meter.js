@@ -18,6 +18,7 @@
     var state = {
         running: false,
         paused: false,
+        demo: false,
         stream: null,
         audioContext: null,
         analyser: null,
@@ -39,7 +40,8 @@
         lastTickLevel: 0,
         calibrating: null,
         calSamples: [],
-        lastChimeAt: 0
+        lastChimeAt: 0,
+        resuming: false
     };
 
     var el = {};
@@ -196,11 +198,16 @@
         state.lastTs = ts;
         if (dt > 250) dt = 250;
 
-        var rms = computeRms();
-        var relative = Core.rmsToRelative(rms, state.sensitivity);
-        if (!Core.isValidSample(rms, relative)) return;
+        var relative;
+        if (state.demo) {
+            relative = demoLevelAt(ts);
+        } else {
+            var rms = computeRms();
+            relative = Core.rmsToRelative(rms, state.sensitivity);
+            if (!Core.isValidSample(rms, relative)) return;
+        }
 
-        state.smooth = Core.smoothLevel(state.smooth, relative, 0.28);
+        state.smooth = Core.smoothLevel(state.smooth, relative, state.demo ? 0.45 : 0.28);
 
         if (state.calibrating) {
             state.calSamples.push(state.smooth);
@@ -222,49 +229,72 @@
         maybeChime(state.hyst.state);
     }
 
+    /** Simulated relative level for Demo mode (never uses the microphone). */
+    function demoLevelAt(ts) {
+        var t = (ts || 0) / 1000;
+        var base = 28 + 18 * Math.sin(t * 0.55) + 10 * Math.sin(t * 1.4);
+        var spike = (Math.sin(t * 0.22) > 0.88) ? 32 : 0;
+        return Core.clamp(base + spike, 5, 95);
+    }
+
+    function micErrorMessage(err) {
+        var name = err && err.name;
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            return 'Microphone permission was denied. Allow the mic for this site, then press Start — or use Try Demo to preview the display (simulated, not a real mic).';
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            return 'No microphone was found. Plug in a mic, or use Try Demo to preview the display (simulated, not a real mic).';
+        }
+        if (name === 'NotReadableError') {
+            return 'The microphone is busy or disconnected. Close other apps using the mic, then try again — or use Try Demo.';
+        }
+        return 'Could not start the microphone. Check permissions, try another browser, or use Try Demo (simulated).';
+    }
+
+    async function acquireMic() {
+        var stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+            }
+        });
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        var audioContext = new Ctx();
+        var analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0;
+        var source = audioContext.createMediaStreamSource(stream);
+        source.connect(analyser);
+
+        state.stream = stream;
+        state.audioContext = audioContext;
+        state.analyser = analyser;
+        state.dataArray = new Float32Array(analyser.fftSize);
+
+        stream.getTracks().forEach(function (track) {
+            track.addEventListener('ended', function () {
+                if (!state.running || state.demo || state.paused) return;
+                setError('The microphone disconnected. Mic is released. Press Resume to reconnect, or Stop.');
+                pauseInternal(true);
+            });
+        });
+    }
+
     async function startCapture() {
         setError('');
         if (!supportCheck()) return;
+        if (state.running) return;
 
         try {
-            state.stream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: false,
-                    noiseSuppression: false,
-                    autoGainControl: false
-                }
-            });
+            await acquireMic();
         } catch (err) {
-            var name = err && err.name;
-            if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-                setError('Microphone permission was denied. Allow the mic for this site in browser settings, then press Start again.');
-            } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-                setError('No microphone was found. Plug in a mic or use a device with a built-in microphone.');
-            } else if (name === 'NotReadableError') {
-                setError('The microphone is busy or disconnected. Close other apps using the mic, then try again.');
-            } else {
-                setError('Could not start the microphone. Check permissions and try another browser.');
-            }
+            setError(micErrorMessage(err));
             track('classroom_stop', { reason: 'permission_or_device_error' });
             return;
         }
 
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        state.audioContext = new Ctx();
-        state.analyser = state.audioContext.createAnalyser();
-        state.analyser.fftSize = 2048;
-        state.analyser.smoothingTimeConstant = 0;
-        var source = state.audioContext.createMediaStreamSource(state.stream);
-        source.connect(state.analyser);
-        state.dataArray = new Float32Array(state.analyser.fftSize);
-
-        state.stream.getTracks().forEach(function (track) {
-            track.addEventListener('ended', function () {
-                setError('The microphone disconnected. Press Stop, then Start to reconnect.');
-                pauseInternal(true);
-            });
-        });
-
+        state.demo = false;
         state.running = true;
         state.paused = false;
         state.smooth = null;
@@ -272,7 +302,23 @@
         state.lastTs = 0;
         if (!state.raf) state.raf = requestAnimationFrame(tick);
         syncControls();
-        track('classroom_start', { preset: state.presetId });
+        track('classroom_start', { preset: state.presetId, mode: 'live' });
+    }
+
+    function startDemo() {
+        setError('');
+        if (state.running) return;
+
+        stopTracks();
+        state.demo = true;
+        state.running = true;
+        state.paused = false;
+        state.smooth = null;
+        state.hyst = Core.createHysteresisState();
+        state.lastTs = 0;
+        if (!state.raf) state.raf = requestAnimationFrame(tick);
+        syncControls();
+        track('classroom_start', { preset: state.presetId, mode: 'demo' });
     }
 
     function stopTracks() {
@@ -293,7 +339,9 @@
     function stopAll(trackEvent) {
         state.running = false;
         state.paused = false;
+        state.demo = false;
         state.calibrating = null;
+        state.resuming = false;
         stopTracks();
         if (state.raf) {
             cancelAnimationFrame(state.raf);
@@ -305,16 +353,40 @@
     }
 
     function pauseInternal(fromDevice) {
-        if (!state.running) return;
+        if (!state.running || state.paused) return;
         state.paused = true;
+        state.calibrating = null;
+        // Release the microphone while paused (privacy + device free for other apps).
+        if (!state.demo) {
+            stopTracks();
+        }
         syncControls();
         if (fromDevice) return;
     }
 
-    function resumeInternal() {
-        if (!state.running) return;
-        state.paused = false;
-        state.lastTs = 0;
+    async function resumeInternal() {
+        if (!state.running || !state.paused || state.resuming) return;
+
+        if (state.demo) {
+            state.paused = false;
+            state.lastTs = 0;
+            syncControls();
+            return;
+        }
+
+        setError('');
+        if (!supportCheck()) return;
+
+        state.resuming = true;
+        syncControls();
+        try {
+            await acquireMic();
+            state.paused = false;
+            state.lastTs = 0;
+        } catch (err) {
+            setError(micErrorMessage(err));
+        }
+        state.resuming = false;
         syncControls();
     }
 
@@ -328,21 +400,31 @@
 
     function syncControls() {
         var idle = !state.running;
-        if (el.btnStart) el.btnStart.disabled = state.running;
+        if (el.btnStart) el.btnStart.disabled = state.running || state.resuming;
+        if (el.btnDemo) el.btnDemo.disabled = state.running || state.resuming;
         if (el.btnPause) {
-            el.btnPause.disabled = idle || state.paused;
+            el.btnPause.disabled = idle || state.paused || state.resuming;
             el.btnPause.classList.toggle('hidden', state.paused && state.running);
         }
         if (el.btnResume) {
-            el.btnResume.disabled = idle || !state.paused;
+            el.btnResume.disabled = idle || !state.paused || state.resuming;
             el.btnResume.classList.toggle('hidden', !(state.running && state.paused));
+            el.btnResume.textContent = state.resuming ? 'Reconnecting…' : 'Resume';
         }
-        if (el.btnStop) el.btnStop.disabled = idle;
+        if (el.btnStop) el.btnStop.disabled = idle && !state.resuming;
         if (el.statusPill) {
             var text = 'Ready';
-            if (state.running && state.paused) text = 'Paused';
+            if (state.resuming) text = 'Reconnecting mic';
+            else if (state.running && state.paused && state.demo) text = 'Demo · Paused';
+            else if (state.running && state.paused) text = 'Paused · Mic off';
+            else if (state.running && state.demo) text = 'Demo · Simulated';
             else if (state.running) text = 'Listening';
             el.statusPill.textContent = text;
+        }
+        if (el.scaleNote) {
+            el.scaleNote.textContent = state.demo
+                ? 'DEMO — simulated levels · not a real microphone'
+                : 'Relative scale · local mic only · Pause releases mic';
         }
     }
 
@@ -439,8 +521,12 @@
     }
 
     function startCalibration(phase) {
+        if (state.demo) {
+            setError('Quick Calibration needs a real microphone. Press Stop, then Start with mic access.');
+            return;
+        }
         if (!state.running || state.paused) {
-            setError('Start the meter first, then run Quick Calibration.');
+            setError('Start the meter first, then run Quick Calibration. (Pause releases the mic — Resume before calibrating.)');
             return;
         }
         state.calibrating = phase;
@@ -496,6 +582,7 @@
         el.errorBox = $('cnm-error');
         el.statusPill = $('cnm-status-pill');
         el.btnStart = $('cnm-start');
+        el.btnDemo = $('cnm-demo');
         el.btnPause = $('cnm-pause');
         el.btnResume = $('cnm-resume');
         el.btnStop = $('cnm-stop');
@@ -503,6 +590,7 @@
         el.btnSettings = $('cnm-settings-toggle');
         el.btnFullscreen = $('cnm-fullscreen');
         el.settingsPanel = $('cnm-settings');
+        el.scaleNote = $('cnm-scale-note');
         el.inputComfortable = $('cnm-comfortable-max');
         el.inputTooLoud = $('cnm-too-loud-at');
         el.inputSensitivity = $('cnm-sensitivity');
@@ -524,6 +612,7 @@
         el.btnExitImmersive = $('cnm-exit-immersive');
 
         if (el.btnStart) el.btnStart.addEventListener('click', function () { startCapture(); });
+        if (el.btnDemo) el.btnDemo.addEventListener('click', function () { startDemo(); });
         if (el.btnPause) el.btnPause.addEventListener('click', function () { pauseInternal(false); });
         if (el.btnResume) el.btnResume.addEventListener('click', function () { resumeInternal(); });
         if (el.btnStop) el.btnStop.addEventListener('click', function () { stopAll(true); });

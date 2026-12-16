@@ -15,7 +15,7 @@
 
     <title>Free Classroom Noise Meter Online | RealTimeSoundMeter</title>
     <meta name="title" content="Free Classroom Noise Meter Online | RealTimeSoundMeter">
-    <meta name="description" content="Monitor classroom noise in real time with a free visual noise meter, adjustable sensitivity and a full-screen display. Relative 0–100 scale — not a calibrated dB SPL meter.">
+    <meta name="description" content="Free classroom noise meter for teachers — real-time visual levels, activity presets, and fullscreen for projectors. No install. Relative 0–100 scale, not a calibrated dB meter.">
     <meta name="author" content="RealtimeSoundMeter.org">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://realtimesoundmeter.org/classroom-noise-meter/">
@@ -25,13 +25,13 @@
     <meta property="og:url" content="https://realtimesoundmeter.org/classroom-noise-meter/">
     <meta property="og:site_name" content="RealTimeSoundMeter">
     <meta property="og:title" content="Free Classroom Noise Meter Online | RealTimeSoundMeter">
-    <meta property="og:description" content="Projector-friendly classroom volume meter with activity presets, hysteresis, and a relative 0–100 scale. No sign-up.">
+    <meta property="og:description" content="Projector-ready classroom noise meter for teachers. Activity presets, fullscreen display, no install or sign-up. Relative volume — not calibrated dB SPL.">
     <meta property="og:image" content="https://realtimesoundmeter.org/apple-touch-icon.svg">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://realtimesoundmeter.org/classroom-noise-meter/">
     <meta name="twitter:title" content="Free Classroom Noise Meter Online">
-    <meta name="twitter:description" content="Visual classroom noise meter for teachers — fullscreen, presets, relative volume.">
+    <meta name="twitter:description" content="Classroom noise meter for teachers — fullscreen, presets, no install. Relative volume for class management.">
     <meta name="twitter:image" content="https://realtimesoundmeter.org/apple-touch-icon.svg">
 
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -40,6 +40,46 @@
     <link href="/css/style.css" rel="stylesheet">
 
     <style>
+        #nav-hearing-panel,
+        #nav-audio-panel {
+            min-width: 17rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.14s ease, visibility 0.14s ease;
+        }
+        #nav-hearing-wrap:focus-within #nav-hearing-panel,
+        #nav-audio-wrap:focus-within #nav-audio-panel {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #nav-hearing-wrap:focus-within #nav-hearing-btn,
+        #nav-audio-wrap:focus-within #nav-audio-btn {
+            color: #2563eb;
+            background-color: #eff6ff;
+        }
+        #nav-hearing-wrap:focus-within #nav-hearing-chevron,
+        #nav-audio-wrap:focus-within #nav-audio-chevron {
+            transform: rotate(180deg);
+        }
+        @media (hover: hover) {
+            #nav-hearing-wrap:hover #nav-hearing-panel,
+            #nav-audio-wrap:hover #nav-audio-panel {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+            #nav-hearing-wrap:hover #nav-hearing-btn,
+            #nav-audio-wrap:hover #nav-audio-btn {
+                color: #2563eb;
+                background-color: #eff6ff;
+            }
+            #nav-hearing-wrap:hover #nav-hearing-chevron,
+            #nav-audio-wrap:hover #nav-audio-chevron {
+                transform: rotate(180deg);
+            }
+        }
         .cnm-meter-shell[data-tone="comfortable"] {
             background: linear-gradient(160deg, #ecfdf5 0%, #ffffff 55%, #f0fdf4 100%);
             border-color: #6ee7b7;
@@ -67,6 +107,7 @@
         .cnm-hide-in-fs { display: none !important; }
         html.cnm-immersive body > header,
         html.cnm-immersive body > footer,
+        html.cnm-immersive #mobile-menu,
         html.cnm-immersive #cnm-seo,
         html.cnm-immersive #cnm-shycritters {
             display: none !important;
@@ -103,7 +144,7 @@
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "Any",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Free browser classroom noise meter with relative volume, activity presets, and fullscreen display. Not a calibrated sound level meter."
+      "description": "Free browser classroom noise meter for teachers with relative volume, activity presets, and fullscreen projector display. Not a calibrated sound level meter."
     }
     </script>
     <script type="application/ld+json">
@@ -121,6 +162,14 @@
         },
         {
           "@type": "Question",
+          "name": "How is this different from a regular sound or decibel meter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A typical sound meter aims for estimated environmental dB. This classroom noise meter is built for teachers: large on-screen status, activity presets (silent work through group work), and fullscreen for projectors so the whole class can see the level. Use the main Sound Meter when you want a dB-style estimate; use this page when you want a visual classroom volume cue."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Does it record students or upload audio?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -129,10 +178,18 @@
         },
         {
           "@type": "Question",
-          "name": "How do I use it on a projector or smartboard?",
+          "name": "How do I use it on a projector, smartboard, or Chromebook?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open this page on the computer connected to the display, allow microphone access, pick an activity preset, press Start, then Fullscreen. Place the microphone where it can hear the room, not next to a fan or projector speaker."
+            "text": "Open this page on the computer connected to the display, allow microphone access, pick an activity preset, press Start, then Fullscreen. Place the microphone where it can hear the room, not next to a fan or projector speaker. On managed Chromebooks, microphone permission may need IT approval. If the board has no mic, run the meter on a laptop and mirror the screen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it free? Do I need to download an app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, it is free to use in a modern browser. There is no app download and no account required. You only need to allow microphone access while the meter is running."
           }
         }
       ]
@@ -144,31 +201,174 @@
 
     <header class="bg-white shadow-md border-b border-gray-300 relative z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center py-3">
-                <a href="/" class="flex items-center gap-2">
-                    <img src="../logo.svg" alt="Sound Meter" class="h-10 w-auto sm:h-12">
-                </a>
-                <nav aria-label="Primary" class="hidden md:flex items-center gap-4 text-sm">
-                    <a href="/" class="text-gray-500 hover:text-blue-600 px-2 py-2">Sound Meter</a>
-                    <a href="/classroom-noise-meter/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md font-medium" aria-current="page">Classroom Noise Meter</a>
-                    <a href="/microphone-test/" class="text-gray-500 hover:text-blue-600 px-2 py-2">Mic Test</a>
-                    <a href="/blog/classroom-noise-levels-guide" class="text-gray-500 hover:text-blue-600 px-2 py-2">Classroom Guide</a>
+            <div class="flex justify-between items-center h-16 relative">
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <a href="/" class="flex items-center gap-2">
+                        <img src="../logo.svg" alt="Sound Meter" class="h-10 w-auto sm:h-12">
+                    </a>
+                </div>
+
+                <nav aria-label="Primary" class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        Home
+                    </a>
+                    <div class="relative" id="nav-hearing-wrap">
+                        <button type="button" id="nav-hearing-btn" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-hearing-panel">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                            Hearing
+                            <svg id="nav-hearing-chevron" class="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-hearing-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-hearing-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/online-hearing-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online hearing test</a>
+                                <a href="/hearing-age-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Hearing age test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative" id="nav-audio-wrap">
+                        <button type="button" id="nav-audio-btn" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-audio-panel" aria-current="page">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                            Audio Tools
+                            <svg id="nav-audio-chevron" class="w-4 h-4 shrink-0 text-blue-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-audio-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-audio-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/classroom-noise-meter/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-blue-600 bg-blue-50 font-semibold" aria-current="page">Classroom Noise Meter</a>
+                                <a href="/tone-generator/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online Tone Generator</a>
+                                <a href="/microphone-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Microphone Test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="/speaker-test-tones/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        Speaker Test
+                    </a>
+                    <a href="/blog/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                        Blog
+                    </a>
+                    <div class="relative inline-block text-left group">
+                        <button type="button" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm px-3 py-1.5 sm:px-4 sm:py-2 bg-white text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
+                            <svg class="mr-1.5 h-4 w-4 sm:h-5 sm:w-5 text-gray-500 group-hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span class="hidden sm:inline">English</span>
+                            <span class="sm:hidden">EN</span>
+                            <svg class="ml-1.5 -mr-1 h-3 w-3 sm:h-4 sm:w-4 text-gray-400 group-hover:text-blue-500 transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div role="menu" class="origin-top-right absolute right-0 mt-2 w-40 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform group-hover:translate-y-0 group-focus-within:translate-y-0 translate-y-2 z-50 overflow-hidden">
+                            <div class="py-1">
+                                <a role="menuitem" href="/" class="flex items-center px-4 py-3 text-sm text-blue-600 bg-blue-50 font-semibold transition-colors"><span>English</span></a>
+                                <a role="menuitem" href="/hu/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Magyar</span></a>
+                                <a role="menuitem" href="/el/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Ελληνικά</span></a>
+                                <a role="menuitem" href="/ru/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Русский</span></a>
+                                <a role="menuitem" href="/sv/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Svenska</span></a>
+                                <a role="menuitem" href="/fr/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Français</span></a>
+                                <a role="menuitem" href="/de/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Deutsch</span></a>
+                                <a role="menuitem" href="/es/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Español</span></a>
+                                <a role="menuitem" href="/ja/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>日本語</span></a>
+                                <a role="menuitem" href="/cn/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>简体中文</span></a>
+                                <a role="menuitem" href="/ko/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>한국어</span></a>
+                                <a role="menuitem" href="/pt/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Português (BR)</span></a>
+                                <a role="menuitem" href="/it/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Italiano</span></a>
+                                <a role="menuitem" href="/id/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Bahasa Indonesia</span></a>
+                                <a role="menuitem" href="/tr/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Türkçe</span></a>
+                                <a role="menuitem" href="/ar/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>العربية</span></a>
+                            </div>
+                        </div>
+                    </div>
                 </nav>
+
+                <div class="flex items-center gap-2 md:hidden">
+                    <div class="relative inline-block text-left">
+                        <button id="mobileLangBtn" type="button" aria-label="Select language" aria-haspopup="menu" aria-controls="mobileLangDropdown" aria-expanded="false" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm p-3 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </button>
+                        <div id="mobileLangDropdown" role="menu" class="origin-top-right absolute right-0 mt-2 w-40 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden z-50 overflow-hidden">
+                            <div class="py-1">
+                                <a role="menuitem" href="/" class="flex items-center px-4 py-3 text-sm text-blue-600 bg-blue-50 font-semibold transition-colors"><span>English</span></a>
+                                <a role="menuitem" href="/hu/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Magyar</span></a>
+                                <a role="menuitem" href="/el/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Ελληνικά</span></a>
+                                <a role="menuitem" href="/ru/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Русский</span></a>
+                                <a role="menuitem" href="/sv/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Svenska</span></a>
+                                <a role="menuitem" href="/fr/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Français</span></a>
+                                <a role="menuitem" href="/de/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Deutsch</span></a>
+                                <a role="menuitem" href="/es/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Español</span></a>
+                                <a role="menuitem" href="/ja/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>日本語</span></a>
+                                <a role="menuitem" href="/cn/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>简体中文</span></a>
+                                <a role="menuitem" href="/ko/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>한국어</span></a>
+                                <a role="menuitem" href="/pt/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Português (BR)</span></a>
+                                <a role="menuitem" href="/it/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Italiano</span></a>
+                                <a role="menuitem" href="/id/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Bahasa Indonesia</span></a>
+                                <a role="menuitem" href="/tr/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>Türkçe</span></a>
+                                <a role="menuitem" href="/ar/" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"><span>العربية</span></a>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" class="text-gray-700 hover:text-gray-900 rounded-full p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
+    <div id="mobile-menu" role="navigation" aria-label="Mobile" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+        <div class="px-2 pt-2 pb-3 space-y-1">
+            <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">
+                <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Home
+            </a>
+            <details class="group mobile-nav-hearing">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 marker:content-none [&::-webkit-details-marker]:hidden">
+                    <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                    Hearing
+                    <svg class="ml-auto w-4 h-4 shrink-0 text-gray-400 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/online-hearing-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online hearing test</a>
+                    <a href="/hearing-age-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Hearing age test</a>
+                </div>
+            </details>
+            <details class="group mobile-nav-audio" id="mobile-nav-audio-wrap" open>
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50 marker:content-none [&::-webkit-details-marker]:hidden">
+                    <svg class="w-5 h-5 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                    Audio Tools
+                    <svg class="ml-auto w-4 h-4 shrink-0 text-gray-400 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/classroom-noise-meter/" class="block py-2 text-sm font-medium text-blue-600 font-semibold" aria-current="page">Classroom Noise Meter</a>
+                    <a href="/tone-generator/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online Tone Generator</a>
+                    <a href="/microphone-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Microphone Test</a>
+                </div>
+            </details>
+            <a href="/speaker-test-tones/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">
+                <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                Speaker Test
+            </a>
+            <a href="/blog/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">
+                <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                Blog
+            </a>
+        </div>
+    </div>
+
     <main id="main-content" class="flex-1">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 text-center mb-1">Classroom Noise Meter</h1>
-            <p class="text-center text-sm text-gray-600 mb-4">Relative volume 0–100 for class management — <strong>not</strong> calibrated dB SPL.</p>
+            <p class="text-center text-sm sm:text-base text-gray-600 mb-4 max-w-2xl mx-auto">Free visual noise meter for teachers — activity presets and fullscreen for projectors so the whole class can see the classroom noise level. Relative 0–100 scale for management, <strong>not</strong> calibrated dB SPL.</p>
         </div>
 
         <section id="cnm-tool" class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pb-6">
             <div class="cnm-meter-shell cnm-compact-pad rounded-2xl border-2 shadow-xl p-4 sm:p-8" id="cnm-meter-shell" data-tone="comfortable">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span id="cnm-status-pill" class="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/80 text-gray-600 border border-gray-200">Ready</span>
-                    <p class="text-xs text-gray-500">Relative scale · local mic only</p>
+                    <p id="cnm-scale-note" class="text-xs text-gray-500">Relative scale · local mic only</p>
                 </div>
 
                 <div class="flex flex-col items-center text-center mb-4">
@@ -195,6 +395,7 @@
 
                 <div class="flex flex-wrap gap-2 justify-center mb-4">
                     <button type="button" id="cnm-start" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm">Start</button>
+                    <button type="button" id="cnm-demo" class="bg-white border border-dashed border-gray-400 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-5 rounded-xl">Try Demo</button>
                     <button type="button" id="cnm-pause" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Pause</button>
                     <button type="button" id="cnm-resume" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Resume</button>
                     <button type="button" id="cnm-stop" class="bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-5 rounded-xl shadow-sm disabled:opacity-40" disabled>Stop</button>
@@ -279,13 +480,17 @@
         </aside>
 
         <article id="cnm-seo" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 prose prose-sm sm:prose-base text-gray-700">
-            <h2 class="text-xl font-bold text-gray-900">How to use this classroom noise meter</h2>
+            <h2 class="text-xl font-bold text-gray-900">Why use a classroom noise meter?</h2>
+            <p class="text-sm sm:text-base">Teachers use a classroom noise meter to keep volume visible during lessons—not to certify occupational dB. This free online tool shows a large relative level (0–100) and clear status words: <strong>Comfortable</strong>, <strong>Getting Loud</strong>, and <strong>Too Loud</strong>, so students can self-correct from the back of the room. Pick an activity preset for silent work, independent work, partner talk, or group work, then open fullscreen on a projector or smartboard. For typical classroom noise level ranges and learning impact, see our <a href="/blog/classroom-noise-levels-guide" class="text-blue-700 underline">classroom noise levels guide</a>.</p>
+
+            <h2 class="text-xl font-bold text-gray-900 mt-8">How to use this classroom noise meter</h2>
             <ol class="list-decimal pl-5 space-y-2 text-sm sm:text-base">
                 <li>Open this page on the computer connected to your projector or smartboard.</li>
                 <li>Choose an activity preset (or Custom), then press <strong>Start</strong> and allow the microphone.</li>
                 <li>Place the device where it can hear the whole room — not beside a fan, open window, or projector speaker.</li>
                 <li>Press <strong>Fullscreen</strong> so students can see the status from the back row.</li>
-                <li>Press <strong>Stop</strong> when class ends to release the microphone.</li>
+                <li><strong>Pause</strong> releases the microphone (Resume will ask for mic access again). <strong>Stop</strong> ends the session and also releases the mic.</li>
+                <li>No mic or denied permission? Use <strong>Try Demo</strong> to preview the display — it is clearly marked as simulated and never uses the microphone.</li>
             </ol>
 
             <h2 class="text-xl font-bold text-gray-900 mt-8">Activity presets</h2>
@@ -302,7 +507,7 @@
             <p class="text-sm sm:text-base">Optional: while listening, sample a quiet background, then normal talking for the activity you want. The tool suggests Comfortable / Too Loud cutoffs for <em>this device</em> and saves them as Custom. Recalibrate if you change rooms or microphones.</p>
 
             <h2 class="text-xl font-bold text-gray-900 mt-8">Projector and Chromebook tips</h2>
-            <p class="text-sm sm:text-base">Works in modern Chrome, Edge, Safari, and Firefox. On managed Chromebooks, microphone permission may need IT approval. If the board has no mic, run the meter on a laptop and mirror the screen. Prefer landscape 16:9 or 4:3; the large number and status words remain readable without relying on color alone.</p>
+            <p class="text-sm sm:text-base">Works in modern Chrome, Edge, Safari, and Firefox — no app download. On managed Chromebooks, microphone permission may need IT approval. If the board has no mic, run the meter on a laptop and mirror the screen. Prefer landscape 16:9 or 4:3; the large number and status words remain readable without relying on color alone.</p>
 
             <h2 class="text-xl font-bold text-gray-900 mt-8">Privacy</h2>
             <p class="text-sm sm:text-base">Audio is processed locally to produce a loudness number and is discarded immediately. We do not record students, upload audio, or keep per-second volume history. Session totals stay in memory until you reset or leave. Settings (thresholds, sensitivity) can be saved in your browser’s local storage only. See our <a href="/privacy.html" class="text-blue-700 underline">Privacy Policy</a>.</p>
@@ -316,27 +521,122 @@
 
             <h2 class="text-xl font-bold text-gray-900 mt-8">FAQ</h2>
             <h3 class="text-base font-semibold text-gray-900">Is this a real decibel (dB SPL) meter?</h3>
-            <p class="text-sm sm:text-base">No. It uses a relative 0–100 scale for classroom management. For estimated dB-style readings, use the main Sound Meter — and treat both as non-certified estimates.</p>
-            <h3 class="text-base font-semibold text-gray-900 mt-4">Why doesn’t the status flip on every cough?</h3>
-            <p class="text-sm sm:text-base">Hysteresis requires noise to stay above the Too Loud line for a short time (shorter if it is far above). Recovery also waits briefly so the display stays calm for students.</p>
-            <h3 class="text-base font-semibold text-gray-900 mt-4">Do paused or background tabs count toward stats?</h3>
-            <p class="text-sm sm:text-base">No. Session statistics pause while the meter is paused, the tab is in the background, or samples are invalid.</p>
+            <p class="text-sm sm:text-base">No. The Classroom Noise Meter uses a relative 0–100 scale for classroom management. It is not a calibrated Class 1/2 sound level meter and should not be used for occupational compliance or legal evidence. For estimated environmental dB readings, use the <a href="/" class="text-blue-700 underline">main Sound Meter</a> — and treat both as non-certified estimates.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">How is this different from a regular sound or decibel meter?</h3>
+            <p class="text-sm sm:text-base">A typical sound meter aims for estimated environmental dB. This classroom noise meter is built for teachers: large on-screen status, activity presets (silent work through group work), and fullscreen for projectors so the whole class can see the level. Use the main Sound Meter when you want a dB-style estimate; use this page when you want a visual classroom volume cue.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">Does it record students or upload audio?</h3>
+            <p class="text-sm sm:text-base">No. Microphone audio is processed locally in your browser to compute a loudness number and is not recorded, stored, or uploaded. Stopping the meter or leaving the page releases the microphone.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">How do I use it on a projector, smartboard, or Chromebook?</h3>
+            <p class="text-sm sm:text-base">Open this page on the computer connected to the display, allow microphone access, pick an activity preset, press Start, then Fullscreen. Place the microphone where it can hear the room, not next to a fan or projector speaker. On managed Chromebooks, microphone permission may need IT approval. If the board has no mic, run the meter on a laptop and mirror the screen.</p>
+            <h3 class="text-base font-semibold text-gray-900 mt-4">Is it free? Do I need to download an app?</h3>
+            <p class="text-sm sm:text-base">Yes, it is free to use in a modern browser. There is no app download and no account required. You only need to allow microphone access while the meter is running.</p>
         </article>
     </main>
 
-    <footer class="bg-gray-900 text-white mt-4">
-        <div class="max-w-7xl mx-auto px-4 py-8 text-sm">
-            <div class="flex flex-wrap gap-4 justify-center mb-4">
-                <a href="/" class="hover:text-blue-400">Sound Meter</a>
-                <a href="/classroom-noise-meter/" class="hover:text-blue-400">Classroom Noise Meter</a>
-                <a href="/blog/classroom-noise-levels-guide" class="hover:text-blue-400">Classroom Guide</a>
-                <a href="/privacy.html" class="hover:text-blue-400">Privacy</a>
-                <a href="/methodology.html" class="hover:text-blue-400">Methodology</a>
+    <footer id="site-footer" class="bg-gray-900 text-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center mb-6">
+                <p class="text-base font-semibold">Sound Meter - Environmental Noise Detection</p>
+                <p class="text-sm text-gray-400 mt-1">Protect your hearing by monitoring noise levels in your environment.</p>
             </div>
-            <p class="text-center text-xs text-gray-500">© 2026 RealtimeSoundMeter.org · Classroom tool for awareness, not compliance measurements.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Tools</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="/" class="hover:text-blue-400 transition">Sound Meter</a>
+                        <a href="/classroom-noise-meter/" class="hover:text-blue-400 transition">Classroom Noise Meter</a>
+                        <a href="/online-hearing-test/" class="hover:text-blue-400 transition">Hearing Test</a>
+                        <a href="/hearing-age-test/" class="hover:text-blue-400 transition">Hearing Age Test</a>
+                        <a href="/tone-generator/" class="hover:text-blue-400 transition">Tone Generator</a>
+                        <a href="/microphone-test/" class="hover:text-blue-400 transition">Microphone Test</a>
+                        <a href="/speaker-test-tones/" class="hover:text-blue-400 transition">Speaker Test</a>
+                        <a href="/blog/" class="hover:text-blue-400 transition">Blog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Trust &amp; Quality</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="/about.html" class="hover:text-blue-400 transition">About</a>
+                        <a href="/editorial-policy.html" class="hover:text-blue-400 transition">Editorial Policy</a>
+                        <a href="/methodology.html" class="hover:text-blue-400 transition">Methodology</a>
+                        <a href="/accuracy.html" class="hover:text-blue-400 transition">Accuracy &amp; Calibration</a>
+                        <a href="/validation.html" class="hover:text-blue-400 transition">Validation Protocol</a>
+                        <a href="/changelog.html" class="hover:text-blue-400 transition">Changelog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Legal &amp; Contact</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="/terms.html" class="hover:text-blue-400 transition">Terms of Use</a>
+                        <a href="/privacy.html" class="hover:text-blue-400 transition">Privacy Policy</a>
+                        <a href="/disclaimer.html" class="hover:text-blue-400 transition">Disclaimer</a>
+                        <a href="/contact.html" class="hover:text-blue-400 transition">Contact</a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-4 my-6">
+                <a href="https://toolfame.com/item/realtime-sound-meter" target="_blank" rel="noopener noreferrer">
+                    <img src="https://toolfame.com/badge-light.svg" alt="Featured on toolfame.com" style="height: 30px; width: auto; display: block;" />
+                </a>
+                <a href="https://startupfa.me/s/realtimesoundmeter?utm_source=realtimesoundmeter.org" target="_blank" rel="noopener noreferrer">
+                    <img src="https://startupfa.me/badges/featured/default.webp" alt="RealtimeSoundMeter - Featured on Startup Fame" style="height: 30px; width: auto; display: block;" />
+                </a>
+            </div>
+            <p class="text-center text-xs text-gray-500">© 2026 RealtimeSoundMeter.org. All rights reserved.</p>
         </div>
     </footer>
 
+    <script>
+        (function () {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const mobileLangBtn = document.getElementById('mobileLangBtn');
+            const mobileLangDropdown = document.getElementById('mobileLangDropdown');
+            const hearingWrap = document.getElementById('nav-hearing-wrap');
+            const hearingBtn = document.getElementById('nav-hearing-btn');
+            const navAudioWrap = document.getElementById('nav-audio-wrap');
+            const navAudioBtn = document.getElementById('nav-audio-btn');
+            const setExpanded = (el, open) => { if (el) el.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+            if (hearingWrap && hearingBtn) {
+                hearingWrap.addEventListener('mouseenter', () => setExpanded(hearingBtn, true));
+                hearingWrap.addEventListener('mouseleave', () => setExpanded(hearingBtn, false));
+                hearingWrap.addEventListener('focusin', () => setExpanded(hearingBtn, true));
+                hearingWrap.addEventListener('focusout', (e) => { if (!hearingWrap.contains(e.relatedTarget)) setExpanded(hearingBtn, false); });
+            }
+            if (navAudioWrap && navAudioBtn) {
+                navAudioWrap.addEventListener('mouseenter', () => setExpanded(navAudioBtn, true));
+                navAudioWrap.addEventListener('mouseleave', () => setExpanded(navAudioBtn, false));
+                navAudioWrap.addEventListener('focusin', () => setExpanded(navAudioBtn, true));
+                navAudioWrap.addEventListener('focusout', (e) => { if (!navAudioWrap.contains(e.relatedTarget)) setExpanded(navAudioBtn, false); });
+            }
+            if (btn && menu) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    menu.classList.toggle('hidden');
+                    setExpanded(btn, !menu.classList.contains('hidden'));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.add('hidden');
+                        setExpanded(btn, false);
+                    }
+                });
+            }
+            if (mobileLangBtn && mobileLangDropdown) {
+                mobileLangBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    mobileLangDropdown.classList.toggle('hidden');
+                    setExpanded(mobileLangBtn, !mobileLangDropdown.classList.contains('hidden'));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!mobileLangBtn.contains(e.target) && !mobileLangDropdown.contains(e.target)) {
+                        mobileLangDropdown.classList.add('hidden');
+                        setExpanded(mobileLangBtn, false);
+                    }
+                });
+            }
+        })();
+    </script>
     <script src="../js/classroom-noise-core.js"></script>
     <script src="../js/classroom-noise-meter.js"></script>
 </body>
