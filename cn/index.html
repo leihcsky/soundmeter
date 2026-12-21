@@ -382,11 +382,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -394,31 +395,32 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left w-full overflow-hidden">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">点击“开始测量”启动检测</div>
-                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">点击“开始测量”启动检测</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
                                     <span class="text-gray-500">最小值: <b id="minValue" class="text-green-600">--</b></span>
                                     <span class="text-gray-500">平均值 (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">最大值: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">时长: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="leqHint" class="text-xs text-gray-500 mt-1">平均值 (Leq) 是本轮等效连续声级，不是瞬时读数。</p>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">平均值 (Leq) 是本轮等效连续声级，不是瞬时读数。</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">对齐：默认</span>
+                                    <span id="calibrationStatus">对齐：默认</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">对齐读数</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">原理说明</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ 状态：</strong> <span id="exposureTime">准备就绪</span></p>
                         </div>
                         
@@ -435,7 +437,7 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
                         <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             开始测量
                         </button>
@@ -446,7 +448,7 @@
                         </button>
                         <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            保存报告
+                            <span id="downloadBtnLabel">保存报告</span>
                         </button>
                         </div>
                     </div>
@@ -1000,7 +1002,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>写明地点、时间、距离（例如 1 m）以及手机高度/朝向。</li>
                             <li>每次测 30–60 秒，重复 3 次，用平均值做对比。</li>
-                            <li>用“保存测量报告”生成 PDF，并补充当时条件（开窗、人数、设备状态）。</li>
+                            <li>用“保存测量报告”生成 PNG，并补充当时条件（开窗、人数、设备状态）。</li>
                         </ul>
                     </div>
                 </div>
@@ -1188,19 +1190,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">声音水平报告</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">声音水平报告</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">平均噪音水平</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">等效声级 (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">本轮估算 LAeq，仅供参考。</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1231,7 +1234,6 @@
                 <div class="col-span-2"><span class="text-gray-500">校准状态:</span> <b id="reportCalibration">--</b></div>
                 <div class="col-span-2"><span class="text-gray-500">数据完整性:</span> <b id="reportIntegrity">--</b></div>
             </div>
-            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">如展示历史曲线，仅代表最近 30 秒。</p>
             <p class="text-xs text-gray-500 mb-4 relative z-10">读数为参考估计。设备麦克风存在差异，本工具不是经认证的专业声级计。</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
@@ -1418,13 +1420,13 @@
                 startBtnStart: '开始测量',
                 startBtnStop: '停止测量',
                 statusStopped: '测量已停止',
-                statusQuiet: '安静 – 安全环境',
+                statusQuiet: '环境较安静',
                 statusModerate: '适中 – 正常噪音',
                 statusElevated: '偏高 – 注意时长',
                 statusLoud: '嘈杂 – 听力风险',
                 statusVeryLoud: '极响 – 危险水平',
-                warningVeryQuiet: '环境非常安静，可以长时间停留。',
-                warningSafe: '噪音水平安全，对长期暴露基本无风险。',
+                warningVeryQuiet: '环境非常安静。此读数仅为参考估计。',
+                warningSafe: '估算声级处于较低区间。这不是听力安全认证。',
                 warningExtended: '长时间暴露可能导致疲劳，建议适当休息耳朵。',
                 warning8h: '最大建议暴露时间：<strong>约 8 小时</strong>。更长时间请考虑佩戴听力防护用品。',
                 warning4h: '最大建议暴露时间：<strong>约 4 小时</strong>。建议佩戴耳塞或耳罩。',
@@ -1441,7 +1443,7 @@
                 labelCaution: '⚠️ 注意：',
                 labelWarning: '⚠️ 警告：',
                 labelDanger: '🚨 危险：',
-                reportSafe: '环境相对安全',
+                reportSafe: '估算声级较低',
                 reportCaution: '需注意控制时长',
                 reportHigh: '噪音偏高，存在风险',
                 errorMic: '无法访问麦克风。请检查浏览器权限设置并允许使用麦克风。',
@@ -1459,7 +1461,20 @@
                 reportIncomplete: '检测到信号中断或数据不完整。',
                 reportComplete: '未记录到缺失区间。',
                 reportHistoryNote: '如展示历史曲线，仅代表最近 30 秒。',
-                errorReportNoData: '没有可保存的有效测量数据。'
+                errorReportNoData: '没有可保存的有效测量数据。',
+                saveReport: '保存报告',
+                reportEstimateNote: '本轮估算 LAeq，仅供参考。',
+                reportMetricLabel: '等效声级 (LAeq)',
+                generatingReport: '正在生成…',
+                errorMicConstraint: '当前浏览器无法应用所请求的麦克风设置。',
+                errorMicBusy: '麦克风不可用，或正被其他应用占用。',
+                errorMicNotFound: '未找到麦克风。请连接或启用输入设备后重试。',
+                errorMicDenied: '麦克风权限被拒绝。请允许本站使用麦克风后重试。',
+                statusOutOfRange: '超出估算显示范围',
+                statusNotReady: '正在等待麦克风…',
+                errorTrackEnded: '麦克风已断开。请重新连接输入设备后再开始。',
+                statusSignalInterrupted: '麦克风信号中断',
+                errorNoSignal: '未检测到麦克风信号，请检查输入设备。',
             };
             
             SoundMeter.init(cnTranslations);

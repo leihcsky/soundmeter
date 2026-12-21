@@ -380,11 +380,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -392,31 +393,32 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">дБ</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Нажмите Старт</div>
-                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">Нажмите Старт</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
                                     <span class="text-gray-500">Мин: <b id="minValue" class="text-green-600">--</b></span>
                                     <span class="text-gray-500">Сред (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">Макс: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Длит.: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="leqHint" class="text-xs text-gray-500 mt-1">Среднее (Leq) — эквивалентный уровень этой сессии, а не мгновенное значение.</p>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Среднее (Leq) — эквивалентный уровень этой сессии, а не мгновенное значение.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">Коррекция: по умолчанию</span>
+                                    <span id="calibrationStatus">Коррекция: по умолчанию</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Сверить показания</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Как это работает</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ Статус:</strong> <span id="exposureTime">Готов к измерению</span></p>
                         </div>
                         
@@ -433,7 +435,7 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
                         <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Начать измерение
                         </button>
@@ -444,7 +446,7 @@
                         </button>
                         <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Сохранить отчет
+                            <span id="downloadBtnLabel">Сохранить отчет</span>
                         </button>
                         </div>
                     </div>
@@ -583,7 +585,7 @@
                         <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-semibold mr-2">3</div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">Остановить и создать отчет</div>
-                            <div class="text-xs text-gray-600">Нажмите «Остановить», затем «Сохранить отчет» для загрузки подробного PDF-файла.</div>
+                            <div class="text-xs text-gray-600">Нажмите «Остановить», затем «Сохранить отчет» для загрузки подробного PNG-файла.</div>
                         </div>
                     </li>
                     <li class="flex items-start">
@@ -751,7 +753,7 @@
                             Конфиденциальность и безопасность данных
                         </h3>
                         <p class="text-sm bg-green-50 text-green-800 p-3 rounded-lg border border-green-200">
-                            <strong>Ваша конфиденциальность — наш приоритет.</strong> Вся обработка звука происходит локально в вашем браузере. Аудиоданные никогда не записываются, не сохраняются и не загружаются на наши серверы. Функция «Сохранить отчет» генерирует PDF-файл непосредственно на вашем устройстве, используя сводную статистику (мин, макс, среднее) из вашего текущего сеанса.
+                            <strong>Ваша конфиденциальность — наш приоритет.</strong> Вся обработка звука происходит локально в вашем браузере. Аудиоданные никогда не записываются, не сохраняются и не загружаются на наши серверы. Функция «Сохранить отчет» генерирует PNG-файл непосредственно на вашем устройстве, используя сводную статистику (мин, макс, среднее) из вашего текущего сеанса.
                         </p>
                     </div>
                 </div>
@@ -945,7 +947,7 @@
                                 <li><strong>Офисные помехи:</strong> Определите пиковое время шума в вашем офисе открытого типа, чтобы лучше планировать сосредоточенную работу.</li>
                                 <li><strong>Зоны для учебы:</strong> Найдите самый тихий уголок в библиотеке или кафе. Идеальный шум для учебы часто составляет около 40-50 дБ.</li>
                                 <li><strong>Удаленная работа:</strong> Проверьте уровень фонового шума перед подключением к важной видеоконференции.</li>
-                                <li><strong>Документация:</strong> Используйте функцию «Сохранить отчет» для создания PDF-записи уровней шума для соблюдения нормативных требований или разрешения споров.</li>
+                                <li><strong>Документация:</strong> Используйте функцию «Сохранить отчет» для создания PNG-записи уровней шума для соблюдения нормативных требований или разрешения споров.</li>
                             </ul>
                         </div>
                         
@@ -993,7 +995,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>Записывайте место, время, дистанцию (например, 1 м) и положение телефона.</li>
                             <li>Меряйте 30–60 секунд, повторяйте 3 раза и сравнивайте средние значения.</li>
-                            <li>Сохраняйте PDF через «Сохранить отчет» и добавляйте контекст (окна, люди, источники).</li>
+                            <li>Сохраняйте PNG через «Сохранить отчет» и добавляйте контекст (окна, люди, источники).</li>
                         </ul>
                     </div>
                 </div>
@@ -1178,19 +1180,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Отчет об уровне шума</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">Отчет об уровне шума</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Средний уровень шума</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">Эквивалентный уровень звука (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">Оценочный LAeq этого измерения. Только для справки.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1221,7 +1224,6 @@
                 <div class="col-span-2"><span class="text-gray-500">Калибровка:</span> <b id="reportCalibration">--</b></div>
                 <div class="col-span-2"><span class="text-gray-500">Полнота данных:</span> <b id="reportIntegrity">--</b></div>
             </div>
-            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">Если показан график истории, он отражает только последние 30 секунд.</p>
             <p class="text-xs text-gray-500 mb-4 relative z-10">Только справочная оценка. Микрофоны устройств различаются. Это не сертифицированный шумомер.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
@@ -1430,13 +1432,13 @@
                 startBtnStart: 'Начать Измерение',
                 startBtnStop: 'Остановить Измерение',
                 statusStopped: 'Измерение Остановлено',
-                statusQuiet: 'Тихо - Безопасная среда',
+                statusQuiet: 'Тихая обстановка',
                 statusModerate: 'Умеренно - Нормальный шум',
                 statusElevated: 'Повышено - Следите за воздействием',
                 statusLoud: 'Громко - Риск для слуха',
                 statusVeryLoud: 'Очень Громко - Опасный уровень',
-                warningVeryQuiet: 'Очень тихая среда. Безопасно для неограниченного пребывания.',
-                warningSafe: 'Безопасный уровень шума. Нет риска при неограниченном времени воздействия.',
+                warningVeryQuiet: 'Очень тихая обстановка. Это только справочная оценка.',
+                warningSafe: 'Оценочный уровень находится в нижнем диапазоне. Это не сертификация безопасности слуха.',
                 warningExtended: 'Длительное воздействие может вызвать утомление. Ограничьте ежедневное воздействие, если возможно.',
                 warning8h: 'Макс. безопасное воздействие: <strong>8 часов</strong>. Используйте защиту слуха при более длительном времени.',
                 warning4h: 'Макс. безопасное воздействие: <strong>4 часа</strong>. Рекомендуется защита слуха.',
@@ -1453,7 +1455,7 @@
                 labelCaution: '⚠️ Внимание:',
                 labelWarning: '⚠️ Предупреждение:',
                 labelDanger: '🚨 ОПАСНОСТЬ:',
-                reportSafe: 'Безопасная Среда',
+                reportSafe: 'Низкий оценочный уровень',
                 reportCaution: 'Требуется Внимание',
                 reportHigh: 'Высокий Уровень Шума',
                 errorMic: 'Не удалось получить доступ к микрофону. Убедитесь, что вы дали разрешение на использование микрофона.',
@@ -1471,7 +1473,20 @@
                 reportIncomplete: 'Обнаружен обрыв сигнала или неполные данные.',
                 reportComplete: 'Пропущенных интервалов не зафиксировано.',
                 reportHistoryNote: 'Если показан график истории, он отражает только последние 30 секунд.',
-                errorReportNoData: 'Нет действительных данных измерения для сохранения.'
+                errorReportNoData: 'Нет действительных данных измерения для сохранения.',
+                saveReport: 'Сохранить отчет',
+                reportEstimateNote: 'Оценочный LAeq этого измерения. Только для справки.',
+                reportMetricLabel: 'Эквивалентный уровень звука (LAeq)',
+                generatingReport: 'Создание…',
+                errorMicConstraint: 'Этот браузер не смог применить запрошенные настройки микрофона.',
+                errorMicBusy: 'Микрофон недоступен или используется другим приложением.',
+                errorMicNotFound: 'Микрофон не найден. Подключите или включите устройство ввода и повторите попытку.',
+                errorMicDenied: 'Доступ к микрофону запрещён. Разрешите микрофон для этого сайта и повторите попытку.',
+                statusOutOfRange: 'Вне оценочного диапазона отображения',
+                statusNotReady: 'Ожидание микрофона…',
+                errorTrackEnded: 'Микрофон отключён. Подключите устройство ввода снова и начните заново.',
+                statusSignalInterrupted: 'Сигнал микрофона прерван',
+                errorNoSignal: 'Нет сигнала микрофона. Проверьте устройство ввода.',
             };
             
             SoundMeter.init(ruTranslations);

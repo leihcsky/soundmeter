@@ -385,11 +385,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -397,31 +398,32 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left w-full overflow-hidden">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Clicca su Avvia</div>
-                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">Clicca su Avvia</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
                                     <span class="text-gray-500">Mín: <b id="minValue" class="text-green-600">--</b></span>
                                     <span class="text-gray-500">Media (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">Máx: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Durata: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="leqHint" class="text-xs text-gray-500 mt-1">Media (Leq) è il livello continuo equivalente di questa misura, non la lettura istantanea.</p>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Media (Leq) è il livello continuo equivalente di questa misura, non la lettura istantanea.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">Calibrazione: predefinita</span>
+                                    <span id="calibrationStatus">Calibrazione: predefinita</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Calibra lettura</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Come funziona</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ Estado:</strong> <span id="exposureTime">Pronto per misurare</span></p>
                         </div>
                         
@@ -438,7 +440,7 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
                         <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Avvia misurazione
                         </button>
@@ -449,7 +451,7 @@
                         </button>
                         <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Salva rapporto
+                            <span id="downloadBtnLabel">Salva rapporto</span>
                         </button>
                         </div>
                     </div>
@@ -607,7 +609,7 @@
                         <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-semibold mr-2">3</div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">Ferma e genera rapporto</div>
-                            <div class="text-xs text-gray-600">Clicca su “Ferma misurazione” per terminare e poi su “Salva rapporto” per scaricare un riepilogo in PDF.</div>
+                            <div class="text-xs text-gray-600">Clicca su “Ferma misurazione” per terminare e poi su “Salva rapporto” per scaricare un riepilogo in PNG.</div>
                         </div>
                     </li>
                     <li class="flex items-start">
@@ -776,7 +778,7 @@
                             Privacy e sicurezza dei dati
                         </h3>
                         <p class="text-sm bg-green-50 text-green-800 p-3 rounded-lg border border-green-200">
-                            <strong>La tua privacy viene prima.</strong> Tutta l'elaborazione audio avviene localmente nel browser. Nessun audio viene registrato, archiviato o inviato ai nostri server. “Salva rapporto” genera il PDF sul tuo dispositivo con le statistiche della sessione (min., max., media).
+                            <strong>La tua privacy viene prima.</strong> Tutta l'elaborazione audio avviene localmente nel browser. Nessun audio viene registrato, archiviato o inviato ai nostri server. “Salva rapporto” genera il PNG sul tuo dispositivo con le statistiche della sessione (min., max., media).
                         </p>
                     </div>
                 </div>
@@ -970,7 +972,7 @@
                                 <li><strong>Ufficio:</strong> Identifica le ore più rumorose per pianificare lavoro concentrato.</li>
                                 <li><strong>Studio:</strong> Trova l'angolo più silenzioso. L'ideale è spesso 40–50 dB.</li>
                                 <li><strong>Smart working:</strong> Testa il rumore di fondo prima di una videoconferenza importante.</li>
-                                <li><strong>Documentazione:</strong> Usa “Salva rapporto” per generare un PDF con i livelli misurati.</li>
+                                <li><strong>Documentazione:</strong> Usa “Salva rapporto” per generare un PNG con i livelli misurati.</li>
                             </ul>
                         </div>
                         
@@ -1018,7 +1020,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>Annota luogo, ora, distanza (es.: 1 m) e posizione dello smartphone.</li>
                             <li>Misura 30–60 s, ripeti 3 volte e usa la media per confrontare.</li>
-                            <li>Salva il PDF con “Salva rapporto” e descrivi il contesto (finestre, traffico, persone).</li>
+                            <li>Salva il PNG con “Salva rapporto” e descrivi il contesto (finestre, traffico, persone).</li>
                         </ul>
                     </div>
                 </div>
@@ -1237,19 +1239,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Rapporto livello sonoro</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">Rapporto livello sonoro</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Livello medio di rumore</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">Livello sonoro equivalente (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">LAeq stimato per questa misura. Solo a titolo indicativo.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1280,7 +1283,6 @@
                 <div class="col-span-2"><span class="text-gray-500">Calibrazione:</span> <b id="reportCalibration">--</b></div>
                 <div class="col-span-2"><span class="text-gray-500">Completezza dei dati:</span> <b id="reportIntegrity">--</b></div>
             </div>
-            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">Se è mostrato lo storico, rappresenta solo gli ultimi 30 secondi.</p>
             <p class="text-xs text-gray-500 mb-4 relative z-10">Stima solo di riferimento. I microfoni variano. Non è un fonometro certificato.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
@@ -1474,13 +1476,13 @@
                 startBtnStart: 'Avvia misurazione',
                 startBtnStop: 'Ferma misurazione',
                 statusStopped: 'Misurazione fermata',
-                statusQuiet: 'Silenzioso — ambiente sicuro',
+                statusQuiet: 'Ambiente silenzioso',
                 statusModerate: 'Moderato — rumore normale',
                 statusElevated: 'Elevato — monitora l’esposizione',
                 statusLoud: 'Forte — rischio uditivo',
                 statusVeryLoud: 'Molto forte — livello pericoloso',
-                warningVeryQuiet: 'Ambiente molto silenzioso. Sicuro per esposizione illimitata.',
-                warningSafe: 'Livello di rumore sicuro. Nessun rischio per esposizione prolungata.',
+                warningVeryQuiet: 'Ambiente molto silenzioso. Questa è solo una stima di riferimento.',
+                warningSafe: 'Il livello stimato è in un intervallo basso. Non è una certificazione di sicurezza uditiva.',
                 warningExtended: 'Esposizione lunga può causare affaticamento. Limita il tempo quando possibile.',
                 warning8h: 'Esposizione massima sicura: <strong>8 ore</strong>. Usa protezione uditiva oltre questo limite.',
                 warning4h: 'Esposizione massima sicura: <strong>4 ore</strong>. Protezione uditiva consigliata.',
@@ -1497,7 +1499,7 @@
                 labelCaution: '⚠️ Attenzione:',
                 labelWarning: '⚠️ Avviso:',
                 labelDanger: '🚨 PERICOLO:',
-                reportSafe: 'Ambiente sicuro',
+                reportSafe: 'Livello stimato basso',
                 reportCaution: 'Attenzione necessaria',
                 reportHigh: 'Livello di rumore elevato',
                 errorMic: 'Impossibile accedere al microfono. Verifica di aver autorizzato il permesso.',
@@ -1515,7 +1517,20 @@
                 reportIncomplete: 'Rilevata interruzione del segnale o dati incompleti.',
                 reportComplete: 'Nessun intervallo mancante registrato.',
                 reportHistoryNote: 'Se è mostrato lo storico, rappresenta solo gli ultimi 30 secondi.',
-                errorReportNoData: 'Nessun dato di misura valido da salvare.'
+                errorReportNoData: 'Nessun dato di misura valido da salvare.',
+                saveReport: 'Salva rapporto',
+                reportEstimateNote: 'LAeq stimato per questa misura. Solo a titolo indicativo.',
+                reportMetricLabel: 'Livello sonoro equivalente (LAeq)',
+                generatingReport: 'Generazione…',
+                errorMicConstraint: 'Questo browser non ha potuto applicare le impostazioni microfono richieste.',
+                errorMicBusy: 'Il microfono non è disponibile o è usato da un’altra applicazione.',
+                errorMicNotFound: 'Nessun microfono trovato. Collega o attiva un dispositivo di input e riprova.',
+                errorMicDenied: 'Autorizzazione microfono negata. Consenti il microfono per questo sito e riprova.',
+                statusOutOfRange: 'Fuori dall’intervallo di visualizzazione stimato',
+                statusNotReady: 'In attesa del microfono…',
+                errorTrackEnded: 'Microfono disconnesso. Ricollega il dispositivo di input e ricomincia.',
+                statusSignalInterrupted: 'Segnale del microfono interrotto',
+                errorNoSignal: 'Nessun segnale dal microfono. Controlla il dispositivo di input.',
             };
             
             SoundMeter.init(itTranslations);

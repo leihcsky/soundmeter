@@ -380,11 +380,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -392,31 +393,32 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Klicka på Start</div>
-                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">Klicka på Start</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
                                     <span class="text-gray-500">Min: <b id="minValue" class="text-green-600">--</b></span>
                                     <span class="text-gray-500">Medel (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">Max: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Tid: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="leqHint" class="text-xs text-gray-500 mt-1">Medel (Leq) är den ekvivalenta kontinuerliga nivån för mätningen, inte ögonblicksvärdet.</p>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Medel (Leq) är den ekvivalenta kontinuerliga nivån för mätningen, inte ögonblicksvärdet.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">Justering: Standard</span>
+                                    <span id="calibrationStatus">Justering: Standard</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Justera mätning</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Så fungerar det</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ Status:</strong> <span id="exposureTime">Redo att mäta</span></p>
                         </div>
                         
@@ -433,7 +435,7 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
                         <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Starta Mätning
                         </button>
@@ -444,7 +446,7 @@
                         </button>
                         <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Spara Rapport
+                            <span id="downloadBtnLabel">Spara Rapport</span>
                         </button>
                         </div>
                     </div>
@@ -774,7 +776,7 @@
                             Sekretess & Datasäkerhet
                         </h3>
                         <p class="text-sm bg-green-50 text-green-800 p-3 rounded-lg border border-green-200">
-                            <strong>Din integritet är vår prioritet.</strong> All ljudbehandling sker lokalt i din webbläsare. Inga ljuddata spelas in, lagras eller laddas upp till våra servrar. Funktionen "Spara Rapport" genererar PDF-filen direkt på din enhet med hjälp av sammanfattande statistik (min, max, medel) från din nuvarande session.
+                            <strong>Din integritet är vår prioritet.</strong> All ljudbehandling sker lokalt i din webbläsare. Inga ljuddata spelas in, lagras eller laddas upp till våra servrar. Funktionen "Spara Rapport" genererar PNG-filen direkt på din enhet med hjälp av sammanfattande statistik (min, max, medel) från din nuvarande session.
                         </p>
                     </div>
                 </div>
@@ -973,7 +975,7 @@
                                 <li><strong>Kontorsstörningar:</strong> Identifiera bullertoppar i ditt öppna kontorslandskap för att bättre planera fokuserat arbete.</li>
                                 <li><strong>Studiezoner:</strong> Hitta det tystaste hörnet i ett bibliotek eller café. Idealisk studiero ligger ofta runt 40-50 dB.</li>
                                 <li><strong>Distansarbete:</strong> Testa din bakgrundsbullernivå innan du går med i ett viktigt videokonferenssamtal.</li>
-                                <li><strong>Dokumentation:</strong> Använd funktionen "Spara Rapport" för att skapa en PDF-post över ljudnivåer för efterlevnad på arbetsplatsen.</li>
+                                <li><strong>Dokumentation:</strong> Använd funktionen "Spara Rapport" för att skapa en PNG-post över ljudnivåer för efterlevnad på arbetsplatsen.</li>
                             </ul>
                         </div>
                         
@@ -1021,7 +1023,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>Skriv ner plats, tid, avstånd (t.ex. 1 m) och hur du håller telefonen.</li>
                             <li>Mät 30–60 s, upprepa 3 gånger och jämför medelvärden.</li>
-                            <li>Spara PDF via “Spara Rapport” och notera förutsättningar (rum, fönster, källor).</li>
+                            <li>Spara PNG via “Spara Rapport” och notera förutsättningar (rum, fönster, källor).</li>
                         </ul>
                     </div>
                 </div>
@@ -1206,19 +1208,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Ljudnivårapport</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">Ljudnivårapport</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Genomsnittlig Ljudnivå</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">Ekvivalent ljudnivå (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">Uppskattad LAeq för denna mätning. Endast som referens.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1249,7 +1252,6 @@
                 <div class="col-span-2"><span class="text-gray-500">Kalibrering:</span> <b id="reportCalibration">--</b></div>
                 <div class="col-span-2"><span class="text-gray-500">Dataintegritet:</span> <b id="reportIntegrity">--</b></div>
             </div>
-            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">Om en historikgraf visas representerar den bara de senaste 30 sekunderna.</p>
             <p class="text-xs text-gray-500 mb-4 relative z-10">Endast referensuppskattning. Enhetsmikrofoner varierar. Detta är inte en certifierad ljudnivåmätare.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
@@ -1443,13 +1445,13 @@
                 startBtnStart: 'Starta Mätning',
                 startBtnStop: 'Stoppa Mätning',
                 statusStopped: 'Mätning Stoppad',
-                statusQuiet: 'Tyst - Säker miljö',
+                statusQuiet: 'Tyst miljö',
                 statusModerate: 'Måttlig - Normalt buller',
                 statusElevated: 'Förhöjd - Övervaka exponering',
                 statusLoud: 'Högt - Risk för hörselskador',
                 statusVeryLoud: 'Mycket Högt - Farlig nivå',
-                warningVeryQuiet: 'Mycket tyst miljö. Säker för obegränsad exponering.',
-                warningSafe: 'Säker ljudnivå. Ingen risk vid obegränsad exponeringstid.',
+                warningVeryQuiet: 'Mycket tyst miljö. Detta är endast en referensuppskattning.',
+                warningSafe: 'Den uppskattade nivån ligger i ett lägre intervall. Detta är ingen hörselsäkerhetscertifiering.',
                 warningExtended: 'Långvarig exponering kan orsaka trötthet. Begränsa daglig exponering om möjligt.',
                 warning8h: 'Max säker exponering: <strong>8 timmar</strong>. Använd hörselskydd vid längre tid.',
                 warning4h: 'Max säker exponering: <strong>4 timmar</strong>. Hörselskydd rekommenderas.',
@@ -1466,7 +1468,7 @@
                 labelCaution: '⚠️ Varning:',
                 labelWarning: '⚠️ Varning:',
                 labelDanger: '🚨 FARA:',
-                reportSafe: 'Säker Miljö',
+                reportSafe: 'Låg uppskattad nivå',
                 reportCaution: 'Uppmärksamhet Krävs',
                 reportHigh: 'Hög Bullernivå',
                 errorMic: 'Kunde inte komma åt mikrofonen. Se till att du har gett tillstånd att använda mikrofonen.',
@@ -1484,7 +1486,20 @@
                 reportIncomplete: 'Signalavbrott eller ofullständiga data upptäcktes.',
                 reportComplete: 'Inget saknat intervall registrerat.',
                 reportHistoryNote: 'Om en historikgraf visas representerar den bara de senaste 30 sekunderna.',
-                errorReportNoData: 'Inga giltiga mätdata att spara.'
+                errorReportNoData: 'Inga giltiga mätdata att spara.',
+                saveReport: 'Spara Rapport',
+                reportEstimateNote: 'Uppskattad LAeq för denna mätning. Endast som referens.',
+                reportMetricLabel: 'Ekvivalent ljudnivå (LAeq)',
+                generatingReport: 'Skapar…',
+                errorMicConstraint: 'Den här webbläsaren kunde inte använda de begärda mikrofoninställningarna.',
+                errorMicBusy: 'Mikrofonen är otillgänglig eller används av ett annat program.',
+                errorMicNotFound: 'Ingen mikrofon hittades. Anslut eller aktivera en inmatningsenhet och försök igen.',
+                errorMicDenied: 'Mikrofonbehörighet nekades. Tillåt mikrofonen för den här webbplatsen och försök igen.',
+                statusOutOfRange: 'Utanför det uppskattade visningsintervallet',
+                statusNotReady: 'Väntar på mikrofon…',
+                errorTrackEnded: 'Mikrofonen kopplades från. Anslut inmatningsenheten igen och börja om.',
+                statusSignalInterrupted: 'Mikrofonsignalen avbröts',
+                errorNoSignal: 'Ingen mikrofonsignal. Kontrollera inmatningsenheten.',
             };
             
             SoundMeter.init(svTranslations);

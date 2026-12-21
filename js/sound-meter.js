@@ -15,6 +15,7 @@ const SoundMeter = {
     frozenSnapshot: null,
     reportExported: false,
     reportExportLock: null,
+    roundId: 0,
     awaitingFirstValidFrame: false,
     sessionStartedAtMs: null,
     sessionEndedAtMs: null,
@@ -308,6 +309,7 @@ const SoundMeter = {
 
     beginNewStatisticalSession: function(options) {
         options = options || {};
+        this.roundId += 1;
         this.sessionStartedAtMs = Date.now();
         this.sessionEndedAtMs = null;
         this.sessionWallStartedAt = this.nowMs();
@@ -499,6 +501,7 @@ const SoundMeter = {
             missingDurationSec: Math.max(0, wallClockSec - (this.validTimeSec || 0)),
             startedAtMs: this.sessionStartedAtMs,
             endedAtMs: this.sessionEndedAtMs || Date.now(),
+            roundId: this.roundId,
             calibrationOffsetDb: this.sessionCalibrationOffsetDb,
             calibrationStatus: this.calibrationStatusLabel(this.sessionCalibrationOffsetDb),
             currentDb: this.lastValidDb,
@@ -1278,6 +1281,7 @@ const SoundMeter = {
     },
 
     fillReportFromSnapshot: function(snap) {
+        if (this.reportExportLock && snap && snap.roundId !== this.reportExportLock.roundId) return;
         const avgVal = snap && snap.leqDb != null ? snap.leqDb : NaN;
         const minVal = snap && snap.minValue != null ? snap.minValue : NaN;
         const maxVal = snap && snap.maxValue != null ? snap.maxValue : NaN;
@@ -1286,7 +1290,9 @@ const SoundMeter = {
             if (el) el.textContent = value;
         };
         setText('reportDate', snap && snap.startedAtMs ? new Date(snap.startedAtMs).toLocaleDateString() : '--');
-        setText('reportTime', this.formatReportClock(snap && snap.startedAtMs) + ' – ' + this.formatReportClock(snap && snap.endedAtMs));
+        setText('reportTime', '');
+        const reportTime = document.getElementById('reportTime');
+        if (reportTime) reportTime.classList.add('hidden');
         setText('reportStart', this.formatReportClock(snap && snap.startedAtMs));
         setText('reportEnd', this.formatReportClock(snap && snap.endedAtMs));
         setText('reportDuration', this.formatDuration(snap && snap.validTimeSec));
@@ -1294,12 +1300,18 @@ const SoundMeter = {
         setText('reportAvgLabelValue', Number.isFinite(avgVal) ? avgVal.toFixed(1) : '--');
         setText('reportMin', Number.isFinite(minVal) ? minVal.toFixed(1) : '--');
         setText('reportMax', Number.isFinite(maxVal) ? maxVal.toFixed(1) : '--');
+        setText('reportMetricLabel', this.t('reportMetricLabel', 'Equivalent Sound Level (LAeq)'));
+        setText('reportEstimateNote', this.t('reportEstimateNote', 'Estimated LAeq for this measurement. Reference only.'));
         setText('reportCalibration', (snap && snap.calibrationStatus) || this.calibrationStatusLabel(snap && snap.calibrationOffsetDb));
         const incomplete = !!(snap && (snap.statsIncomplete || snap.hadOutOfRange || (snap.missingDurationSec > 0.5)));
         setText('reportIntegrity', incomplete
             ? this.t('reportIncomplete', 'Signal interruption or incomplete data was detected.')
             : this.t('reportComplete', 'No missing interval recorded.'));
-        setText('reportHistoryNote', this.t('reportHistoryNote', 'If a history chart is shown, it represents only the last 30 seconds.'));
+        const historyNote = document.getElementById('reportHistoryNote');
+        if (historyNote) {
+            historyNote.textContent = '';
+            historyNote.classList.add('hidden');
+        }
 
         if (Number.isFinite(avgVal)) {
             const warningData = this.getExposureWarning(avgVal);
@@ -1322,7 +1334,41 @@ const SoundMeter = {
         }
     },
 
+    isCurrentReportRound: function(roundId) {
+        return !this.isRunning &&
+            this.frozenSnapshot &&
+            this.frozenSnapshot.roundId === roundId;
+    },
+
+    isOwningReportExport: function(exportSnap) {
+        return !!(this.reportExportLock && exportSnap && this.reportExportLock.snap === exportSnap);
+    },
+
+    setDownloadButtonBusy: function(busy) {
+        const downloadBtn = document.getElementById('downloadBtn');
+        const label = document.getElementById('downloadBtnLabel');
+        const saveLabel = this.t('saveReport', 'Save Report');
+        const busyLabel = this.t('generatingReport', 'Generating…');
+        const nextLabel = busy ? busyLabel : saveLabel;
+        if (label) label.textContent = nextLabel;
+        else if (downloadBtn && typeof downloadBtn.querySelector === 'function' && !downloadBtn.querySelector('svg')) {
+            downloadBtn.textContent = nextLabel;
+        }
+        if (downloadBtn && typeof downloadBtn.setAttribute === 'function') {
+            downloadBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+        }
+    },
+
+    finishReportExport: function(exportSnap) {
+        if (!this.isOwningReportExport(exportSnap)) return;
+        this.reportExportLock = null;
+        this.setDownloadButtonBusy(false);
+        this.syncControlButtons();
+    },
+
     generateReport: function() {
+        if (this.reportExportLock) return this.reportExportLock.promise || Promise.resolve();
+
         if (typeof gtag === 'function') {
             gtag('event', 'generate_report', {
                 'event_category': 'Engagement',
@@ -1338,28 +1384,58 @@ const SoundMeter = {
 
         // Freeze a private copy so later Start/Reset/calibration cannot rewrite this export.
         const exportSnap = Object.freeze(Object.assign({}, snap));
-        this.reportExportLock = exportSnap;
+        let resolvePending;
+        const pending = new Promise((resolve) => { resolvePending = resolve; });
+        this.reportExportLock = { snap: exportSnap, roundId: exportSnap.roundId, promise: pending };
+        this.setDownloadButtonBusy(true);
+        this.syncControlButtons();
         this.fillReportFromSnapshot(exportSnap);
 
         const reportElement = document.getElementById('reportTemplate');
         const stamp = exportSnap.endedAtMs ? new Date(exportSnap.endedAtMs) : new Date();
+        const failMessage = this.translations.errorReport || 'Could not generate report. Please try again.';
 
-        return html2canvas(reportElement, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff'
-        }).then(canvas => {
+        const failExport = (err) => {
+            if (!this.isOwningReportExport(exportSnap)) return;
+            console.error('Report generation failed:', err);
+            alert(failMessage);
+        };
+
+        let capture;
+        try {
+            if (typeof html2canvas !== 'function') throw new Error('html2canvas unavailable');
+            capture = html2canvas(reportElement, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff'
+            });
+        } catch (err) {
+            failExport(err);
+            this.finishReportExport(exportSnap);
+            resolvePending();
+            return pending;
+        }
+
+        Promise.resolve(capture).then(canvas => {
+            // A later measurement round must not inherit this export's save flag,
+            // and a stale callback must not rewrite a newer report snapshot.
+            if (!this.isOwningReportExport(exportSnap)) return;
+            if (!canvas || typeof canvas.toDataURL !== 'function') {
+                throw new Error('Report canvas unavailable');
+            }
             const link = document.createElement('a');
             link.download = `Sound-Meter-Report-${stamp.toISOString().slice(0,10)}.png`;
             link.href = canvas.toDataURL('image/png');
             if (typeof link.click === 'function') link.click();
-            this.reportExported = true;
-        }).catch(err => {
-            console.error('Report generation failed:', err);
-            alert(this.translations.errorReport || 'Could not generate report. Please try again.');
-        }).then(() => {
-            if (this.reportExportLock === exportSnap) this.reportExportLock = null;
+            if (this.isCurrentReportRound(exportSnap.roundId)) {
+                this.reportExported = true;
+            }
+        }).catch(failExport).then(() => {
+            this.finishReportExport(exportSnap);
+            resolvePending();
         });
+
+        return pending;
     },
 
     getCaptureConstraints: function() {
@@ -1572,7 +1648,9 @@ const SoundMeter = {
             (!this.isRunning && this.hasReportableSession())
         );
         if (resetBtn) resetBtn.disabled = !canReset;
-        if (downloadBtn) downloadBtn.disabled = busy || !this.hasReportableSession();
+        const exporting = !!this.reportExportLock;
+        if (downloadBtn) downloadBtn.disabled = busy || exporting || !this.hasReportableSession();
+        this.setDownloadButtonBusy(exporting);
     },
 
     clearLiveDisplay: function(options) {

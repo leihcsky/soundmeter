@@ -31,7 +31,7 @@ function makeEl(id) {
         addEventListener() {},
         querySelector() { return { className: '', textContent: '' }; },
         appendChild() {},
-        setAttribute() {},
+        setAttribute(name, value) { this[name] = value; },
         click() {}
     };
 }
@@ -45,6 +45,7 @@ function createEnv() {
         'reportDate', 'reportTime', 'reportStart', 'reportEnd', 'reportDuration',
         'reportAvg', 'reportAvgLabelValue', 'reportMin', 'reportMax', 'reportCalibration',
         'reportIntegrity', 'reportHistoryNote', 'reportWarning', 'reportStatus',
+        'reportMetricLabel', 'reportEstimateNote', 'downloadBtnLabel',
         'reportTemplate', 'soundmeter-diag-panel', 'soundmeter-diag-body'
     ].forEach((id) => elements.set(id, makeEl(id)));
     const document = {
@@ -110,10 +111,14 @@ function loadMeter(env, extras) {
         confirmCalibrationRestart: 'restart?',
         errorReport: 'report failed',
         errorReportNoData: 'no data',
-        reportSafe: 'Safe',
+        reportSafe: 'Lower estimated level',
         reportCaution: 'Caution',
         reportHigh: 'High',
-        calibrationDefault: 'Default'
+        calibrationDefault: 'Default',
+        saveReport: 'Save Report',
+        generatingReport: 'Generating…',
+        reportMetricLabel: 'Equivalent Sound Level (LAeq)',
+        reportEstimateNote: 'Estimated LAeq for this measurement. Reference only.'
     };
     return context;
 }
@@ -481,14 +486,25 @@ describe('Phase 3 reset, display, report, and layout', () => {
             assert.match(html, /id="reportDuration"/);
             assert.match(html, /id="reportCalibration"/);
             assert.match(html, /id="reportIntegrity"/);
-            assert.match(html, /tracking-tight">--<\/div>/);
-            assert.doesNotMatch(html, /tracking-tight">0\.0<\/div>/);
+            assert.match(html, /tracking-tight(?: tabular-nums)?">--<\/div>/);
+            assert.doesNotMatch(html, /tracking-tight(?: tabular-nums)?">0\.0<\/div>/);
             assert.match(html, /id="statistics" class="grid grid-cols-2 /);
             assert.match(html, /grid grid-cols-2 gap-3 sm:contents/);
             assert.match(html, /resetSuccessMeasuring:/);
             assert.match(html, /confirmResetUnsaved:/);
             assert.match(html, /confirmCalibrationRestart:/);
             assert.match(html, /id="floatingStartBtn"|floating-start-cta\.js|floatingStartBtn/);
+            assert.match(html, /id="downloadBtnLabel"/);
+            assert.match(html, /id="reportMetricLabel"/);
+            assert.match(html, /LAeq/);
+            assert.doesNotMatch(html, /PDF/);
+            assert.doesNotMatch(html, /id="reportHistoryNote"/);
+            [
+                'errorNoSignal', 'statusSignalInterrupted', 'errorTrackEnded', 'statusNotReady',
+                'statusOutOfRange', 'errorMicDenied', 'errorMicNotFound', 'errorMicBusy',
+                'errorMicConstraint', 'saveReport', 'generatingReport', 'reportMetricLabel',
+                'reportEstimateNote'
+            ].forEach((key) => assert.match(html, new RegExp(key + ':')));
         });
         const ar = fs.readFileSync(path.join(ROOT, 'ar/index.html'), 'utf8');
         assert.match(ar, /dir="rtl"|lang="ar"/);
