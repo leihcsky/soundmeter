@@ -12,8 +12,14 @@ const SoundMeter = {
     translations: {},
     defaultCalibrationOffsetDb: 80,
     calibrationOffsetDb: 80,
+    calibrationStorageKey: 'soundmeter_calibration_offset_db',
+    calibrationVersionKey: 'soundmeter_calibration_version',
+    calibrationStorageVersion: 2,
+    calibrationLegacyUnversioned: false,
+    testCalibrationOffsetDb: null,
     aWeightPowerWeights: null,
     aWeightPowerSum: 0,
+    lastUnsmoothedAPower: null,
     leqPower: null,
     lastDbEstimate: null,
     timeDomainData: null,
@@ -55,6 +61,7 @@ const SoundMeter = {
 
         this.bindPageLifecycle();
         this.bindVisibilityReset();
+        this.calibrationOffsetDb = this.loadCalibrationOffsetDb();
         this.maybeInitDiagnostics();
     },
 
@@ -285,21 +292,65 @@ const SoundMeter = {
         }));
     },
 
+    readStoredCalibrationVersion: function() {
+        try {
+            const raw = localStorage.getItem(this.calibrationVersionKey);
+            if (raw === null || raw === '') return null;
+            const n = Number.parseInt(raw, 10);
+            return Number.isFinite(n) ? n : null;
+        } catch (_) {
+            return null;
+        }
+    },
+
+    readDevelopmentTestOffsetDb: function() {
+        if (!this.isDiagnosticsHost()) return null;
+        if (Number.isFinite(this.testCalibrationOffsetDb)) return this.testCalibrationOffsetDb;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const raw = params.get('offsetTest');
+            if (raw === null || raw === '') return null;
+            const n = Number.parseFloat(raw);
+            return Number.isFinite(n) ? n : null;
+        } catch (_) {
+            return null;
+        }
+    },
+
+    applyDevelopmentTestOffsetDb: function(offsetDb) {
+        if (!this.isDiagnosticsHost()) return false;
+        if (!Number.isFinite(offsetDb)) return false;
+        this.testCalibrationOffsetDb = offsetDb;
+        this.calibrationOffsetDb = offsetDb;
+        if (this.diag) this.renderDiagnostics();
+        return true;
+    },
+
     loadCalibrationOffsetDb: function() {
+        this.calibrationLegacyUnversioned = false;
+        const testOffset = this.readDevelopmentTestOffsetDb();
+        if (Number.isFinite(testOffset)) return testOffset;
         try {
             const params = new URLSearchParams(window.location.search);
             const rawParam = params.get('cal');
             if (rawParam !== null && rawParam !== '') {
                 const n = Number.parseFloat(rawParam);
                 if (Number.isFinite(n)) {
-                    localStorage.setItem('soundmeter_calibration_offset_db', String(n));
+                    localStorage.setItem(this.calibrationStorageKey, String(n));
+                    localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
                     return n;
                 }
             }
-            const stored = localStorage.getItem('soundmeter_calibration_offset_db');
+            const stored = localStorage.getItem(this.calibrationStorageKey);
             if (stored !== null && stored !== '') {
                 const n = Number.parseFloat(stored);
-                if (Number.isFinite(n)) return n;
+                if (Number.isFinite(n)) {
+                    const version = this.readStoredCalibrationVersion();
+                    // Pre-fix offsets were aligned against the clamped +20 dB bug.
+                    // Keep the stored number; do not auto-convert 80 → 100.
+                    this.calibrationLegacyUnversioned = version !== this.calibrationStorageVersion;
+                    return n;
+                }
             }
         } catch (_) {
             if (Number.isFinite(this.calibrationOffsetDb)) return this.calibrationOffsetDb;
@@ -311,15 +362,21 @@ const SoundMeter = {
     saveCalibrationOffsetDb: function(offsetDb) {
         if (!Number.isFinite(offsetDb)) return;
         this.calibrationOffsetDb = offsetDb;
+        this.calibrationLegacyUnversioned = false;
+        this.testCalibrationOffsetDb = null;
         try {
-            localStorage.setItem('soundmeter_calibration_offset_db', String(offsetDb));
+            localStorage.setItem(this.calibrationStorageKey, String(offsetDb));
+            localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
         } catch (_) {}
     },
 
     resetCalibrationOffsetDb: function() {
         this.calibrationOffsetDb = this.defaultCalibrationOffsetDb;
+        this.calibrationLegacyUnversioned = false;
+        this.testCalibrationOffsetDb = null;
         try {
-            localStorage.removeItem('soundmeter_calibration_offset_db');
+            localStorage.removeItem(this.calibrationStorageKey);
+            localStorage.removeItem(this.calibrationVersionKey);
         } catch (_) {}
     },
 
@@ -346,7 +403,7 @@ const SoundMeter = {
                 continue;
             }
             const aDb = this.aWeightingDb(f);
-            const w = Math.pow(10, aDb / 10);
+            const w = Number.isFinite(aDb) ? Math.pow(10, aDb / 10) : 0;
             weights[i] = w;
             sum += w;
         }
@@ -355,7 +412,9 @@ const SoundMeter = {
     },
 
     aWeightingDb: function(fHz) {
+        if (!(fHz > 0) || !Number.isFinite(fHz)) return Number.NEGATIVE_INFINITY;
         const f2 = fHz * fHz;
+        // IEC 61672-1 Annex E pole frequencies.
         const f1 = 20.598997;
         const f2c = 107.65265;
         const f3 = 737.86223;
@@ -365,14 +424,26 @@ const SoundMeter = {
         const f3_2 = f3 * f3;
         const f4_2 = f4 * f4;
 
-        const numerator = f4_2 * f4_2 * f2 * f2;
+        // RA(f) = (f4^2 * f^4) / ((f^2+f1^2) * sqrt((f^2+f2^2)(f^2+f3^2)) * (f^2+f4^2))
+        const numerator = f4_2 * f2 * f2;
         const denom1 = (f2 + f1_2);
         const denom2 = Math.sqrt((f2 + f2c_2) * (f2 + f3_2));
         const denom3 = (f2 + f4_2);
         const ra = numerator / (denom1 * denom2 * denom3);
+        if (!(ra > 0) || !Number.isFinite(ra)) return Number.NEGATIVE_INFINITY;
 
-        const a = 20 * Math.log10(ra) + 2.0;
-        return a;
+        return 20 * Math.log10(ra) + 2.0;
+    },
+
+    weightingRatioToDb: function(ratio) {
+        if (!(ratio > 0) || !Number.isFinite(ratio)) return null;
+        return 10 * Math.log10(ratio);
+    },
+
+    getUnsmoothedAWeightedPower: function(frame) {
+        if (!frame || !frame.valid) return null;
+        const power = frame.unsmoothedWeightedPower != null ? frame.unsmoothedWeightedPower : frame.weightedPower;
+        return (power > 0 && Number.isFinite(power)) ? power : null;
     },
 
     getFrameDurationMs: function() {
@@ -456,14 +527,25 @@ const SoundMeter = {
             sumWeightedPower += power * weights[i];
         }
 
-        let ratio = 1;
+        // Spectrum ratio scales time-domain power. Do not clamp 0.01~100:
+        // that ceiling hid the old +20 dB bug, and the floor blocked real
+        // low-frequency A-weighting attenuation (31.5 Hz ≈ -39.4 dB).
+        let ratioBeforeClamp = 1;
+        let weightingFallback = null;
         if (sumUnweightedPower > 0 && sumWeightedPower > 0) {
-            ratio = sumWeightedPower / sumUnweightedPower;
-            if (!Number.isFinite(ratio) || ratio <= 0) ratio = 1;
-            ratio = Math.max(0.01, Math.min(100, ratio));
+            ratioBeforeClamp = sumWeightedPower / sumUnweightedPower;
+        } else {
+            weightingFallback = 'missing_spectrum_power';
         }
+        if (!Number.isFinite(ratioBeforeClamp) || ratioBeforeClamp <= 0) {
+            weightingFallback = weightingFallback || 'invalid_weighting_ratio';
+            ratioBeforeClamp = 1;
+        }
+        const ratioAfterClamp = ratioBeforeClamp;
+        const weightingCorrectionDb = this.weightingRatioToDb(ratioAfterClamp);
 
-        const framePowerA = framePower * ratio;
+        const framePowerA = framePower * ratioAfterClamp;
+        this.lastUnsmoothedAPower = framePowerA;
         const alpha = 0.85;
         if (this.leqPower === null) {
             // Re-init after a confirmed interrupt, or at the start of a round.
@@ -472,8 +554,19 @@ const SoundMeter = {
             this.leqPower = alpha * this.leqPower + (1 - alpha) * framePowerA;
         }
 
+        const weightingDiag = {
+            unweightedPower: framePower,
+            unsmoothedWeightedPower: framePowerA,
+            spectrumUnweightedPower: sumUnweightedPower,
+            spectrumWeightedPower: sumWeightedPower,
+            weightingRatioBeforeClamp: ratioBeforeClamp,
+            weightingRatioAfterClamp: ratioAfterClamp,
+            weightingCorrectionDb: weightingCorrectionDb,
+            calibrationOffsetDb: this.calibrationOffsetDb
+        };
+
         if (!(this.leqPower > 0) || !Number.isFinite(this.leqPower)) {
-            return {
+            return Object.assign({
                 status: 'interrupted',
                 reason: 'leq_power_not_positive',
                 valid: false,
@@ -482,13 +575,13 @@ const SoundMeter = {
                 rawDbFs: rawDbFs,
                 weightedPower: framePowerA,
                 smoothedPower: this.leqPower
-            };
+            }, weightingDiag);
         }
 
         const dbFsA = 10 * Math.log10(this.leqPower);
         const dbAEstimate = dbFsA + this.calibrationOffsetDb;
         if (!Number.isFinite(dbAEstimate)) {
-            return {
+            return Object.assign({
                 status: 'interrupted',
                 reason: 'non_finite',
                 valid: false,
@@ -498,16 +591,16 @@ const SoundMeter = {
                 weightedPower: framePowerA,
                 smoothedPower: this.leqPower,
                 dbBeforeClamp: dbAEstimate
-            };
+            }, weightingDiag);
         }
 
         const outOfRange = dbAEstimate < 0 || dbAEstimate > 130;
         this.lastDbEstimate = dbAEstimate;
-        return {
+        return Object.assign({
             status: outOfRange ? 'out_of_range' : 'valid',
             reason: outOfRange ? 'below_or_above_display_range' : null,
             valid: true,
-            fallback: null,
+            fallback: weightingFallback,
             rawRms: rms,
             rawDbFs: rawDbFs,
             weightedPower: framePowerA,
@@ -515,7 +608,7 @@ const SoundMeter = {
             dbFsA: dbFsA,
             dbBeforeClamp: dbAEstimate,
             displayDb: dbAEstimate
-        };
+        }, weightingDiag);
     },
 
     computeDbAEstimate: function() {
@@ -528,6 +621,7 @@ const SoundMeter = {
     invalidateSmoothing: function() {
         this.leqPower = null;
         this.lastDbEstimate = null;
+        this.lastUnsmoothedAPower = null;
     },
 
     isConfirmedInterrupt: function(frame) {
@@ -586,6 +680,7 @@ const SoundMeter = {
         this.consecutiveInvalidFrames = 0;
         if (frame.status === 'out_of_range') this.hadOutOfRange = true;
         this.lastValidDb = frame.displayDb;
+        this.lastUnsmoothedAPower = this.getUnsmoothedAWeightedPower(frame);
         this.updateStatistics(frame.displayDb);
         this.updateDisplay(frame.displayDb);
         if (frame.status === 'out_of_range') {
@@ -1141,6 +1236,11 @@ const SoundMeter = {
         this.diag.lastDisplayDb = info.valid ? info.displayDb : null;
 
         if (info.fallback) this.diag.fallbackCount += 1;
+        this.diag.lastUnweightedPower = info.unweightedPower == null ? null : info.unweightedPower;
+        this.diag.lastWeightedPower = info.unsmoothedWeightedPower == null ? info.weightedPower : info.unsmoothedWeightedPower;
+        this.diag.lastRatioBeforeClamp = info.weightingRatioBeforeClamp == null ? null : info.weightingRatioBeforeClamp;
+        this.diag.lastRatioAfterClamp = info.weightingRatioAfterClamp == null ? null : info.weightingRatioAfterClamp;
+        this.diag.lastWeightingCorrectionDb = info.weightingCorrectionDb == null ? null : info.weightingCorrectionDb;
         if (!info.valid) this.diag.invalidFrames += 1;
         else this.diag.validSeconds += dt / 1000;
 
@@ -1262,6 +1362,8 @@ const SoundMeter = {
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">',
             '<button type="button" id="soundmeter-diag-default" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Browser default · new round</button>',
             '<button type="button" id="soundmeter-diag-raw" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Processing off · new round</button>',
+            '<button type="button" id="soundmeter-diag-offset-80" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Test offset 80</button>',
+            '<button type="button" id="soundmeter-diag-offset-100" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Test offset 100</button>',
             '</div>',
             '<pre id="soundmeter-diag-body" style="white-space:pre-wrap;margin:0"></pre>'
         ].join('');
@@ -1287,8 +1389,12 @@ const SoundMeter = {
         };
         const defaultBtn = document.getElementById('soundmeter-diag-default');
         const rawBtn = document.getElementById('soundmeter-diag-raw');
+        const offset80Btn = document.getElementById('soundmeter-diag-offset-80');
+        const offset100Btn = document.getElementById('soundmeter-diag-offset-100');
         if (defaultBtn) defaultBtn.addEventListener('click', () => restart('browser_default'));
         if (rawBtn) rawBtn.addEventListener('click', () => restart('processing_off'));
+        if (offset80Btn) offset80Btn.addEventListener('click', () => this.applyDevelopmentTestOffsetDb(80));
+        if (offset100Btn) offset100Btn.addEventListener('click', () => this.applyDevelopmentTestOffsetDb(100));
     },
 
     renderDiagnostics: function() {
@@ -1314,9 +1420,15 @@ const SoundMeter = {
             'raw RMS: ' + (compute.rawRms == null ? '--' : Number(compute.rawRms).toExponential(3)),
             'raw dBFS: ' + (compute.rawDbFs == null ? '--' : Number(compute.rawDbFs).toFixed(2)),
             'raw dBFS min/max: ' + this.formatDiagRange(this.diag.minRawDbFs, this.diag.maxRawDbFs),
-            'A-weighted power: ' + (compute.weightedPower == null ? '--' : Number(compute.weightedPower).toExponential(3)),
+            'Unweighted power: ' + this.formatDiagPower(compute.unweightedPower),
+            'A-weighted power: ' + this.formatDiagPower(compute.unsmoothedWeightedPower != null ? compute.unsmoothedWeightedPower : compute.weightedPower),
+            'Weighting ratio before clamp: ' + this.formatDiagRatio(compute.weightingRatioBeforeClamp),
+            'Weighting ratio after clamp: ' + this.formatDiagRatio(compute.weightingRatioAfterClamp),
+            'A-weighting correction (dB): ' + (compute.weightingCorrectionDb == null ? '--' : Number(compute.weightingCorrectionDb).toFixed(2)),
             'smoothed power: ' + (compute.smoothedPower == null ? '--' : Number(compute.smoothedPower).toExponential(3)),
             'calibration offset: ' + this.calibrationOffsetDb,
+            'calibration version: ' + (this.calibrationLegacyUnversioned ? 'legacy/unversioned' : String(this.calibrationStorageVersion)),
+            'test offset active: ' + (Number.isFinite(this.testCalibrationOffsetDb) ? this.testCalibrationOffsetDb : 'no'),
             'dB before clamp: ' + (compute.dbBeforeClamp == null ? '--' : Number(compute.dbBeforeClamp).toFixed(2)),
             'dB before clamp min/max: ' + this.formatDiagRange(this.diag.minDbBeforeClamp, this.diag.maxDbBeforeClamp),
             'dB after display: ' + (this.diag.lastDisplayDb == null ? '--' : Number(this.diag.lastDisplayDb).toFixed(2)),
@@ -1338,5 +1450,15 @@ const SoundMeter = {
     formatDiagRange: function(min, max) {
         if (!Number.isFinite(min) || !Number.isFinite(max)) return '--';
         return Number(min).toFixed(2) + ' / ' + Number(max).toFixed(2);
+    },
+
+    formatDiagPower: function(value) {
+        if (value == null || !Number.isFinite(Number(value))) return '--';
+        return Number(value).toExponential(3);
+    },
+
+    formatDiagRatio: function(value) {
+        if (value == null || !Number.isFinite(Number(value))) return '--';
+        return Number(value).toExponential(4);
     }
 };
