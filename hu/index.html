@@ -516,7 +516,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 dB - Csendes</div>
-                            <div class="text-xs text-gray-600">Könyvtár (30 dB), suttogás, falevél zizegése. Korlátlan ideig biztonságos.</div>
+                            <div class="text-xs text-gray-600">Könyvtár (30 dB), suttogás, falevél zizegése. Általában csendes referencia-tartomány.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -644,12 +644,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">Korlátlan expozíció</span>
+                            <span class="text-xs text-gray-600">Alacsonyabb referencia-tartomány</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">Egész nap biztonságos</p>
+                        <p class="text-xs text-gray-500 mt-1">Gyakran alacsonyabb kockázatú referencia-tartománynak tekintik</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -1453,6 +1453,8 @@
                 statusWaitingFirstReading: 'Új mérési értékre vár…',
                 calibrationDefault: 'Alapértelmezett',
                 calibrationCustom: 'Igazítva',
+                calibrationNeedsRealign: 'A korábbi igazítás már nem érvényes. Az alapértelmezett becslés van használatban. Igazítsa újra a mérést.',
+                calibrationNeedsRealignShort: 'Alapértelmezett — újraigazítás javasolt',
                 calibrationLegacy: 'Mentett korábbi igazítás',
                 reportIncomplete: 'Jelvesztés vagy hiányos adat észlelhető.',
                 reportComplete: 'Nincs rögzített hiányzó szakasz.',
@@ -1476,6 +1478,7 @@
             SoundMeter.init(huTranslations);
 
             const calibrationI18n = {
+                statusRealign: 'Igazítás: alapértelmezett — újraigazítás javasolt',
                 statusDefault: 'Igazítás: Alapértelmezett',
                 statusOffset: (delta) => `Igazítás: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: 'Adja meg a referencia átlagot (dB).',
@@ -1523,18 +1526,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 113;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1624,7 +1629,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();

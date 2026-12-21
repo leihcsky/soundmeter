@@ -431,7 +431,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">使用技巧：</strong> 为了获得准确的环境分析结果，建议持续测量至少 30-60 秒，以平滑突发噪音的影响。</p>
                             </div>
                             <p class="text-xs text-gray-600 italic">
-                                <strong>注：</strong> 读数为参考估计。不同设备麦克风灵敏度不同，读数可能整体偏高或偏低；若基线不合理，可使用“对齐读数”。安静房间 ≈ 30–40 dB，正常交谈 ≈ 60 dB，繁忙交通 ≈ 80 dB。
+                                <strong>注：</strong> 读数为基于设备麦克风的参考估计，采用 A 计权、LAeq 和默认经验对齐。设备灵敏度会造成测量差异；若基线不合理，可使用“对齐读数”。安静房间 ≈ 30–40 dB，正常交谈 ≈ 60 dB，繁忙交通 ≈ 80 dB。
                             </p>
                         </div>
                     </div>
@@ -519,7 +519,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0–40 dB：安静环境</div>
-                            <div class="text-xs text-gray-600">图书馆（约 30 dB）、轻声耳语、树叶沙沙声。长时间暴露通常安全。</div>
+                            <div class="text-xs text-gray-600">图书馆（约 30 dB）、轻声耳语、树叶沙沙声。通常属于较安静的参考区间。</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -648,12 +648,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">暴露时间不限</span>
+                            <span class="text-xs text-gray-600">较低参考区间</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">通常对全天暴露安全。</p>
+                        <p class="text-xs text-gray-500 mt-1">通常作为较低风险的参考区间。</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -1457,6 +1457,8 @@
                 statusWaitingFirstReading: '正在等待新的有效读数…',
                 calibrationDefault: '默认',
                 calibrationCustom: '已对齐',
+                calibrationNeedsRealign: '旧版对齐已失效，当前使用默认估算。请重新对齐读数。',
+                calibrationNeedsRealignShort: '默认 — 建议重新对齐',
                 calibrationLegacy: '已保存的旧版对齐',
                 reportIncomplete: '检测到信号中断或数据不完整。',
                 reportComplete: '未记录到缺失区间。',
@@ -1480,6 +1482,7 @@
             SoundMeter.init(cnTranslations);
 
             const calibrationI18n = {
+                statusRealign: '对齐：默认 — 建议重新对齐',
                 statusDefault: '对齐：默认',
                 statusOffset: (delta) => `对齐：${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: '请输入参考设备的平均分贝数值。',
@@ -1528,18 +1531,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 113;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1629,7 +1634,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();

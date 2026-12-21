@@ -211,9 +211,9 @@ describe('Phase 2 session Leq, duration, spectrum floor', () => {
         assert.ok(frame.displayDb < flooredFrame.displayDb);
     });
 
-    it('keeps default offset 80 and localhost offsetTest switching', () => {
+    it('keeps default offset 113 and localhost offsetTest switching', () => {
         const meter = ctx.SoundMeter;
-        assert.equal(meter.getDefaultCalibrationOffsetDb(), 80);
+        assert.equal(meter.getDefaultCalibrationOffsetDb(), 113);
         assert.equal(meter.applyDevelopmentTestOffsetDb(113), true);
         assert.equal(meter.calibrationOffsetDb, 113);
         meter.maybeInitDiagnostics();

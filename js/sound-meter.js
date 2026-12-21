@@ -11,7 +11,7 @@ const SoundMeter = {
     sessionSumAPowerTime: 0,
     sessionSumUnweightedPowerTime: 0,
     validTimeSec: 0,
-    sessionCalibrationOffsetDb: 80,
+    sessionCalibrationOffsetDb: 113,
     frozenSnapshot: null,
     reportExported: false,
     reportExportLock: null,
@@ -27,12 +27,16 @@ const SoundMeter = {
     noticeTimer: null,
     durationTimer: null,
     translations: {},
-    defaultCalibrationOffsetDb: 80,
-    calibrationOffsetDb: 80,
+    defaultCalibrationOffsetDb: 113,
+    calibrationOffsetDb: 113,
     calibrationStorageKey: 'soundmeter_calibration_offset_db',
     calibrationVersionKey: 'soundmeter_calibration_version',
-    calibrationStorageVersion: 2,
+    calibrationBackupKey: 'soundmeter_calibration_legacy_backup',
+    calibrationRealignKey: 'soundmeter_calibration_needs_realign',
+    calibrationStorageVersion: 3,
     calibrationLegacyUnversioned: false,
+    calibrationNeedsRealign: false,
+    legacyCalibrationOffsetDb: null,
     testCalibrationOffsetDb: null,
     aWeightPowerWeights: null,
     aWeightPowerSum: 0,
@@ -92,6 +96,9 @@ const SoundMeter = {
         this.renderSessionStatistics();
         this.syncControlButtons();
         this.maybeInitDiagnostics();
+        if (this.calibrationNeedsRealign) {
+            this.showNotice(this.t('calibrationNeedsRealign', 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.'));
+        }
     },
 
     toggleMeter: async function() {
@@ -476,6 +483,9 @@ const SoundMeter = {
 
     calibrationStatusLabel: function(offsetDb) {
         const offset = Number.isFinite(offsetDb) ? offsetDb : this.calibrationOffsetDb;
+        if (this.calibrationNeedsRealign) {
+            return this.t('calibrationNeedsRealignShort', 'Default — realign recommended');
+        }
         if (offset === this.defaultCalibrationOffsetDb && !this.calibrationLegacyUnversioned) {
             return this.t('calibrationDefault', 'Default');
         }
@@ -619,8 +629,50 @@ const SoundMeter = {
         return true;
     },
 
+    isAcceptedCalibrationVersion: function(version) {
+        // Version 2 was saved after the A-weighting fix. Version 3 is the
+        // current default-113 era. Older or missing versions are not reused.
+        return version === 2 || version === this.calibrationStorageVersion;
+    },
+
+    persistCalibrationRealignFlag: function(needed) {
+        this.calibrationNeedsRealign = !!needed;
+        try {
+            if (needed) localStorage.setItem(this.calibrationRealignKey, '1');
+            else localStorage.removeItem(this.calibrationRealignKey);
+        } catch (_) {}
+    },
+
+    backupLegacyCalibration: function(offsetDb, version) {
+        this.legacyCalibrationOffsetDb = offsetDb;
+        this.calibrationLegacyUnversioned = true;
+        try {
+            localStorage.setItem(this.calibrationBackupKey, JSON.stringify({
+                offsetDb: offsetDb,
+                version: version,
+                backedUpAt: Date.now()
+            }));
+            localStorage.removeItem(this.calibrationStorageKey);
+            localStorage.removeItem(this.calibrationVersionKey);
+        } catch (_) {}
+        this.persistCalibrationRealignFlag(true);
+    },
+
+    readLegacyCalibrationBackup: function() {
+        try {
+            const raw = localStorage.getItem(this.calibrationBackupKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            const offsetDb = parsed && Number.parseFloat(parsed.offsetDb);
+            return Number.isFinite(offsetDb) ? parsed : null;
+        } catch (_) {
+            return null;
+        }
+    },
+
     loadCalibrationOffsetDb: function() {
         this.calibrationLegacyUnversioned = false;
+        this.calibrationNeedsRealign = false;
         const testOffset = this.readDevelopmentTestOffsetDb();
         if (Number.isFinite(testOffset)) return testOffset;
         try {
@@ -631,6 +683,7 @@ const SoundMeter = {
                 if (Number.isFinite(n)) {
                     localStorage.setItem(this.calibrationStorageKey, String(n));
                     localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
+                    this.persistCalibrationRealignFlag(false);
                     return n;
                 }
             }
@@ -639,16 +692,25 @@ const SoundMeter = {
                 const n = Number.parseFloat(stored);
                 if (Number.isFinite(n)) {
                     const version = this.readStoredCalibrationVersion();
-                    // Pre-fix offsets were aligned against the clamped +20 dB bug.
-                    // Keep the stored number; do not auto-convert 80 → 100.
-                    this.calibrationLegacyUnversioned = version !== this.calibrationStorageVersion;
-                    return n;
+                    if (this.isAcceptedCalibrationVersion(version)) {
+                        this.persistCalibrationRealignFlag(false);
+                        return n;
+                    }
+                    // Old A-weighting-era offsets are backed up, not reused or shifted.
+                    this.backupLegacyCalibration(n, version);
+                    return this.defaultCalibrationOffsetDb;
                 }
+            }
+            if (localStorage.getItem(this.calibrationRealignKey) === '1') {
+                const backup = this.readLegacyCalibrationBackup();
+                this.calibrationNeedsRealign = true;
+                this.calibrationLegacyUnversioned = true;
+                this.legacyCalibrationOffsetDb = backup ? Number.parseFloat(backup.offsetDb) : null;
+                return this.defaultCalibrationOffsetDb;
             }
         } catch (_) {
             if (Number.isFinite(this.calibrationOffsetDb)) return this.calibrationOffsetDb;
         }
-        if (Number.isFinite(this.calibrationOffsetDb)) return this.calibrationOffsetDb;
         return this.defaultCalibrationOffsetDb;
     },
 
@@ -662,6 +724,7 @@ const SoundMeter = {
             localStorage.setItem(this.calibrationStorageKey, String(offsetDb));
             localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
         } catch (_) {}
+        this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
         return true;
     },
@@ -675,6 +738,7 @@ const SoundMeter = {
             localStorage.removeItem(this.calibrationStorageKey);
             localStorage.removeItem(this.calibrationVersionKey);
         } catch (_) {}
+        this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
         return true;
     },
@@ -1096,10 +1160,7 @@ const SoundMeter = {
             }));
             if (frame.reason === 'track_ended') {
                 this.stopMeter();
-                const statusText = document.getElementById('statusText');
-                if (statusText) {
-                    statusText.textContent = this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.');
-                }
+                this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
             }
             return;
         }
@@ -1126,20 +1187,48 @@ const SoundMeter = {
     },
 
     showInvalidReading: function(frame) {
+        let message;
+        if (this.noSignalMs >= 1000) {
+            message = this.t('errorNoSignal', 'No microphone signal. Check your input device.');
+        } else if (frame && frame.status === 'not_ready') {
+            message = this.t('statusNotReady', 'Waiting for microphone…');
+        } else {
+            message = this.t('statusSignalInterrupted', 'Microphone signal interrupted');
+        }
+        this.showDisconnectedDisplay(message);
+    },
+
+    showDisconnectedDisplay: function(message) {
         const decibelValue = document.getElementById('decibelValue');
         const statusText = document.getElementById('statusText');
+        const exposureWarning = document.getElementById('exposureWarning');
+        const exposureTime = document.getElementById('exposureTime');
+        const statusIcon = document.getElementById('statusIcon');
+        const pulseRing = document.getElementById('pulseRing');
+        const levelBar = document.getElementById('levelBar');
         if (decibelValue) {
             decibelValue.textContent = '--';
             decibelValue.classList.remove('text-green-600', 'text-blue-600', 'text-yellow-600', 'text-orange-600', 'text-red-600');
             decibelValue.classList.add('text-gray-400');
         }
-        if (!statusText) return;
-        if (this.noSignalMs >= 1000) {
-            statusText.textContent = this.t('errorNoSignal', 'No microphone signal. Check your input device.');
-        } else if (frame && frame.status === 'not_ready') {
-            statusText.textContent = this.t('statusNotReady', 'Waiting for microphone…');
-        } else {
-            statusText.textContent = this.t('statusSignalInterrupted', 'Microphone signal interrupted');
+        if (statusText && message) statusText.textContent = message;
+        if (exposureWarning) {
+            exposureWarning.className = 'mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl';
+            const strong = typeof exposureWarning.querySelector === 'function' ? exposureWarning.querySelector('strong') : null;
+            if (strong) strong.textContent = this.t('labelStatus', 'Status:');
+        }
+        if (exposureTime) {
+            exposureTime.textContent = message || this.t('statusSignalInterrupted', 'Microphone signal interrupted');
+            exposureTime.className = 'text-sm text-gray-600';
+        }
+        if (statusIcon) {
+            const blob = typeof statusIcon.querySelector === 'function' ? statusIcon.querySelector('.absolute') : null;
+            if (blob) blob.className = 'absolute inset-0 rounded-full gradient-moderate flex items-center justify-center';
+        }
+        if (pulseRing) pulseRing.style.display = 'none';
+        if (levelBar) {
+            levelBar.className = 'h-full gradient-moderate transition-all duration-300 rounded-full';
+            levelBar.style.width = '0%';
         }
     },
 
@@ -1518,10 +1607,7 @@ const SoundMeter = {
         this.trackEndedHandler = () => {
             if (!this.isCurrentSession(sid) || !this.isRunning) return;
             this.stopMeter();
-            const statusText = document.getElementById('statusText');
-            if (statusText) {
-                statusText.textContent = this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.');
-            }
+            this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
         };
         this.trackMuteHandler = () => {
             if (!this.isCurrentSession(sid) || !this.isRunning) return;
@@ -2065,7 +2151,9 @@ const SoundMeter = {
             'A-weighting correction (dB): ' + (compute.weightingCorrectionDb == null ? '--' : Number(compute.weightingCorrectionDb).toFixed(2)),
             'smoothed power: ' + (compute.smoothedPower == null ? '--' : Number(compute.smoothedPower).toExponential(3)),
             'calibration offset: ' + this.calibrationOffsetDb,
-            'calibration version: ' + (this.calibrationLegacyUnversioned ? 'legacy/unversioned' : String(this.calibrationStorageVersion)),
+            'default calibration offset: ' + this.defaultCalibrationOffsetDb,
+            'calibration version: ' + (this.calibrationLegacyUnversioned ? 'legacy/unversioned' : String(this.readStoredCalibrationVersion() || this.calibrationStorageVersion)),
+            'calibration needs realign: ' + (this.calibrationNeedsRealign ? 'yes' : 'no'),
             'test offset active: ' + (Number.isFinite(this.testCalibrationOffsetDb) ? this.testCalibrationOffsetDb : 'no'),
             'dB before clamp: ' + (compute.dbBeforeClamp == null ? '--' : Number(compute.dbBeforeClamp).toFixed(2)),
             'dB before clamp min/max: ' + this.formatDiagRange(this.diag.minDbBeforeClamp, this.diag.maxDbBeforeClamp),

@@ -536,7 +536,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 dB - Silencioso</div>
-                            <div class="text-xs text-gray-600">Biblioteca (30 dB), susurro, hojas crujiendo. Seguro para todo tiempo de exposición.</div>
+                            <div class="text-xs text-gray-600">Biblioteca (30 dB), susurro, hojas crujiendo. Suele ser un rango de referencia silencioso.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -664,12 +664,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">Exposición ilimitada</span>
+                            <span class="text-xs text-gray-600">Rango de referencia más bajo</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">Seguro para exposición todo el día</p>
+                        <p class="text-xs text-gray-500 mt-1">A menudo se trata como un rango de referencia de menor riesgo</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -1507,6 +1507,8 @@
                 statusWaitingFirstReading: 'Esperando una nueva lectura…',
                 calibrationDefault: 'Predeterminada',
                 calibrationCustom: 'Alineada',
+                calibrationNeedsRealign: 'Una alineación anterior ya no es válida. Se usa la estimación predeterminada. Vuelve a alinear la lectura.',
+                calibrationNeedsRealignShort: 'Predeterminado — se recomienda realinear',
                 calibrationLegacy: 'Alineación antigua guardada',
                 reportIncomplete: 'Se detectó una interrupción de señal o datos incompletos.',
                 reportComplete: 'No se registró ningún intervalo faltante.',
@@ -1530,6 +1532,7 @@
             SoundMeter.init(esTranslations);
 
             const calibrationI18n = {
+                statusRealign: 'Alineación: predeterminada — se recomienda realinear',
                 statusDefault: 'Alineación: predeterminada',
                 statusOffset: (delta) => `Alineación: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: 'Introduce un promedio de referencia (dB).',
@@ -1577,18 +1580,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 113;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1678,7 +1683,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();

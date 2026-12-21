@@ -536,7 +536,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 dB - Tyst</div>
-                            <div class="text-xs text-gray-600">Bibliotek (30 dB), viskning, prasslande löv. Säkert för alla exponeringstider.</div>
+                            <div class="text-xs text-gray-600">Bibliotek (30 dB), viskning, prasslande löv. Vanligtvis ett tyst referensintervall.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -669,12 +669,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">Ingen gräns</span>
+                            <span class="text-xs text-gray-600">Lägre referensintervall</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">Säkert hela dagen</p>
+                        <p class="text-xs text-gray-500 mt-1">Ofta behandlat som ett referensintervall med lägre risk</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -1482,6 +1482,8 @@
                 statusWaitingFirstReading: 'Väntar på ett nytt värde…',
                 calibrationDefault: 'Standard',
                 calibrationCustom: 'Justerad',
+                calibrationNeedsRealign: 'En tidigare justering gäller inte längre. Standarduppskattningen används. Justera mätningen igen.',
+                calibrationNeedsRealignShort: 'Standard — ny justering rekommenderas',
                 calibrationLegacy: 'Sparad äldre justering',
                 reportIncomplete: 'Signalavbrott eller ofullständiga data upptäcktes.',
                 reportComplete: 'Inget saknat intervall registrerat.',
@@ -1505,6 +1507,7 @@
             SoundMeter.init(svTranslations);
 
             const calibrationI18n = {
+                statusRealign: 'Justering: standard — ny justering rekommenderas',
                 statusDefault: 'Justering: Standard',
                 statusOffset: (delta) => `Justering: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: 'Ange ett referensmedel (dB).',
@@ -1552,18 +1555,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 113;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1653,7 +1658,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();
