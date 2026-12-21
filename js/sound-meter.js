@@ -17,6 +17,9 @@ const SoundMeter = {
     leqPower: null,
     lastDbEstimate: null,
     timeDomainData: null,
+    mediaStream: null,
+    captureMode: 'default',
+    diag: null,
 
     init: function(translations) {
         this.translations = translations;
@@ -26,6 +29,8 @@ const SoundMeter = {
         
         if (startBtn) startBtn.addEventListener('click', () => this.toggleMeter());
         if (downloadBtn) downloadBtn.addEventListener('click', () => this.generateReport());
+
+        this.maybeInitDiagnostics();
     },
 
     toggleMeter: async function() {
@@ -59,7 +64,8 @@ const SoundMeter = {
 
     startMeter: async function() {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = await navigator.mediaDevices.getUserMedia(this.getCaptureConstraints());
+            this.mediaStream = stream;
             
             this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
             this.analyser = this.audioContext.createAnalyser();
@@ -102,6 +108,7 @@ const SoundMeter = {
                 if (!this.isRunning) return;
 
                 const db = this.computeDbAEstimate();
+                this.noteDiagAudioFrame(db);
                 
                 // Update statistics
                 this.updateStatistics(db);
@@ -118,6 +125,7 @@ const SoundMeter = {
                 startBtn.classList.add('bg-red-500', 'hover:bg-red-600');
             }
             if (pulseRing) pulseRing.style.display = 'block';
+            this.resetDiagSessionCounters();
             
         } catch (error) {
             throw error;
@@ -289,7 +297,10 @@ const SoundMeter = {
     },
 
     computeDbAEstimate: function() {
-        if (!this.levelAnalyser || !this.aWeightPowerWeights) return 25;
+        if (!this.levelAnalyser || !this.aWeightPowerWeights) {
+            this.recordComputeDiag({ fallback: 'missing_analyser', displayDb: 25 });
+            return 25;
+        }
         if (!this.timeDomainData) this.timeDomainData = new Float32Array(this.levelAnalyser.fftSize);
 
         this.levelAnalyser.getFloatTimeDomainData(this.timeDomainData);
@@ -307,7 +318,15 @@ const SoundMeter = {
 
         const meanSquare = sumSquares / this.timeDomainData.length;
         const rms = Math.sqrt(meanSquare);
-        if (!(rms > 0)) return 25;
+        if (!(rms > 0)) {
+            this.recordComputeDiag({
+                fallback: 'rms_not_positive',
+                rawRms: rms,
+                rawDbFs: null,
+                displayDb: 25
+            });
+            return 25;
+        }
 
         const framePower = rms * rms;
 
@@ -344,12 +363,32 @@ const SoundMeter = {
             this.leqPower = alpha * this.leqPower + (1 - alpha) * framePowerA;
         }
 
-        if (!(this.leqPower > 0)) return 25;
+        if (!(this.leqPower > 0)) {
+            this.recordComputeDiag({
+                fallback: 'leq_power_not_positive',
+                rawRms: rms,
+                rawDbFs: 10 * Math.log10(framePower),
+                weightedPower: framePowerA,
+                smoothedPower: this.leqPower,
+                displayDb: 25
+            });
+            return 25;
+        }
 
         const dbFsA = 10 * Math.log10(this.leqPower);
         const dbAEstimate = dbFsA + this.calibrationOffsetDb;
         const result = Math.max(0, Math.min(130, dbAEstimate));
         this.lastDbEstimate = result;
+        this.recordComputeDiag({
+            fallback: null,
+            rawRms: rms,
+            rawDbFs: 10 * Math.log10(framePower),
+            weightedPower: framePowerA,
+            smoothedPower: this.leqPower,
+            dbFsA: dbFsA,
+            dbBeforeClamp: dbAEstimate,
+            displayDb: result
+        });
         return result;
     },
 
@@ -535,5 +574,183 @@ const SoundMeter = {
             console.error('Report generation failed:', err);
             alert(this.translations.errorReport || 'Could not generate report. Please try again.');
         });
+    },
+
+    getCaptureConstraints: function() {
+        if (this.captureMode === 'processing_off') {
+            return {
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false
+                }
+            };
+        }
+        return { audio: true };
+    },
+
+    isDiagnosticsHost: function() {
+        try {
+            const host = String((window.location && window.location.hostname) || '').toLowerCase();
+            return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+        } catch (_) {
+            return false;
+        }
+    },
+
+    isDiagnosticsRequested: function() {
+        if (!this.isDiagnosticsHost()) return false;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('diag') === '1') sessionStorage.setItem('soundmeter_diag', '1');
+            if (params.get('diag') === '0') sessionStorage.removeItem('soundmeter_diag');
+            return sessionStorage.getItem('soundmeter_diag') === '1';
+        } catch (_) {
+            return false;
+        }
+    },
+
+    maybeInitDiagnostics: function() {
+        if (!this.isDiagnosticsRequested()) return;
+        this.diag = {
+            enabled: true,
+            frames: 0,
+            invalidFrames: 0,
+            validSeconds: 0,
+            lastCompute: null,
+            lastDisplayDb: null,
+            timer: null
+        };
+        this.ensureDiagPanel();
+        this.renderDiagnostics();
+        if (this.diag.timer) clearInterval(this.diag.timer);
+        this.diag.timer = setInterval(() => this.renderDiagnostics(), 1000);
+    },
+
+    resetDiagSessionCounters: function() {
+        if (!this.diag) return;
+        this.diag.frames = 0;
+        this.diag.invalidFrames = 0;
+        this.diag.validSeconds = 0;
+        this.diag.lastCompute = null;
+        this.diag.lastDisplayDb = null;
+        this.renderDiagnostics();
+    },
+
+    recordComputeDiag: function(info) {
+        if (!this.diag) return;
+        this.diag.lastCompute = info || null;
+    },
+
+    noteDiagAudioFrame: function(displayDb) {
+        if (!this.diag) return;
+        this.diag.frames += 1;
+        this.diag.lastDisplayDb = displayDb;
+        const info = this.diag.lastCompute;
+        const invalid = !info || info.fallback || !Number.isFinite(displayDb);
+        if (invalid) {
+            this.diag.invalidFrames += 1;
+        } else if (this.audioContext && this.levelAnalyser) {
+            this.diag.validSeconds += this.levelAnalyser.fftSize / this.audioContext.sampleRate;
+        }
+    },
+
+    readTrackSettings: function() {
+        const stream = this.mediaStream;
+        if (!stream || typeof stream.getAudioTracks !== 'function') {
+            return { trackState: 'no_stream', settings: null };
+        }
+        const track = stream.getAudioTracks()[0];
+        if (!track) return { trackState: 'no_track', settings: null };
+        let settings = null;
+        try {
+            settings = typeof track.getSettings === 'function' ? track.getSettings() : null;
+        } catch (_) {}
+        return {
+            trackState: track.readyState + (track.muted ? ' muted' : '') + (track.enabled ? '' : ' disabled'),
+            settings: settings
+        };
+    },
+
+    flagConstraint: function(settings, key) {
+        if (!settings || !Object.prototype.hasOwnProperty.call(settings, key)) return 'unknown';
+        if (settings[key] === true) return 'true';
+        if (settings[key] === false) return 'false';
+        return 'unknown';
+    },
+
+    ensureDiagPanel: function() {
+        if (document.getElementById('soundmeter-diag-panel')) return;
+        const panel = document.createElement('aside');
+        panel.id = 'soundmeter-diag-panel';
+        panel.setAttribute('aria-label', 'Development diagnostics');
+        panel.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:80;width:min(420px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:12px;padding:12px;font:12px/1.45 ui-monospace,Consolas,monospace;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+        panel.innerHTML = [
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px">',
+            '<strong style="font:600 12px sans-serif">DEV DIAG · localhost only</strong>',
+            '<span style="opacity:.7">?diag=1</span></div>',
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">',
+            '<button type="button" id="soundmeter-diag-default" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Default capture · new round</button>',
+            '<button type="button" id="soundmeter-diag-raw" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">AEC/NS/AGC off · new round</button>',
+            '</div>',
+            '<pre id="soundmeter-diag-body" style="white-space:pre-wrap;margin:0"></pre>'
+        ].join('');
+        document.body.appendChild(panel);
+
+        const restart = async (mode) => {
+            this.captureMode = mode;
+            if (this.isRunning) this.stopMeter();
+            try {
+                await this.startMeter();
+                const startBtn = document.getElementById('startBtn');
+                const downloadBtn = document.getElementById('downloadBtn');
+                if (downloadBtn) downloadBtn.disabled = true;
+                if (startBtn) {
+                    startBtn.textContent = this.translations.startBtnStop;
+                    startBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                    startBtn.classList.add('bg-red-500', 'hover:bg-red-600');
+                }
+            } catch (err) {
+                console.error('Diagnostic restart failed:', err);
+            }
+        };
+        const defaultBtn = document.getElementById('soundmeter-diag-default');
+        const rawBtn = document.getElementById('soundmeter-diag-raw');
+        if (defaultBtn) defaultBtn.addEventListener('click', () => restart('default'));
+        if (rawBtn) rawBtn.addEventListener('click', () => restart('processing_off'));
+    },
+
+    renderDiagnostics: function() {
+        if (!this.diag) return;
+        const body = document.getElementById('soundmeter-diag-body');
+        if (!body) return;
+        const track = this.readTrackSettings();
+        const settings = track.settings || {};
+        const compute = this.diag.lastCompute || {};
+        const ctxState = this.audioContext ? this.audioContext.state : 'none';
+        const sampleRate = this.audioContext ? this.audioContext.sampleRate : 'n/a';
+        const lines = [
+            'captureMode: ' + this.captureMode,
+            'running: ' + this.isRunning,
+            'sampleRate: ' + sampleRate,
+            'audioContext: ' + ctxState,
+            'track: ' + track.trackState,
+            'echoCancellation: ' + this.flagConstraint(settings, 'echoCancellation'),
+            'noiseSuppression: ' + this.flagConstraint(settings, 'noiseSuppression'),
+            'autoGainControl: ' + this.flagConstraint(settings, 'autoGainControl'),
+            'deviceId: ' + (settings.deviceId ? 'present' : 'unknown'),
+            'raw RMS: ' + (compute.rawRms == null ? '--' : Number(compute.rawRms).toExponential(3)),
+            'raw dBFS: ' + (compute.rawDbFs == null ? '--' : Number(compute.rawDbFs).toFixed(2)),
+            'A-weighted power: ' + (compute.weightedPower == null ? '--' : Number(compute.weightedPower).toExponential(3)),
+            'smoothed power: ' + (compute.smoothedPower == null ? '--' : Number(compute.smoothedPower).toExponential(3)),
+            'calibration offset: ' + this.calibrationOffsetDb,
+            'dB before clamp: ' + (compute.dbBeforeClamp == null ? '--' : Number(compute.dbBeforeClamp).toFixed(2)),
+            'dB after display: ' + (this.diag.lastDisplayDb == null ? '--' : Number(this.diag.lastDisplayDb).toFixed(2)),
+            'fallback: ' + (compute.fallback || 'none'),
+            'valid seconds: ' + this.diag.validSeconds.toFixed(2),
+            'frames / invalid: ' + this.diag.frames + ' / ' + this.diag.invalidFrames,
+            'history points: ' + ((window.AudioVisualizer && AudioVisualizer.historyData) ? AudioVisualizer.historyData.length : 'n/a')
+        ];
+        body.textContent = lines.join('\n');
     }
 };
