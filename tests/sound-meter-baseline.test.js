@@ -147,8 +147,9 @@ function loadVisualizer(stubs) {
     context.AudioVisualizer.historyCanvas = stubs.elements.get('historyCanvas');
     context.AudioVisualizer.historyCtx = canvasStub();
     context.AudioVisualizer.historyData = new Array(300).fill(0);
+    context.AudioVisualizer.historyKinds = new Array(300).fill('placeholder');
+    context.AudioVisualizer.livePointCount = 0;
     context.AudioVisualizer.maxHistoryPoints = 300;
-    stubs.windowObj.AudioVisualizer = context.AudioVisualizer;
     return context;
 }
 
@@ -218,7 +219,7 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         meter.analyser = { disconnect() {} };
         meter.levelAnalyser = { disconnect() {} };
         meter.microphone = { disconnect() {} };
-        meter.audioContext = { close() {} };
+        meter.audioContext = { close() {}, state: 'running' };
 
         for (let i = 0; i < 20; i++) meter.updateStatistics(50);
         meter.updateStatistics(90);
@@ -254,23 +255,23 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         assert.ok(viz.historyData.includes(41));
     });
 
-    it('silence / missing analyser currently returns a fake 25 dB reading', () => {
+    it('missing analyser no longer returns a fake 25 dB reading', () => {
         const meter = ctx.SoundMeter;
         meter.levelAnalyser = null;
         meter.aWeightPowerWeights = null;
-        assert.equal(meter.computeDbAEstimate(), 25);
+        assert.equal(meter.computeDbAEstimate(), null);
+        assert.equal(meter.analyzeFrame().fallback, 'missing_analyser');
     });
 
-    it('default capture request is still { audio: true } with no processing flags', () => {
+    it('default capture now requests processing off with ideal constraints', () => {
         const meter = ctx.SoundMeter;
-        meter.captureMode = 'default';
-        const def = meter.getCaptureConstraints();
-        assert.equal(def.audio, true);
         meter.captureMode = 'processing_off';
         const raw = meter.getCaptureConstraints();
-        assert.equal(raw.audio.echoCancellation, false);
-        assert.equal(raw.audio.noiseSuppression, false);
-        assert.equal(raw.audio.autoGainControl, false);
+        assert.equal(raw.audio.echoCancellation.ideal, false);
+        assert.equal(raw.audio.noiseSuppression.ideal, false);
+        assert.equal(raw.audio.autoGainControl.ideal, false);
+        meter.captureMode = 'browser_default';
+        assert.equal(meter.getCaptureConstraints().audio, true);
     });
 
     it('diagnostics stay disabled off localhost even if ?diag=1', () => {
@@ -289,9 +290,9 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         assert.doesNotMatch(src, /reportSnapshot/);
     });
 
-    it('stop path still does not stop MediaStream tracks', () => {
+    it('Phase 2/3 session stats defects remain: 100-point Avg window and drop-last-12 on stop', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
-        assert.doesNotMatch(src, /getTracks\(\)/);
-        assert.doesNotMatch(src, /track\.stop\(/);
+        assert.match(src, /this\.readings\.length > 100/);
+        assert.match(src, /this\.readings\.slice\(0, this\.readings\.length - 12\)/);
     });
 });
