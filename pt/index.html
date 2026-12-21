@@ -400,17 +400,18 @@
                             <div class="flex flex-col items-start text-left w-full overflow-hidden">
                                 <!-- Main Value Display -->
                                 <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">0.0</div>
+                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
                                     <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
                                 <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Clique em Iniciar</div>
-                                <div id="statistics" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2">
-                                    <span class="text-gray-500 whitespace-nowrap">Mín: <b id="minValue" class="text-green-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">Méd (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">Máx: <b id="maxValue" class="text-red-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">Duração: <b id="durationValue" class="text-gray-700">--</b></span>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                                    <span class="text-gray-500">Mín: <b id="minValue" class="text-green-600">--</b></span>
+                                    <span class="text-gray-500">Méd (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
+                                    <span class="text-gray-500">Máx: <b id="maxValue" class="text-red-600">--</b></span>
+                                    <span class="text-gray-500">Duração: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-1">Méd. (Leq) é o nível contínuo equivalente desta medição, não a leitura instantânea.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus" class="whitespace-nowrap">Calibração: padrão</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Calibrar leitura</button>
@@ -438,14 +439,21 @@
 
                     <!-- Control Buttons -->
                     <div class="flex flex-col sm:flex-row gap-3 mt-8">
-                        <button id="startBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
+                        <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Iniciar medição
                         </button>
-                        <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                        <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <button id="resetBtn" type="button" disabled title="Limpa esta medição e mantém a calibração." aria-label="Redefinir" class="w-full sm:flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-4 px-4 sm:px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9A7 7 0 0119 8.5M18.5 15A7 7 0 015 15.5"></path></svg>
+                            <span id="resetBtnLabel">Redefinir</span>
+                        </button>
+                        <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             Salvar relatório
                         </button>
+                        </div>
                     </div>
+                    <p id="meterNotice" class="hidden mt-2 text-sm text-blue-700" role="status" aria-live="polite"></p>
                 </div>
 
                 <!-- Right Column: Visualizations -->
@@ -1244,6 +1252,17 @@
                 </div>
             </div>
 
+
+            <div class="grid grid-cols-2 gap-3 mb-6 relative z-10 text-sm">
+                <div><span class="text-gray-500">Início:</span> <b id="reportStart">--</b></div>
+                <div><span class="text-gray-500">Fim:</span> <b id="reportEnd">--</b></div>
+                <div><span class="text-gray-500">Duração válida:</span> <b id="reportDuration">--</b></div>
+                <div><span class="text-gray-500">Méd. (Leq):</span> <b id="reportAvgLabelValue">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Calibração:</span> <b id="reportCalibration">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Integridade dos dados:</span> <b id="reportIntegrity">--</b></div>
+            </div>
+            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">Se um histórico for mostrado, ele representa apenas os últimos 30 segundos.</p>
+            <p class="text-xs text-gray-500 mb-4 relative z-10">Estimativa apenas de referência. Os microfones variam. Não é um sonômetro certificado.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
                 <h3 class="text-sm font-bold text-blue-900 mb-1">Avaliação de segurança</h3>
@@ -1462,7 +1481,21 @@
                 reportCaution: 'Atenção necessária',
                 reportHigh: 'Nível alto de ruído',
                 errorMic: 'Não foi possível acessar o microfone. Verifique se você autorizou a permissão.',
-                errorReport: 'Não foi possível gerar o relatório. Tente novamente.'
+                errorReport: 'Não foi possível gerar o relatório. Tente novamente.',
+                resetSuccessMeasuring: 'Medição redefinida. A medição continua.',
+                resetSuccessIdle: 'Medição limpa. Calibração mantida.',
+                confirmResetUnsaved: 'Esta medição ainda não foi salva. Limpar mesmo assim?',
+                confirmCalibrationRestart: 'Aplicar um novo alinhamento inicia uma nova medição. Continuar?',
+                statusReady: 'Toque em Iniciar para medir',
+                statusReadyMeasure: 'Pronto para medir',
+                statusWaitingFirstReading: 'Aguardando uma nova leitura…',
+                calibrationDefault: 'Padrão',
+                calibrationCustom: 'Alinhada',
+                calibrationLegacy: 'Alinhamento antigo salvo',
+                reportIncomplete: 'Foi detectada interrupção de sinal ou dados incompletos.',
+                reportComplete: 'Nenhum intervalo ausente registrado.',
+                reportHistoryNote: 'Se um histórico for mostrado, ele representa apenas os últimos 30 segundos.',
+                errorReportNoData: 'Não há dados de medição válidos para salvar.'
             };
             
             SoundMeter.init(ptTranslations);

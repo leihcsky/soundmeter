@@ -394,17 +394,18 @@
                             <div class="flex flex-col items-start text-left">
                                 <!-- Main Value Display -->
                                 <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">0.0</div>
+                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">--</div>
                                     <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
                                 <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">「測定を開始」をクリック</div>
-                                <div id="statistics" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
                                     <span class="text-gray-500">最小: <b id="minValue" class="text-green-600">--</b></span>
                                     <span class="text-gray-500">平均 (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">最大: <b id="maxValue" class="text-red-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">時間: <b id="durationValue" class="text-gray-700">--</b></span>
+                                    <span class="text-gray-500">時間: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-1">平均 (Leq) はこの測定の等価騒音レベルであり、瞬間値ではありません。</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus" class="whitespace-nowrap">調整：標準</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">測定値を調整</button>
@@ -432,14 +433,21 @@
 
                     <!-- Control Buttons -->
                     <div class="flex flex-col sm:flex-row gap-3 mt-8">
-                        <button id="startBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
+                        <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             測定を開始
                         </button>
-                        <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                        <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <button id="resetBtn" type="button" disabled title="この測定を消去し、校正値は保持します。" aria-label="リセット" class="w-full sm:flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-4 px-4 sm:px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9A7 7 0 0119 8.5M18.5 15A7 7 0 015 15.5"></path></svg>
+                            <span id="resetBtnLabel">リセット</span>
+                        </button>
+                        <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             レポートを保存
                         </button>
+                        </div>
                     </div>
+                    <p id="meterNotice" class="hidden mt-2 text-sm text-blue-700" role="status" aria-live="polite"></p>
                 </div>
 
                 <!-- Right Column: Visualizations -->
@@ -1205,6 +1213,17 @@
                 </div>
             </div>
 
+
+            <div class="grid grid-cols-2 gap-3 mb-6 relative z-10 text-sm">
+                <div><span class="text-gray-500">開始:</span> <b id="reportStart">--</b></div>
+                <div><span class="text-gray-500">終了:</span> <b id="reportEnd">--</b></div>
+                <div><span class="text-gray-500">有効時間:</span> <b id="reportDuration">--</b></div>
+                <div><span class="text-gray-500">平均 (Leq):</span> <b id="reportAvgLabelValue">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">校正状態:</span> <b id="reportCalibration">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">データの完全性:</span> <b id="reportIntegrity">--</b></div>
+            </div>
+            <p id="reportHistoryNote" class="text-xs text-gray-500 mb-4 relative z-10">履歴グラフを表示する場合、直近30秒のみを表します。</p>
+            <p class="text-xs text-gray-500 mb-4 relative z-10">参考用の推定値です。端末のマイク特性は異なり、認証済み騒音計ではありません。</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
                 <h3 class="text-sm font-bold text-blue-900 mb-1">安全評価</h3>
@@ -1373,7 +1392,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../js/sound-meter.js?v=20261221p21"></script>
+    <script src="../js/sound-meter.js?v=20261221p3"></script>
     <script src="../js/visualizer.js?v=20261221p2"></script>
     <script src="../js/floating-start-cta.js?v=20260208"></script>
     <script>
@@ -1424,7 +1443,21 @@
                 reportCaution: '時間に注意が必要',
                 reportHigh: '騒音が大きく、リスクあり',
                 errorMic: 'マイクにアクセスできません。ブラウザの設定を確認し、マイクの使用を許可してください。',
-                errorReport: 'レポートの生成に失敗しました。後でもう一度お試しください。'
+                errorReport: 'レポートの生成に失敗しました。後でもう一度お試しください。',
+                resetSuccessMeasuring: '測定をリセットしました。測定は継続中です。',
+                resetSuccessIdle: '測定を消去しました。校正値は保持されています。',
+                confirmResetUnsaved: 'この測定結果はまだ保存されていません。消去しますか？',
+                confirmCalibrationRestart: '新しい補正を適用すると新しい計測が始まります。続行しますか？',
+                statusReady: '開始をタップして測定',
+                statusReadyMeasure: '測定準備完了',
+                statusWaitingFirstReading: '新しい測定値を待っています…',
+                calibrationDefault: 'デフォルト',
+                calibrationCustom: '校正済み',
+                calibrationLegacy: '保存済みの旧校正',
+                reportIncomplete: '信号の途切れ、または不完全なデータが検出されました。',
+                reportComplete: '欠測区間は記録されていません。',
+                reportHistoryNote: '履歴グラフを表示する場合、直近30秒のみを表します。',
+                errorReportNoData: '保存できる有効な測定データがありません。'
             };
             
             if (typeof SoundMeter !== 'undefined') {
