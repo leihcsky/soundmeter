@@ -148,8 +148,10 @@ const AudioVisualizer = {
     historyCtx: null,
     historyData: [],
     historyKinds: [],
+    historyTimes: [],
     livePointCount: 0,
-    maxHistoryPoints: 300, // 30 seconds at ~10 updates/sec (approx)
+    maxHistoryPoints: 300,
+    historyWindowMs: 30000,
     animationId: null,
     
     init: function() {
@@ -165,9 +167,7 @@ const AudioVisualizer = {
             this.historyCtx = this.historyCanvas.getContext('2d');
             this.resizeCanvas(this.historyCanvas);
             // Placeholder zeros are not real measurement points.
-            this.historyData = new Array(this.maxHistoryPoints).fill(0);
-            this.historyKinds = new Array(this.maxHistoryPoints).fill('placeholder');
-            this.livePointCount = 0;
+            this.resetHistory(true);
         }
 
         window.addEventListener('resize', () => {
@@ -179,10 +179,10 @@ const AudioVisualizer = {
         window.addEventListener('sound-meter-update', (e) => {
             const detail = e.detail || {};
             if (detail.valid === false || detail.gap) {
-                this.updateHistory(null, 'gap');
+                this.updateHistory(null, 'gap', detail.t);
                 return;
             }
-            this.updateHistory(detail.db, 'live');
+            this.updateHistory(detail.db, 'live', detail.t);
         });
 
         this.startLoop();
@@ -194,18 +194,41 @@ const AudioVisualizer = {
         canvas.height = parent.clientHeight;
     },
 
-    updateHistory: function(db, kind) {
+    resetHistory: function(withPlaceholder) {
+        this.historyTimes = [];
+        this.livePointCount = 0;
+        if (withPlaceholder) {
+            this.historyData = new Array(this.maxHistoryPoints).fill(0);
+            this.historyKinds = new Array(this.maxHistoryPoints).fill('placeholder');
+            this.historyTimes = new Array(this.maxHistoryPoints).fill(0);
+        } else {
+            this.historyData = [];
+            this.historyKinds = [];
+        }
+    },
+
+    pruneHistory: function(now) {
+        const cutoff = now - this.historyWindowMs;
+        while (this.historyTimes.length && this.historyKinds[0] !== 'placeholder' && this.historyTimes[0] < cutoff) {
+            const removedKind = this.historyKinds.shift();
+            this.historyData.shift();
+            this.historyTimes.shift();
+            if (removedKind === 'live') this.livePointCount = Math.max(0, this.livePointCount - 1);
+        }
+    },
+
+    updateHistory: function(db, kind, timestamp) {
         if (!this.historyKinds) this.historyKinds = [];
+        if (!this.historyTimes) this.historyTimes = [];
+        if (this.historyKinds[0] === 'placeholder') this.resetHistory(false);
+        const now = Number.isFinite(timestamp) ? timestamp : Date.now();
         const pointKind = kind || (db == null || !Number.isFinite(db) ? 'gap' : 'live');
         const value = pointKind === 'live' ? db : null;
         this.historyData.push(value);
         this.historyKinds.push(pointKind);
+        this.historyTimes.push(now);
         if (pointKind === 'live') this.livePointCount += 1;
-        if (this.historyData.length > this.maxHistoryPoints) {
-            const removedKind = this.historyKinds.shift();
-            this.historyData.shift();
-            if (removedKind === 'live') this.livePointCount = Math.max(0, this.livePointCount - 1);
-        }
+        this.pruneHistory(now);
     },
 
     getHistoryStatus: function() {
@@ -467,32 +490,37 @@ const AudioVisualizer = {
         ctx.textAlign = 'right';
         ctx.fillText(vt('Now'), width - 2, height - 6);
 
-        if (this.historyData.length < 2) return;
+        const now = Date.now();
+        this.pruneHistory(now);
+        if (this.livePointCount < 1) return;
 
-        // Draw graph
         ctx.beginPath();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#3b82f6';
-        
-        // Create gradient fill
+
         const gradient = ctx.createLinearGradient(0, paddingTop, 0, height - paddingBottom);
         gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
         gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
 
-        // Map data points
-        const fixedXStep = drawWidth / (this.maxHistoryPoints - 1);
+        const xForTime = (t) => {
+            const age = Math.max(0, Math.min(this.historyWindowMs, now - t));
+            return paddingLeft + ((this.historyWindowMs - age) / this.historyWindowMs) * drawWidth;
+        };
 
         let drawing = false;
+        let lastX = paddingLeft;
+        let lastLiveDb = null;
         this.historyData.forEach((db, index) => {
             const kind = this.historyKinds[index] || (db == null ? 'gap' : 'live');
             if (kind !== 'live' || db == null || !Number.isFinite(db)) {
                 drawing = false;
                 return;
             }
-            // Chart axis mapping only; measurement values themselves are not rewritten.
             const normalizedDb = Math.max(0, Math.min(120, db));
             const y = paddingTop + drawHeight - ((normalizedDb / 120) * drawHeight);
-            const x = paddingLeft + (index * fixedXStep);
+            const x = xForTime(this.historyTimes[index] || now);
+            lastX = x;
+            lastLiveDb = db;
 
             if (!drawing) {
                 ctx.moveTo(x, y);
@@ -504,21 +532,14 @@ const AudioVisualizer = {
 
         ctx.stroke();
 
-        // Fill area
-        const lastIndex = this.historyData.length - 1;
-        const lastX = paddingLeft + (lastIndex * fixedXStep);
-        
+        if (lastLiveDb == null) return;
         ctx.lineTo(lastX, paddingTop + drawHeight);
         ctx.lineTo(paddingLeft, paddingTop + drawHeight);
         ctx.closePath();
         ctx.fillStyle = gradient;
         ctx.fill();
-        
-        // Draw current point dot
-        const lastDb = this.historyData[this.historyData.length - 1];
-        if (lastDb == null || !Number.isFinite(lastDb)) return;
-        const lastY = paddingTop + drawHeight - ((Math.max(0, Math.min(120, lastDb)) / 120) * drawHeight);
-        
+
+        const lastY = paddingTop + drawHeight - ((Math.max(0, Math.min(120, lastLiveDb)) / 120) * drawHeight);
         ctx.beginPath();
         ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#2563eb';

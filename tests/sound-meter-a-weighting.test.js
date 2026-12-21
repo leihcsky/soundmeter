@@ -385,6 +385,7 @@ describe('IEC 61672 A-weighting formula and pipeline', () => {
         attachSyntheticAnalyser(meter, samples, 48000);
         const frame = meter.analyzeFrame();
         meter.recordComputeDiag(frame);
+        meter.maybeInitDiagnostics();
         meter.renderDiagnostics();
         const text = env.elements.get('soundmeter-diag-body').textContent;
         [

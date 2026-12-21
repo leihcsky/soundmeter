@@ -43,7 +43,7 @@ function createBrowserStubs() {
     const elements = new Map();
     const ids = [
         'startBtn', 'downloadBtn', 'statistics', 'pulseRing', 'statusText',
-        'minValue', 'avgValue', 'maxValue', 'decibelValue', 'exposureWarning',
+        'minValue', 'avgValue', 'maxValue', 'durationValue', 'decibelValue', 'exposureWarning',
         'exposureTime', 'statusIcon', 'levelBar', 'reportDate', 'reportTime',
         'reportAvg', 'reportMin', 'reportMax', 'reportWarning', 'reportStatus',
         'reportTemplate', 'soundmeter-diag-panel', 'soundmeter-diag-body',
@@ -148,6 +148,7 @@ function loadVisualizer(stubs) {
     context.AudioVisualizer.historyCtx = canvasStub();
     context.AudioVisualizer.historyData = new Array(300).fill(0);
     context.AudioVisualizer.historyKinds = new Array(300).fill('placeholder');
+    context.AudioVisualizer.historyTimes = new Array(300).fill(0);
     context.AudioVisualizer.livePointCount = 0;
     context.AudioVisualizer.maxHistoryPoints = 300;
     return context;
@@ -163,7 +164,7 @@ function canvasStub() {
     };
 }
 
-describe('Phase 0 baseline: current sound-meter defects still present', () => {
+describe('Phase 0 baseline: remaining measurement behaviors', () => {
     let stubs;
     let ctx;
 
@@ -200,37 +201,55 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         };
     });
 
-    it('Avg uses only the latest 100 display readings, not the full session', () => {
+    it('Leq uses the full session energy, not a 100-point display window', () => {
         const meter = ctx.SoundMeter;
-        for (let i = 0; i < 100; i++) meter.updateStatistics(40);
-        for (let i = 0; i < 20; i++) meter.updateStatistics(80);
+        meter.sessionCalibrationOffsetDb = 80;
+        const frameFor = (db) => ({
+            valid: true,
+            unsmoothedWeightedPower: Math.pow(10, (db - 80) / 10),
+            unweightedPower: Math.pow(10, (db - 80) / 10),
+            weightedPower: Math.pow(10, (db - 80) / 10)
+        });
+        meter.audioContext = { sampleRate: 1 };
+        meter.levelAnalyser = { fftSize: 1 };
+        for (let i = 0; i < 100; i++) meter.updateStatistics(40, frameFor(40));
+        for (let i = 0; i < 20; i++) meter.updateStatistics(80, frameFor(80));
 
-        assert.equal(meter.readings.length, 100);
-        const avg = meter.readings.reduce((a, b) => a + b, 0) / meter.readings.length;
-        // 80 readings of 40 plus 20 of 80 = 48; a full-session arithmetic mean would be 46.67
-        assert.equal(Number(avg.toFixed(2)), 48);
-        assert.equal(stubs.elements.get('avgValue').textContent, '48.0');
-        assert.notEqual(Number(avg.toFixed(2)), Number(((100 * 40 + 20 * 80) / 120).toFixed(2)));
+        assert.equal(meter.readings.length, 120);
+        const leq = meter.getSessionLeqDb();
+        assert.ok(leq > 70, 'early 40 dB energy must remain in Leq');
+        assert.equal(stubs.elements.get('avgValue').textContent, leq.toFixed(1));
     });
 
-    it('stopMeter drops the last 12 readings and rewrites Avg and Current', () => {
+    it('stopMeter freezes Leq and does not rewrite Current from a dropped tail', () => {
         const meter = ctx.SoundMeter;
         meter.javascriptNode = { disconnect() {}, onaudioprocess: null };
         meter.analyser = { disconnect() {} };
         meter.levelAnalyser = { disconnect() {} };
         meter.microphone = { disconnect() {} };
-        meter.audioContext = { close() {}, state: 'running' };
+        meter.audioContext = { close() {}, sampleRate: 1, state: 'running' };
+        meter.levelAnalyser.fftSize = 1;
+        meter.sessionCalibrationOffsetDb = 80;
+        meter.lastValidDb = 92;
+        stubs.elements.get('decibelValue').textContent = '92.0';
 
-        for (let i = 0; i < 20; i++) meter.updateStatistics(50);
-        meter.updateStatistics(90);
-        meter.updateStatistics(91);
-        meter.updateStatistics(92);
-        // 23 readings: 20x50 + 90,91,92. After dropping 12, 11 remain: all 50s.
+        const frameFor = (db) => ({
+            valid: true,
+            unsmoothedWeightedPower: Math.pow(10, (db - 80) / 10),
+            unweightedPower: Math.pow(10, (db - 80) / 10),
+            weightedPower: Math.pow(10, (db - 80) / 10)
+        });
+        for (let i = 0; i < 20; i++) meter.updateStatistics(50, frameFor(50));
+        meter.updateStatistics(90, frameFor(90));
+        meter.updateStatistics(91, frameFor(91));
+        meter.updateStatistics(92, frameFor(92));
+        const leqBefore = meter.getSessionLeqDb();
         meter.stopMeter();
 
         assert.equal(meter.readings.length, 23);
-        assert.equal(stubs.elements.get('avgValue').textContent, '50.0');
-        assert.equal(stubs.elements.get('decibelValue').textContent, '50.0');
+        assert.equal(stubs.elements.get('avgValue').textContent, leqBefore.toFixed(1));
+        assert.equal(stubs.elements.get('decibelValue').textContent, '92.0');
+        assert.ok(meter.frozenSnapshot);
     });
 
     it('restart clears min/max/readings but does not define a chart reset API', () => {
@@ -241,7 +260,7 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         assert.doesNotMatch(src, /historyData\.length\s*=\s*0/);
     });
 
-    it('history chart keeps previous-round points across a simulated new measurement', () => {
+    it('history chart can clear previous-round points for a new measurement', () => {
         const vizCtx = loadVisualizer(stubs);
         const viz = vizCtx.AudioVisualizer;
         viz.updateHistory(72);
@@ -249,9 +268,9 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         const before = viz.historyData.filter((v) => v > 0);
         assert.ok(before.includes(72) && before.includes(74));
 
-        // startMeter currently does not clear visualizer history.
+        viz.resetHistory(false);
         viz.updateHistory(41);
-        assert.ok(viz.historyData.includes(72));
+        assert.equal(viz.historyData.includes(72), false);
         assert.ok(viz.historyData.includes(41));
     });
 
@@ -282,17 +301,18 @@ describe('Phase 0 baseline: current sound-meter defects still present', () => {
         assert.equal(meter.isDiagnosticsRequested(), false);
     });
 
-    it('report generation reads Min/Avg/Max from the DOM, not an independent snapshot', () => {
+    it('report generation reads the frozen session snapshot, not a rewritten DOM tail', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
-        assert.match(src, /document\.getElementById\('avgValue'\)\.textContent/);
-        assert.match(src, /document\.getElementById\('minValue'\)\.textContent/);
-        assert.match(src, /document\.getElementById\('maxValue'\)\.textContent/);
-        assert.doesNotMatch(src, /reportSnapshot/);
+        assert.match(src, /frozenSnapshot/);
+        assert.match(src, /reportAvg/);
+        assert.doesNotMatch(src, /this\.readings\.slice\(0, this\.readings\.length - 12\)/);
     });
 
-    it('Phase 2/3 session stats defects remain: 100-point Avg window and drop-last-12 on stop', () => {
+    it('Phase 2 session stats no longer use a 100-point Avg window or drop-last-12', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
-        assert.match(src, /this\.readings\.length > 100/);
-        assert.match(src, /this\.readings\.slice\(0, this\.readings\.length - 12\)/);
+        assert.doesNotMatch(src, /this\.readings\.length > 100/);
+        assert.doesNotMatch(src, /this\.readings\.slice\(0, this\.readings\.length - 12\)/);
+        assert.match(src, /sessionSumAPowerTime/);
+        assert.match(src, /getUnsmoothedAWeightedPower/);
     });
 });
