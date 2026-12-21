@@ -29,7 +29,14 @@ const SoundMeter = {
     hadOutOfRange: false,
     lastValidDb: null,
     trackEndedHandler: null,
+    trackMuteHandler: null,
+    trackUnmuteHandler: null,
+    contextStateHandler: null,
+    watchdogTimer: null,
+    lastAudioCallbackAt: 0,
+    consecutiveInvalidFrames: 0,
     pageLifecycleBound: false,
+    visibilityBound: false,
     diag: null,
 
     t: function(key, fallback) {
@@ -47,6 +54,7 @@ const SoundMeter = {
         if (downloadBtn) downloadBtn.addEventListener('click', () => this.generateReport());
 
         this.bindPageLifecycle();
+        this.bindVisibilityReset();
         this.maybeInitDiagnostics();
     },
 
@@ -54,7 +62,10 @@ const SoundMeter = {
         const startBtn = document.getElementById('startBtn');
         const downloadBtn = document.getElementById('downloadBtn');
 
-        if (this.isStarting) return;
+        if (this.isStarting) {
+            this.stopMeter();
+            return;
+        }
 
         if (!this.isRunning) {
             // GA Event Tracking
@@ -71,88 +82,112 @@ const SoundMeter = {
 
             if (startBtn) startBtn.disabled = true;
             try {
-                await this.startMeter();
-                if (downloadBtn) downloadBtn.disabled = true;
+                const result = await this.startMeter();
+                if (result && result.stale) {
+                    this.syncTransportUi();
+                    return;
+                }
+                if (this.isRunning && downloadBtn) downloadBtn.disabled = true;
             } catch (error) {
                 console.error('Error starting meter:', error);
-                this.releaseCaptureResources();
-                alert(this.describeMicError(error));
+                if (!this.isRunning) {
+                    alert(this.describeMicError(error));
+                }
             } finally {
-                if (startBtn) startBtn.disabled = false;
+                this.syncTransportUi();
+                if (startBtn && !this.isStarting) startBtn.disabled = false;
             }
         } else {
             this.stopMeter();
         }
     },
 
+    isCurrentSession: function(sid) {
+        return sid === this.sessionId;
+    },
+
     startMeter: async function() {
-        if (this.isStarting || this.isRunning) return;
+        if (this.isStarting || this.isRunning) return { stale: false, started: false };
 
         this.releaseCaptureResources();
-        this.isStarting = true;
         this.sessionId += 1;
         const sid = this.sessionId;
+        this.isStarting = true;
         this.constraintFallbackUsed = false;
-        let stream = null;
+
+        const owned = {
+            id: sid,
+            stream: null,
+            audioContext: null,
+            analyser: null,
+            levelAnalyser: null,
+            microphone: null,
+            javascriptNode: null,
+            silentGain: null
+        };
 
         try {
-            stream = await this.acquireStream();
-            if (sid !== this.sessionId) {
-                this.stopStreamTracks(stream);
-                return;
+            owned.stream = await this.acquireStream();
+            if (!this.isCurrentSession(sid)) {
+                this.disposeOwnedCapture(owned);
+                return { stale: true, started: false };
             }
 
-            this.mediaStream = stream;
-            this.snapshotTrackSettings();
-            this.bindTrackEnded(stream, sid);
-            
-            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            if (this.audioContext.state === 'suspended' && this.audioContext.resume) {
-                try { await this.audioContext.resume(); } catch (_) {}
+            owned.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            if (owned.audioContext.state === 'suspended' && owned.audioContext.resume) {
+                try { await owned.audioContext.resume(); } catch (_) {}
             }
-            if (sid !== this.sessionId) {
-                this.releaseCaptureResources();
-                return;
+            if (!this.isCurrentSession(sid)) {
+                this.disposeOwnedCapture(owned);
+                return { stale: true, started: false };
             }
 
-            this.analyser = this.audioContext.createAnalyser();
-            this.levelAnalyser = this.audioContext.createAnalyser();
-            this.microphone = this.audioContext.createMediaStreamSource(stream);
-            this.javascriptNode = this.audioContext.createScriptProcessor(2048, 1, 1);
-            this.silentGain = this.audioContext.createGain();
-            this.silentGain.gain.value = 0;
+            owned.analyser = owned.audioContext.createAnalyser();
+            owned.levelAnalyser = owned.audioContext.createAnalyser();
+            owned.microphone = owned.audioContext.createMediaStreamSource(owned.stream);
+            owned.javascriptNode = owned.audioContext.createScriptProcessor(2048, 1, 1);
+            owned.silentGain = owned.audioContext.createGain();
+            owned.silentGain.gain.value = 0;
 
-            this.analyser.smoothingTimeConstant = 0.8;
-            this.analyser.fftSize = 2048;
-            this.levelAnalyser.smoothingTimeConstant = 0;
-            this.levelAnalyser.fftSize = 2048;
-            this.levelAnalyser.minDecibels = -120;
-            this.levelAnalyser.maxDecibels = -10;
+            owned.analyser.smoothingTimeConstant = 0.8;
+            owned.analyser.fftSize = 2048;
+            owned.levelAnalyser.smoothingTimeConstant = 0;
+            owned.levelAnalyser.fftSize = 2048;
+            owned.levelAnalyser.minDecibels = -120;
+            owned.levelAnalyser.maxDecibels = -10;
+
+            this.mediaStream = owned.stream;
+            this.audioContext = owned.audioContext;
+            this.analyser = owned.analyser;
+            this.levelAnalyser = owned.levelAnalyser;
+            this.microphone = owned.microphone;
+            this.javascriptNode = owned.javascriptNode;
+            this.silentGain = owned.silentGain;
             this.timeDomainData = new Float32Array(this.levelAnalyser.fftSize);
 
             this.calibrationOffsetDb = this.loadCalibrationOffsetDb();
             this.precomputeAWeighting();
+            this.snapshotTrackSettings();
+            this.bindTrackListeners(owned.stream, sid);
+            this.bindContextStateListener(sid);
 
             this.microphone.connect(this.analyser);
             this.microphone.connect(this.levelAnalyser);
             this.analyser.connect(this.javascriptNode);
             this.levelAnalyser.connect(this.javascriptNode);
-            // Keep ScriptProcessor alive without playing the mic back to speakers.
             this.javascriptNode.connect(this.silentGain);
             this.silentGain.connect(this.audioContext.destination);
-            
-            // Reset statistics
+
             this.minValue = Infinity;
             this.maxValue = 0;
             this.readings = [];
-            this.leqPower = null;
-            this.lastDbEstimate = null;
+            this.invalidateSmoothing();
             this.noSignalMs = 0;
             this.statsIncomplete = false;
             this.hadOutOfRange = false;
             this.lastValidDb = null;
-            
-            // Show statistics
+            this.consecutiveInvalidFrames = 0;
+
             const statsEl = document.getElementById('statistics');
             if (statsEl) {
                 statsEl.classList.remove('hidden');
@@ -160,28 +195,27 @@ const SoundMeter = {
             }
 
             this.javascriptNode.onaudioprocess = () => {
-                if (!this.isRunning || sid !== this.sessionId) return;
+                if (!this.isRunning || !this.isCurrentSession(sid)) return;
                 this.processAudioFrame();
             };
 
             this.isRunning = true;
-            const startBtn = document.getElementById('startBtn');
-            const pulseRing = document.getElementById('pulseRing');
-            
-            if (startBtn) {
-                startBtn.textContent = this.translations.startBtnStop;
-                startBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
-                startBtn.classList.add('bg-red-500', 'hover:bg-red-600');
-            }
-            if (pulseRing) pulseRing.style.display = 'block';
+            this.lastAudioCallbackAt = Date.now();
+            this.startWatchdog(sid);
+            this.syncTransportUi();
             this.resetDiagSessionCounters();
-            
+            return { stale: false, started: true };
         } catch (error) {
-            this.stopStreamTracks(stream);
-            this.releaseCaptureResources();
+            const published = this.mediaStream === owned.stream || this.audioContext === owned.audioContext;
+            this.disposeOwnedCapture(owned);
+            if (!this.isCurrentSession(sid)) {
+                return { stale: true, started: false };
+            }
+            if (published) this.releaseCaptureResources();
+            this.isStarting = false;
             throw error;
         } finally {
-            if (sid === this.sessionId) this.isStarting = false;
+            if (this.isCurrentSession(sid)) this.isStarting = false;
         }
     },
 
@@ -432,6 +466,7 @@ const SoundMeter = {
         const framePowerA = framePower * ratio;
         const alpha = 0.85;
         if (this.leqPower === null) {
+            // Re-init after a confirmed interrupt, or at the start of a round.
             this.leqPower = framePowerA;
         } else {
             this.leqPower = alpha * this.leqPower + (1 - alpha) * framePowerA;
@@ -490,7 +525,35 @@ const SoundMeter = {
         return frame.displayDb;
     },
 
+    invalidateSmoothing: function() {
+        this.leqPower = null;
+        this.lastDbEstimate = null;
+    },
+
+    isConfirmedInterrupt: function(frame) {
+        const reason = frame && (frame.reason || frame.fallback);
+        return reason === 'all_zero' ||
+            reason === 'rms_not_positive' ||
+            reason === 'track_muted' ||
+            reason === 'context_suspended' ||
+            reason === 'callback_timeout' ||
+            reason === 'track_ended' ||
+            reason === 'leq_power_not_positive';
+    },
+
+    handleCaptureInterruption: function(reason) {
+        if (!this.isRunning) return;
+        this.statsIncomplete = true;
+        this.invalidateSmoothing();
+        this.consecutiveInvalidFrames += 1;
+        this.showInvalidReading({ status: 'interrupted', reason: reason, valid: false });
+        window.dispatchEvent(new CustomEvent('sound-meter-update', {
+            detail: { db: null, valid: false, gap: true, reason: reason }
+        }));
+    },
+
     processAudioFrame: function() {
+        this.lastAudioCallbackAt = Date.now();
         const frame = this.analyzeFrame();
         this.recordComputeDiag(frame);
         this.noteDiagAudioFrame(frame);
@@ -499,6 +562,12 @@ const SoundMeter = {
         if (!frame.valid) {
             this.statsIncomplete = true;
             this.noSignalMs += dt;
+            this.consecutiveInvalidFrames += 1;
+            // Isolated non-finite glitches keep the previous smoother.
+            // Confirmed interrupts, or a second consecutive bad frame, drop it.
+            if (this.isConfirmedInterrupt(frame) || this.consecutiveInvalidFrames >= 2) {
+                this.invalidateSmoothing();
+            }
             this.showInvalidReading(frame);
             window.dispatchEvent(new CustomEvent('sound-meter-update', {
                 detail: { db: null, valid: false, gap: true, reason: frame.reason }
@@ -514,6 +583,7 @@ const SoundMeter = {
         }
 
         this.noSignalMs = 0;
+        this.consecutiveInvalidFrames = 0;
         if (frame.status === 'out_of_range') this.hadOutOfRange = true;
         this.lastValidDb = frame.displayDb;
         this.updateStatistics(frame.displayDb);
@@ -791,24 +861,136 @@ const SoundMeter = {
         }
     },
 
-    bindTrackEnded: function(stream, sid) {
+    bindTrackListeners: function(stream, sid) {
         const track = stream && stream.getAudioTracks ? stream.getAudioTracks()[0] : null;
         if (!track || typeof track.addEventListener !== 'function') return;
+
         this.trackEndedHandler = () => {
-            if (sid !== this.sessionId) return;
-            if (!this.isRunning) return;
+            if (!this.isCurrentSession(sid) || !this.isRunning) return;
             this.stopMeter();
             const statusText = document.getElementById('statusText');
             if (statusText) {
                 statusText.textContent = this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.');
             }
         };
+        this.trackMuteHandler = () => {
+            if (!this.isCurrentSession(sid) || !this.isRunning) return;
+            this.handleCaptureInterruption('track_muted');
+        };
+        this.trackUnmuteHandler = () => {
+            if (!this.isCurrentSession(sid) || !this.isRunning) return;
+            this.invalidateSmoothing();
+            this.lastAudioCallbackAt = Date.now();
+        };
         track.addEventListener('ended', this.trackEndedHandler);
+        track.addEventListener('mute', this.trackMuteHandler);
+        track.addEventListener('unmute', this.trackUnmuteHandler);
+    },
+
+    bindContextStateListener: function(sid) {
+        if (!this.audioContext || typeof this.audioContext.addEventListener !== 'function') return;
+        this.contextStateHandler = () => {
+            if (!this.isCurrentSession(sid) || !this.audioContext) return;
+            if (this.audioContext.state === 'suspended') {
+                this.handleCaptureInterruption('context_suspended');
+            } else if (this.audioContext.state === 'running') {
+                this.invalidateSmoothing();
+                this.lastAudioCallbackAt = Date.now();
+            }
+        };
+        this.audioContext.addEventListener('statechange', this.contextStateHandler);
+    },
+
+    unbindCaptureWatchers: function() {
+        const track = this.getActiveTrack();
+        if (track && typeof track.removeEventListener === 'function') {
+            if (this.trackEndedHandler) {
+                try { track.removeEventListener('ended', this.trackEndedHandler); } catch (_) {}
+            }
+            if (this.trackMuteHandler) {
+                try { track.removeEventListener('mute', this.trackMuteHandler); } catch (_) {}
+            }
+            if (this.trackUnmuteHandler) {
+                try { track.removeEventListener('unmute', this.trackUnmuteHandler); } catch (_) {}
+            }
+        }
+        if (this.audioContext && this.contextStateHandler && typeof this.audioContext.removeEventListener === 'function') {
+            try { this.audioContext.removeEventListener('statechange', this.contextStateHandler); } catch (_) {}
+        }
+        this.trackEndedHandler = null;
+        this.trackMuteHandler = null;
+        this.trackUnmuteHandler = null;
+        this.contextStateHandler = null;
+        this.stopWatchdog();
+    },
+
+    startWatchdog: function(sid) {
+        this.stopWatchdog();
+        this.lastAudioCallbackAt = Date.now();
+        this.watchdogTimer = setInterval(() => {
+            if (!this.isCurrentSession(sid) || !this.isRunning) return;
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            if (!this.lastAudioCallbackAt) return;
+            if (Date.now() - this.lastAudioCallbackAt < 800) return;
+            this.handleCaptureInterruption('callback_timeout');
+        }, 250);
+    },
+
+    stopWatchdog: function() {
+        if (this.watchdogTimer) {
+            clearInterval(this.watchdogTimer);
+            this.watchdogTimer = null;
+        }
+    },
+
+    disposeOwnedCapture: function(owned) {
+        if (!owned) return;
+        if (owned.javascriptNode) {
+            owned.javascriptNode.onaudioprocess = null;
+            try { owned.javascriptNode.disconnect(); } catch (_) {}
+        }
+        if (owned.silentGain) {
+            try { owned.silentGain.disconnect(); } catch (_) {}
+        }
+        if (owned.analyser) {
+            try { owned.analyser.disconnect(); } catch (_) {}
+        }
+        if (owned.levelAnalyser) {
+            try { owned.levelAnalyser.disconnect(); } catch (_) {}
+        }
+        if (owned.microphone) {
+            try { owned.microphone.disconnect(); } catch (_) {}
+        }
+        this.stopStreamTracks(owned.stream);
+        if (owned.audioContext) {
+            try { owned.audioContext.close(); } catch (_) {}
+        }
+        owned.stream = null;
+        owned.audioContext = null;
+    },
+
+    syncTransportUi: function() {
+        const startBtn = document.getElementById('startBtn');
+        const pulseRing = document.getElementById('pulseRing');
+        if (startBtn) {
+            if (this.isRunning) {
+                startBtn.textContent = this.translations.startBtnStop;
+                startBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                startBtn.classList.add('bg-red-500', 'hover:bg-red-600');
+            } else {
+                startBtn.textContent = this.translations.startBtnStart;
+                startBtn.classList.remove('bg-red-500', 'hover:bg-red-600');
+                startBtn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+            }
+        }
+        if (pulseRing) pulseRing.style.display = this.isRunning ? 'block' : 'none';
     },
 
     releaseCaptureResources: function() {
         this.sessionId += 1;
         this.isStarting = false;
+        this.isRunning = false;
+        this.unbindCaptureWatchers();
 
         if (this.javascriptNode) {
             this.javascriptNode.onaudioprocess = null;
@@ -827,11 +1009,6 @@ const SoundMeter = {
             try { this.microphone.disconnect(); } catch (_) {}
         }
 
-        const track = this.getActiveTrack();
-        if (track && this.trackEndedHandler && typeof track.removeEventListener === 'function') {
-            try { track.removeEventListener('ended', this.trackEndedHandler); } catch (_) {}
-        }
-        this.trackEndedHandler = null;
         this.stopStreamTracks(this.mediaStream);
 
         if (this.audioContext) {
@@ -847,6 +1024,7 @@ const SoundMeter = {
         this.mediaStream = null;
         this.timeDomainData = null;
         this.aWeightPowerWeights = null;
+        this.lastAudioCallbackAt = 0;
     },
 
     bindPageLifecycle: function() {
@@ -860,6 +1038,17 @@ const SoundMeter = {
         };
         window.addEventListener('pagehide', release);
         window.addEventListener('beforeunload', release);
+    },
+
+    bindVisibilityReset: function() {
+        if (this.visibilityBound) return;
+        this.visibilityBound = true;
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && this.isRunning) {
+                this.lastAudioCallbackAt = Date.now();
+            }
+        });
     },
 
     isDiagnosticsHost: function() {
@@ -1092,9 +1281,8 @@ const SoundMeter = {
                     startBtn.classList.add('bg-red-500', 'hover:bg-red-600');
                 }
             } catch (err) {
-                this.releaseCaptureResources();
                 console.error('Diagnostic restart failed:', err);
-                alert(this.describeMicError(err));
+                if (!this.isRunning) alert(this.describeMicError(err));
             }
         };
         const defaultBtn = document.getElementById('soundmeter-diag-default');

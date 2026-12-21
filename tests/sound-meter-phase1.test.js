@@ -43,6 +43,7 @@ function createEnv() {
         body: makeEl('body'),
         getElementById(id) { return elements.get(id) || null; },
         createElement(tag) { return makeEl(tag); },
+        visibilityState: 'visible',
         addEventListener() {}
     };
 
@@ -324,6 +325,8 @@ describe('Phase 1 capture, invalid frames, diagnostics, lifecycle', () => {
                 };
             }
             createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} }; }
+            addEventListener() {}
+            removeEventListener() {}
             close() { this.closed = true; this.state = 'closed'; }
             resume() { return Promise.resolve(); }
         }
