@@ -215,7 +215,8 @@ describe('Phase 0 baseline: remaining measurement behaviors', () => {
         for (let i = 0; i < 100; i++) meter.updateStatistics(40, frameFor(40));
         for (let i = 0; i < 20; i++) meter.updateStatistics(80, frameFor(80));
 
-        assert.equal(meter.readings.length, 120);
+        assert.equal(meter.validTimeSec, 120);
+        assert.equal(typeof meter.readings, 'undefined');
         const leq = meter.getSessionLeqDb();
         assert.ok(leq > 70, 'early 40 dB energy must remain in Leq');
         assert.equal(stubs.elements.get('avgValue').textContent, leq.toFixed(1));
@@ -246,16 +247,18 @@ describe('Phase 0 baseline: remaining measurement behaviors', () => {
         const leqBefore = meter.getSessionLeqDb();
         meter.stopMeter();
 
-        assert.equal(meter.readings.length, 23);
+        assert.equal(meter.validTimeSec, 23);
         assert.equal(stubs.elements.get('avgValue').textContent, leqBefore.toFixed(1));
         assert.equal(stubs.elements.get('decibelValue').textContent, '92.0');
         assert.ok(meter.frozenSnapshot);
     });
 
-    it('restart clears min/max/readings but does not define a chart reset API', () => {
+    it('restart clears min/max/session energy but does not define a chart reset API', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
         assert.match(src, /this\.minValue = Infinity/);
-        assert.match(src, /this\.readings = \[\]/);
+        assert.match(src, /this\.maxValue = -Infinity/);
+        assert.match(src, /this\.sessionSumAPowerTime = 0/);
+        assert.doesNotMatch(src, /this\.readings/);
         assert.doesNotMatch(src, /AudioVisualizer\.historyData\s*=/);
         assert.doesNotMatch(src, /historyData\.length\s*=\s*0/);
     });

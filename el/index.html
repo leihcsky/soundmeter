@@ -1369,7 +1369,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../js/sound-meter.js?v=20261221p2"></script>
+    <script src="../js/sound-meter.js?v=20261221p21"></script>
     <script src="../js/visualizer.js?v=20261221p2"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1548,14 +1548,16 @@
                         return;
                     }
                     offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
-                        SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
                         } catch (_) {}
                         SoundMeter.calibrationOffsetDb = offsetNew;
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
@@ -1563,14 +1565,16 @@
 
             if (calibrationResetBtn) {
                 calibrationResetBtn.addEventListener('click', () => {
+                    let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
-                        SoundMeter.resetCalibrationOffsetDb();
+                        applied = SoundMeter.resetCalibrationOffsetDb();
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
                         SoundMeter.calibrationOffsetDb = 80;
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });

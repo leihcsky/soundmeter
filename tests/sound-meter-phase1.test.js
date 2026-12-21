@@ -346,13 +346,16 @@ describe('Phase 1 capture, invalid frames, diagnostics, lifecycle', () => {
         await local.SoundMeter.startMeter();
         assert.equal(local.SoundMeter.isRunning, true);
         const stale = processHandler;
-        local.SoundMeter.readings = [40, 41, 42];
+        local.SoundMeter.validTimeSec = 3;
+        local.SoundMeter.integratedBlockCount = 3;
         local.SoundMeter.stopMeter();
         assert.equal(track.stopped, 1);
         assert.equal(local.SoundMeter.mediaStream, null);
-        const before = local.SoundMeter.readings.length;
+        const before = local.SoundMeter.validTimeSec;
+        const blocks = local.SoundMeter.integratedBlockCount;
         if (typeof stale === 'function') stale();
-        assert.equal(local.SoundMeter.readings.length, before);
+        assert.equal(local.SoundMeter.validTimeSec, before);
+        assert.equal(local.SoundMeter.integratedBlockCount, blocks);
     });
 
     it('constraint failure falls back once to browser default audio', async () => {

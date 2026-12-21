@@ -223,10 +223,15 @@ describe('Phase 1.1 smoothing reset, session ownership, suspend watchdog', () =>
 
         feed(meter, samplesRef, tone(0.2), 40);
         const high = meter.lastValidDb;
-        feed(meter, samplesRef, new Float32Array(64), 240);
+        const sampleRate = meter.audioContext.sampleRate;
+        const blockLength = samplesRef.current.length;
+        const interruptFrames = Math.ceil(10 * sampleRate / blockLength);
+        const interruptSec = interruptFrames * blockLength / sampleRate;
+        assert.ok(interruptSec >= 10, 'interrupt duration must be computed from sampleRate and block length');
+        feed(meter, samplesRef, new Float32Array(blockLength), interruptFrames);
         assert.equal(env.elements.get('decibelValue').textContent, '--');
         assert.equal(meter.leqPower, null);
-        const readingsAfterInterrupt = meter.readings.length;
+        const timeAfterInterrupt = meter.validTimeSec;
         feed(meter, samplesRef, tone(0.02), 1);
         const recoveredLow = meter.lastValidDb;
 
@@ -238,10 +243,10 @@ describe('Phase 1.1 smoothing reset, session ownership, suspend watchdog', () =>
 
         assert.ok(high - recoveredLow > 10, 'recovered reading should reflect the new quieter input');
         assert.ok(Math.abs(recoveredLow - freshLow) < 0.6, 'first recovered frame should re-init, not inherit old power');
-        assert.ok(meter.readings.length > readingsAfterInterrupt);
+        assert.ok(meter.validTimeSec > timeAfterInterrupt);
 
         feed(meter, samplesRef, tone(0.02), 40);
-        feed(meter, samplesRef, new Float32Array(64), 240);
+        feed(meter, samplesRef, new Float32Array(blockLength), interruptFrames);
         feed(meter, samplesRef, tone(0.2), 1);
         const recoveredHigh = meter.lastValidDb;
         const freshHighMeter = loadMeter(createEnv()).SoundMeter;
