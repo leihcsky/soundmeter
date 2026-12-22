@@ -16,7 +16,7 @@ jobs:
         run: git cat-file -e 'a100fc9691adae7c14bccce982ace233c1accee2^{commit}'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
       - name: Install
         run: npm ci
