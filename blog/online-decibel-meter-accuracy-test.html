@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/Article">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Decibel Meter Accuracy Test | 6 Real-World Comparisons</title>
+    <meta name="title" content="Online Decibel Meter Accuracy Test | 6 Real-World Comparisons">
+    <meta name="description" content="See how our browser meter compared with the NIOSH app in six sound tests, where the readings differed most and how to check your own microphone.">
+    <meta name="author" content="RealTimeSoundMeter team">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test">
+    <meta property="og:title" content="Online Decibel Meter Accuracy Test | 6 Real-World Comparisons">
+    <meta property="og:description" content="See how our browser meter compared with the NIOSH app in six sound tests, where the readings differed most and how to check your own microphone.">
+
+    <meta name="twitter:card" content="summary">
+    <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3293976111230987"
+     crossorigin="anonymous"></script>
+    <meta name="twitter:url" content="https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test">
+    <meta name="twitter:title" content="Online Decibel Meter Accuracy Test | 6 Real-World Comparisons">
+    <meta name="twitter:description" content="See how our browser meter compared with the NIOSH app in six sound tests, where the readings differed most and how to check your own microphone.">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "How close were our online decibel meter readings to the NIOSH app?",
+      "description": "See how our browser meter compared with the NIOSH app in six sound tests, where the readings differed most and how to check your own microphone.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "RealTimeSoundMeter team"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "RealtimeSoundMeter.org",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://realtimesoundmeter.org/logo.svg"
+        }
+      },
+      "mainEntityOfPage": "https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://realtimesoundmeter.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://realtimesoundmeter.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Online Decibel Meter Accuracy Test",
+          "item": "https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test"
+        }
+      ]
+    }
+    </script>
+
+    <link href="/css/style.css" rel="stylesheet">
+    <style>
+        #nav-hearing-panel, #nav-audio-panel { min-width: 17rem; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.14s ease, visibility 0.14s ease; }
+        #nav-hearing-wrap:focus-within #nav-hearing-panel, #nav-audio-wrap:focus-within #nav-audio-panel { opacity: 1; visibility: visible; pointer-events: auto; }
+        #nav-hearing-wrap:focus-within #nav-hearing-btn, #nav-audio-wrap:focus-within #nav-audio-btn { color: #2563eb; background-color: #eff6ff; }
+        #nav-hearing-wrap:focus-within #nav-hearing-chevron, #nav-audio-wrap:focus-within #nav-audio-chevron { transform: rotate(180deg); }
+        @media (hover: hover) {
+            #nav-hearing-wrap:hover #nav-hearing-panel, #nav-audio-wrap:hover #nav-audio-panel { opacity: 1; visibility: visible; pointer-events: auto; }
+            #nav-hearing-wrap:hover #nav-hearing-btn, #nav-audio-wrap:hover #nav-audio-btn { color: #2563eb; background-color: #eff6ff; }
+            #nav-hearing-wrap:hover #nav-hearing-chevron, #nav-audio-wrap:hover #nav-audio-chevron { transform: rotate(180deg); }
+        }
+        a:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .field-results { margin: 2rem 0; }
+        .field-limitations {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 1rem;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1.25rem;
+        }
+        .field-limitations h3 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 700; color: #111827; }
+        .field-limitations ul { margin: 0; padding-left: 1.15rem; color: #374151; font-size: 0.9rem; }
+        .field-limitations li { margin: 0.35rem 0; }
+        .field-chart {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1rem 1rem 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        .field-chart-title { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 700; color: #111827; }
+        .field-chart-note { margin: 0 0 0.9rem; font-size: 0.8rem; color: #6b7280; }
+        .field-legend { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 0.9rem; font-size: 0.8rem; color: #374151; }
+        .field-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+        .swatch { width: 0.85rem; height: 0.85rem; border-radius: 0.2rem; display: inline-block; }
+        .swatch-niosh { background: #1d4ed8; }
+        .swatch-site { background: repeating-linear-gradient(-45deg, #0f766e, #0f766e 3px, #99f6e4 3px, #99f6e4 6px); border: 1px solid #0f766e; }
+        .field-scenario { margin-bottom: 0.95rem; }
+        .field-scenario h4 { margin: 0 0 0.4rem; font-size: 0.9rem; font-weight: 650; color: #111827; }
+        .bar-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 2.6rem; gap: 0.45rem; align-items: center; margin-bottom: 0.28rem; }
+        .bar-series { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; }
+        .bar-series-niosh { color: #1d4ed8; }
+        .bar-series-site { color: #0f766e; }
+        .bar-track { background: #f3f4f6; border-radius: 999px; height: 0.85rem; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .bar-fill-niosh { background: #1d4ed8; }
+        .bar-fill-site { background: repeating-linear-gradient(-45deg, #0f766e, #0f766e 4px, #5eead4 4px, #5eead4 8px); }
+        .bar-value { font-size: 0.78rem; font-weight: 700; color: #111827; text-align: right; font-variant-numeric: tabular-nums; }
+        .axis-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 2.6rem; gap: 0.45rem; margin-top: 0.4rem; }
+        .axis-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: #6b7280; }
+        .field-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .field-table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: 0.88rem; }
+        .field-table th, .field-table td { border: 1px solid #e5e7eb; padding: 0.65rem 0.7rem; text-align: left; vertical-align: top; }
+        .field-table th { background: #f3f4f6; color: #111827; font-weight: 700; }
+        .field-table td.num, .field-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .field-downloads { margin: 0.9rem 0 0; font-size: 0.95rem; }
+        @media (max-width: 640px) {
+            .bar-row, .axis-row { grid-template-columns: 3.7rem minmax(0, 1fr) 2.4rem; }
+            .field-table { min-width: 0; }
+            .field-table, .field-table tbody, .field-table tr, .field-table td { display: block; width: 100%; }
+            .field-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+            .field-table tr { border: 1px solid #e5e7eb; border-radius: 0.85rem; margin-bottom: 0.75rem; background: #fff; overflow: hidden; }
+            .field-table td { display: flex; justify-content: space-between; gap: 0.75rem; border: 0; border-bottom: 1px solid #f3f4f6; text-align: right; }
+            .field-table td:last-child { border-bottom: 0; }
+            .field-table td::before { content: attr(data-label); font-weight: 700; color: #111827; text-align: left; }
+            .field-table td[data-label="Sound"] { background: #f9fafb; font-weight: 700; color: #111827; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow-md border-b border-gray-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/" class="flex items-center gap-2">
+                    <img src="../logo.svg" alt="Sound Meter" class="h-10 w-auto sm:h-12">
+                    <span class="sr-only">RealtimeSoundMeter.org</span>
+                </a>
+                <nav aria-label="Primary" class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        Home
+                    </a>
+                    <div class="relative" id="nav-hearing-wrap">
+                        <button type="button" id="nav-hearing-btn" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-hearing-panel">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                            Hearing
+                            <svg id="nav-hearing-chevron" class="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-hearing-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-hearing-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/online-hearing-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online hearing test</a>
+                                <a href="/hearing-age-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Hearing age test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative" id="nav-audio-wrap">
+                        <button type="button" id="nav-audio-btn" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-audio-panel">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                            Audio Tools
+                            <svg id="nav-audio-chevron" class="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-audio-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-audio-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/tone-generator/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online Tone Generator</a>
+                                <a href="/microphone-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Microphone Test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="/speaker-test-tones/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        Speaker Test
+                    </a>
+                    <a href="/blog/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                        Blog
+                    </a>
+                </nav>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-500 hover:text-gray-900 focus:outline-none p-2" aria-label="Open menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+        <div class="px-2 pt-2 pb-3 space-y-1">
+            <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">Home</a>
+            <details class="group mobile-nav-hearing">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 marker:content-none">Hearing</summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/online-hearing-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online hearing test</a>
+                    <a href="/hearing-age-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Hearing age test</a>
+                </div>
+            </details>
+            <details class="group mobile-nav-audio" id="mobile-nav-audio-wrap">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 marker:content-none">Audio Tools</summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/tone-generator/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online Tone Generator</a>
+                    <a href="/microphone-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Microphone Test</a>
+                </div>
+            </details>
+            <a href="/speaker-test-tones/" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">Speaker Test</a>
+            <a href="/blog/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">Blog</a>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const hearingWrap = document.getElementById('nav-hearing-wrap');
+        const hearingBtn = document.getElementById('nav-hearing-btn');
+        const hearingPanel = document.getElementById('nav-hearing-panel');
+        const navAudioWrap = document.getElementById('nav-audio-wrap');
+        const navAudioBtn = document.getElementById('nav-audio-btn');
+        const navAudioPanel = document.getElementById('nav-audio-panel');
+
+        const setExpanded = (buttonEl, expanded) => { if (!buttonEl) return; buttonEl.setAttribute('aria-expanded', expanded ? 'true' : 'false'); };
+        const closeMenu = () => { if (!btn || !menu) return; menu.classList.add('hidden'); setExpanded(btn, false); };
+        const setHearingExpanded = (open) => { if (!hearingBtn) return; hearingBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+        const setAudioExpanded = (open) => { if (!navAudioBtn) return; navAudioBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+
+        if (hearingWrap && hearingBtn && hearingPanel) { hearingWrap.addEventListener('mouseenter', () => setHearingExpanded(true)); hearingWrap.addEventListener('mouseleave', () => setHearingExpanded(false)); hearingWrap.addEventListener('focusin', () => setHearingExpanded(true)); hearingWrap.addEventListener('focusout', (e) => { if (!hearingWrap.contains(e.relatedTarget)) setHearingExpanded(false); }); }
+        if (navAudioWrap && navAudioBtn && navAudioPanel) { navAudioWrap.addEventListener('mouseenter', () => setAudioExpanded(true)); navAudioWrap.addEventListener('mouseleave', () => setAudioExpanded(false)); navAudioWrap.addEventListener('focusin', () => setAudioExpanded(true)); navAudioWrap.addEventListener('focusout', (e) => { if (!navAudioWrap.contains(e.relatedTarget)) setAudioExpanded(false); }); }
+        if (btn && menu) { btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); setExpanded(btn, !menu.classList.contains('hidden')); }); document.addEventListener('click', (e) => { if (!btn.contains(e.target) && !menu.contains(e.target)) closeMenu(); }); }
+    </script>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <nav class="flex text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="/" class="inline-flex items-center hover:text-blue-600 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                        <a href="/blog/" class="ml-1 md:ml-2 hover:text-blue-600 transition-colors">Blog</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                        <span class="ml-1 md:ml-2 text-gray-400 truncate max-w-[150px] sm:max-w-xs">Accuracy Test</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <article>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">How close were our online decibel meter readings to the NIOSH app?</h1>
+            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Tested December 22, 2026</p>
+
+            <div class="prose prose-blue max-w-none text-gray-700">
+                <p class="mb-6 leading-relaxed">
+                    During a minute of conversation, our browser meter read 64.6 dBA and the NIOSH Sound Level Meter app read 65.3 dBA. When we measured the room background, the gap widened to 6.6 dB. What explains the difference? Our setup gives us a useful comparison, but it also leaves an important question open. The microphones were about a meter apart, so they could have picked up different sound levels.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Why we tested music on the measuring computer</h2>
+                <p class="mb-6 leading-relaxed">
+                    A reader listening to a singer described a frustrating problem. Their phone showed levels around 50–65 dB while the browser reading repeatedly dropped to zero and jumped to about 80 dB. A single average could hide those swings. We decided to look at both the session average and the behavior of the live display.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    Early tests gave us another reason to examine the audio processing. During one pink noise run the phone showed 70.2 dBA and the earlier website showed 55.7 dB. We used these early observations to investigate the meter. The measurement method changed during development, so comparing those numbers directly with the final results would give a misleading impression of the improvement.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">What we changed before the final comparison</h2>
+                <p class="mb-6 leading-relaxed">
+                    The browser now requests that echo cancellation, automatic gain control and noise suppression be switched off where supported. These features can change the signal that reaches the meter. Device hardware and drivers may still process the audio.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    We revised the A-weighting calculation, changed the session average to accumulate sound energy over valid audio time and separated missing audio from measured sound. We also added a reset control so earlier sounds can be cleared before starting a new comparison. <a href="../methodology.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Read how the meter works</a>.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    We used earlier comparisons on this same Dell computer to choose the default offset of 110 for the release candidate. This gives the computer a role in both tuning and evaluation. An independent test on another computer could give quite different results.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">How we compared the readings</h2>
+                <p class="mb-6 leading-relaxed">
+                    On December 22, 2026, we tested a local Phase 4B build in 64-bit Chrome 157.0.8103.79 on a Dell computer running Windows 10. We compared the computer’s built-in microphone with the built-in microphone of an iPhone 12 Pro running the NIOSH Sound Level Meter app.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    An Android phone played the external music and the pink noise audio file. The Dell played the song with female vocals. The approximately one-meter distance was between the two microphones. We did not record exact distances from each sound source.
+                </p>
+                <p class="mb-8 leading-relaxed">
+                    We compared the app’s LAeq with the website’s Avg (Leq), an estimate of the A-weighted equivalent sound level over each session. These are session readings. A live number seen in the middle of a song may be quite different.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Six comparisons on one setup</h2>
+                <p class="mb-4 leading-relaxed">
+                    Each row represents one run. A positive difference means the website read higher. The two level columns are in dBA.
+                </p>
+
+                <div class="field-results not-prose">
+                    <div class="field-limitations">
+                        <h3>Limits of this comparison</h3>
+                        <ul>
+                            <li>The same Dell computer was used for earlier alignment trials and for this evaluation.</li>
+                            <li>The two microphones were about one meter apart. This is microphone separation, not the distance to the sound source.</li>
+                            <li>Each scene was recorded once. These runs cannot estimate repeatability.</li>
+                            <li>The iPhone NIOSH app was a comparison device, not a calibrated laboratory reference.</li>
+                        </ul>
+                    </div>
+
+                    <figure class="field-chart" aria-hidden="true">
+                        <p class="field-chart-title">Session levels on a 0–80 dBA scale</p>
+                        <p class="field-chart-note">Each bar starts at zero. Labels name the series and show the recorded value.</p>
+                        <div class="field-legend">
+                            <span><i class="swatch swatch-niosh"></i> NIOSH LAeq (solid bar)</span>
+                            <span><i class="swatch swatch-site"></i> Website Avg (Leq) (striped bar)</span>
+                        </div>
+
+                        <div class="field-scenario">
+                            <h4>Room background</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:63.375%"></div></div><span class="bar-value">50.7</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:71.625%"></div></div><span class="bar-value">57.3</span></div>
+                        </div>
+                        <div class="field-scenario">
+                            <h4>Normal conversation</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:81.625%"></div></div><span class="bar-value">65.3</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:80.75%"></div></div><span class="bar-value">64.6</span></div>
+                        </div>
+                        <div class="field-scenario">
+                            <h4>Music from an Android phone</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:95.375%"></div></div><span class="bar-value">76.3</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:93.875%"></div></div><span class="bar-value">75.1</span></div>
+                        </div>
+                        <div class="field-scenario">
+                            <h4>Female vocals played on the Dell computer</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:90.75%"></div></div><span class="bar-value">72.6</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:87.5%"></div></div><span class="bar-value">70.0</span></div>
+                        </div>
+                        <div class="field-scenario">
+                            <h4>Pink noise near 60 dBA</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:76.125%"></div></div><span class="bar-value">60.9</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:79%"></div></div><span class="bar-value">63.2</span></div>
+                        </div>
+                        <div class="field-scenario">
+                            <h4>Pink noise near 70 dBA</h4>
+                            <div class="bar-row"><span class="bar-series bar-series-niosh">NIOSH</span><div class="bar-track"><div class="bar-fill bar-fill-niosh" style="width:86.875%"></div></div><span class="bar-value">69.5</span></div>
+                            <div class="bar-row"><span class="bar-series bar-series-site">Website</span><div class="bar-track"><div class="bar-fill bar-fill-site" style="width:88.375%"></div></div><span class="bar-value">70.7</span></div>
+                        </div>
+                        <div class="axis-row">
+                            <span></span>
+                            <div class="axis-scale" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80 dBA</span></div>
+                            <span></span>
+                        </div>
+                    </figure>
+
+                    <div class="field-table-wrap">
+                        <table class="field-table">
+                            <caption class="sr-only">Six field comparison sessions recorded on December 22, 2026</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sound</th>
+                                    <th scope="col" class="num">Seconds</th>
+                                    <th scope="col" class="num">NIOSH LAeq</th>
+                                    <th scope="col" class="num">Website Avg (Leq)</th>
+                                    <th scope="col" class="num">Difference (dB)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-label="Sound">Room background</td>
+                                    <td class="num" data-label="Seconds">60</td>
+                                    <td class="num" data-label="NIOSH LAeq">50.7</td>
+                                    <td class="num" data-label="Website Avg (Leq)">57.3</td>
+                                    <td class="num" data-label="Difference (dB)">+6.6</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Sound">Normal conversation</td>
+                                    <td class="num" data-label="Seconds">60</td>
+                                    <td class="num" data-label="NIOSH LAeq">65.3</td>
+                                    <td class="num" data-label="Website Avg (Leq)">64.6</td>
+                                    <td class="num" data-label="Difference (dB)">-0.7</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Sound">Music from an Android phone</td>
+                                    <td class="num" data-label="Seconds">60</td>
+                                    <td class="num" data-label="NIOSH LAeq">76.3</td>
+                                    <td class="num" data-label="Website Avg (Leq)">75.1</td>
+                                    <td class="num" data-label="Difference (dB)">-1.2</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Sound">Female vocals played on the Dell computer</td>
+                                    <td class="num" data-label="Seconds">60</td>
+                                    <td class="num" data-label="NIOSH LAeq">72.6</td>
+                                    <td class="num" data-label="Website Avg (Leq)">70.0</td>
+                                    <td class="num" data-label="Difference (dB)">-2.6</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Sound">Pink noise near 60 dBA</td>
+                                    <td class="num" data-label="Seconds">30</td>
+                                    <td class="num" data-label="NIOSH LAeq">60.9</td>
+                                    <td class="num" data-label="Website Avg (Leq)">63.2</td>
+                                    <td class="num" data-label="Difference (dB)">+2.3</td>
+                                </tr>
+                                <tr>
+                                    <td data-label="Sound">Pink noise near 70 dBA</td>
+                                    <td class="num" data-label="Seconds">30</td>
+                                    <td class="num" data-label="NIOSH LAeq">69.5</td>
+                                    <td class="num" data-label="Website Avg (Leq)">70.7</td>
+                                    <td class="num" data-label="Difference (dB)">+1.2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="field-downloads">
+                        <a href="../data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline">Download the six readings</a>
+                        ·
+                        <a href="../data/validation/2026-12-device-information.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline">Download the equipment details</a>
+                    </p>
+                </div>
+
+                <p class="mb-6 leading-relaxed">
+                    Five of the six readings were within 3 dB of the phone reading. The mean absolute difference was 2.43 dB. To reproduce it, add the six differences without their signs and divide 14.6 by six. Each scenario counts equally, including the two shorter pink noise runs.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    We observed no abnormal jumps during these five minutes. This was a visual observation. The test did not include a continuous recording of both displays.
+                </p>
+                <p class="mb-8 leading-relaxed">
+                    <a href="../data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Download the six readings</a> · <a href="../data/validation/2026-12-device-information.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Download the equipment details</a>
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">What stood out</h2>
+                <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Music played on the Dell</h3>
+                <p class="mb-6 leading-relaxed">
+                    The website read 2.6 dB lower than the phone during the song. The phone’s session level of 72.6 dBA was above the range the reader reported. The reader also used Windows 11. We have yet to establish whether the original behavior is resolved on that setup at lower playback levels.
+                </p>
+                <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Pink noise at two volumes</h3>
+                <p class="mb-6 leading-relaxed">
+                    The phone reading rose by 8.6 dB between runs. The website reading rose by 7.5 dB. Both followed the change in volume, though the size of the change differed by 1.1 dB. The labels 60 and 70 describe approximate targets. The phone readings show the levels actually observed.
+                </p>
+                <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Room background</h3>
+                <p class="mb-8 leading-relaxed">
+                    The website read 6.6 dB higher in the quietest scene. A nearby computer fan, microphone self-noise, input gain or a difference in position could contribute. We cannot tell which mattered most. Applying a blanket 6.6 dB correction would also shift the conversation reading, which already agreed within 0.7 dB.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">What can you conclude about your own microphone?</h2>
+                <p class="mb-6 leading-relaxed">
+                    These results describe agreement between two devices in one room. The phone served as a comparison device. We did not measure the true sound pressure level with a calibrated laboratory instrument. A difference between the readings can include the effects of both microphones and their locations.
+                </p>
+                <p class="mb-8 leading-relaxed">
+                    With one final run per scene we cannot estimate repeatability or give an accuracy range for other devices. This field comparison covers a smaller set of checks than our <a href="../validation.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">full validation protocol</a>. It provides no certification or endorsement from NIOSH. Use appropriate calibrated equipment for decisions that require verified sound levels.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Try a comparison on your own device</h2>
+                <p class="mb-6 leading-relaxed">
+                    Place the two microphone openings close together at the same height without blocking either one. Start with steady sound from a separate speaker. Keep its volume and position fixed. Reset both sessions and compare the same 60 seconds of audio. Repeat three times and note how much the averages vary before adjusting anything.
+                </p>
+                <p class="mb-6 leading-relaxed">
+                    If the gap stays consistent, follow our <a href="../accuracy.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">alignment guide</a> and check a second volume. If the gap changes substantially, a single adjustment may only help at one level. For music playback issues, also watch for sudden drops and tell us which device played the sound.
+                </p>
+                <p class="mb-8 leading-relaxed">
+                    <a href="/" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Open the sound meter</a> · <a href="../contact.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Share a comparison</a>
+                </p>
+            </div>
+
+            <div class="my-8 text-center border-t border-gray-200 pt-8">
+                <a href="/" class="inline-block px-6 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm mb-6">Use the Online Sound Meter</a>
+                <div class="flex justify-center">
+                    <a href="/blog/" class="inline-flex items-center text-gray-600 hover:text-blue-600 font-medium transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Back to All Articles
+                    </a>
+                </div>
+            </div>
+        </article>
+
+        <section class="mt-12 pt-12 border-t border-gray-200">
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">Related Articles</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <a href="how-to-measure-decibels-accurately.html" class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 flex flex-col">
+                    <div class="h-48 overflow-hidden">
+                        <img src="images/smartphone-accuracy.svg" alt="How to Measure Decibels Accurately" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h4 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-2">How to Measure Decibels Accurately</h4>
+                        <p class="text-sm text-gray-500 mt-auto">9 min read</p>
+                    </div>
+                </a>
+                <a href="phone-decibel-meter-calibration.html" class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 flex flex-col">
+                    <div class="h-48 overflow-hidden">
+                        <img src="images/phone-calibration.svg" alt="Phone Decibel Meter Calibration Guide" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h4 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-2">How to Calibrate a Phone Decibel Meter</h4>
+                        <p class="text-sm text-gray-500 mt-auto">12 min read</p>
+                    </div>
+                </a>
+                <a href="smartphone-decibel-accuracy.html" class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 flex flex-col">
+                    <div class="h-48 overflow-hidden">
+                        <img src="images/smartphone-decibel-accuracy.svg" alt="Smartphone Sound Meter Accuracy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h4 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-2">Are Smartphone Decibel Meters Accurate?</h4>
+                        <p class="text-sm text-gray-500 mt-auto">4 min read</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="mt-12 pt-8 border-t border-gray-200">
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">About This Guide</h3>
+            <div class="text-sm text-gray-600 space-y-1">
+                <p><strong class="text-gray-900">Author:</strong> RealTimeSoundMeter team</p>
+                <p><strong class="text-gray-900">Tested:</strong> December 22, 2026</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Tools</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="/" class="hover:text-blue-400 transition">Sound Meter</a>
+                        <a href="/online-hearing-test/" class="hover:text-blue-400 transition">Hearing Test</a>
+                        <a href="/hearing-age-test/" class="hover:text-blue-400 transition">Hearing Age Test</a>
+                        <a href="/tone-generator/" class="hover:text-blue-400 transition">Tone Generator</a>
+                        <a href="/microphone-test/" class="hover:text-blue-400 transition">Microphone Test</a>
+                        <a href="/speaker-test-tones/" class="hover:text-blue-400 transition">Speaker Test</a>
+                        <a href="/blog/" class="hover:text-blue-400 transition">Blog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Trust &amp; Quality</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="../about.html" class="hover:text-blue-400 transition">About</a>
+                        <a href="../editorial-policy.html" class="hover:text-blue-400 transition">Editorial Policy</a>
+                        <a href="../methodology.html" class="hover:text-blue-400 transition">Methodology</a>
+                        <a href="../accuracy.html" class="hover:text-blue-400 transition">Accuracy &amp; Calibration</a>
+                        <a href="../validation.html" class="hover:text-blue-400 transition">Validation Protocol</a>
+                        <a href="../changelog.html" class="hover:text-blue-400 transition">Changelog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Legal &amp; Contact</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="../terms.html" class="hover:text-blue-400 transition">Terms of Use</a>
+                        <a href="../privacy.html" class="hover:text-blue-400 transition">Privacy Policy</a>
+                        <a href="../disclaimer.html" class="hover:text-blue-400 transition">Disclaimer</a>
+                        <a href="../contact.html" class="hover:text-blue-400 transition">Contact</a>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-500 mt-6">© 2026 RealtimeSoundMeter.org</p>
+        </div>
+    </footer>
+</body>
+</html>
