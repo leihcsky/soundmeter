@@ -36,6 +36,18 @@ A professional online sound meter (decibel meter) for real-time environmental no
 - **JavaScript**: Web Audio API for sound detection and analysis
 - **Responsive Design**: Mobile-first approach with Tailwind breakpoints
 
+## CSS 缓存版本参数
+
+生产页面通过 `/css/style.css` 加载构建后的样式。Cloudflare 等 CDN 可能按 URL 缓存该文件。
+
+约定：
+
+1. 引用构建 CSS 的页面使用统一查询参数，当前为 `/css/style.css?v=20261222p4b4`。
+2. 修改 `src/input.css`、重新执行 `npm run build`，或提交新的 `css/style.css` 后，必须同步更新 CSS 版本参数。
+3. 更新时替换已有 `?v=` 值，不要重复追加第二个版本参数。
+4. JavaScript 版本参数独立维护。仅改 CSS 时，不要改动现有 JS `?v=`。
+5. 发布后确认正式环境页面请求的是新的 CSS URL，而不是旧的无版本地址或旧版本参数。
+
 ## 📱 Browser Compatibility
 
 Works on all modern browsers that support:
