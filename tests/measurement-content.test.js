@@ -81,6 +81,20 @@ test('article table and chart use the six published readings', () => {
     }
     assert.match(html, /mean absolute difference was 2\.43 dB/);
     assert.match(html, /no certification or endorsement from NIOSH/);
+    assert.equal((html.match(/Download the six readings/g) || []).length, 1);
+    assert.match(html, /G-VBFVZM0MP6/);
+    assert.match(html, /Published December 22, 2026/);
+    assert.match(html, /"datePublished": "2026-12-22"/);
+});
+
+test('changelog uses the publication date and live links without draft copy', () => {
+    const html = read('changelog.html');
+    assert.match(html, /<h2 class="text-xl font-bold text-gray-900">2026-12-22<\/h2>/);
+    assert.doesNotMatch(html, /Pending publication|Draft — publication date not set|next public release|After public release/);
+    assert.match(html, /blog\/online-decibel-meter-accuracy-test\.html/);
+    assert.match(html, /href="accuracy\.html"/);
+    assert.match(html, /href="methodology\.html"/);
+    assert.match(html, /href="validation\.html"/);
 });
 
 test('sixteen homepages add only the specified comparison link', () => {

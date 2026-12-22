@@ -11,6 +11,14 @@
     <link rel="canonical" href="https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 
+    <script defer src="https://www.googletagmanager.com/gtag/js?id=G-VBFVZM0MP6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-VBFVZM0MP6');
+    </script>
+
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://realtimesoundmeter.org/blog/online-decibel-meter-accuracy-test">
     <meta property="og:title" content="Online Decibel Meter Accuracy Test | 6 Real-World Comparisons">
@@ -268,7 +276,7 @@
 
         <article>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">How close were our online decibel meter readings to the NIOSH app?</h1>
-            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Tested December 22, 2026</p>
+            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 22, 2026 · Tested December 22, 2026</p>
 
             <div class="prose prose-blue max-w-none text-gray-700">
                 <p class="mb-6 leading-relaxed">
@@ -425,9 +433,9 @@
                         </table>
                     </div>
                     <p class="field-downloads">
-                        <a href="../data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline">Download the six readings</a>
+                        <a href="../data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline" onclick="if(typeof gtag==='function'){gtag('event','validation_csv_download',{event_category:'Engagement',event_label:'2026-12-field-comparison'});}">Download the six readings</a>
                         ·
-                        <a href="../data/validation/2026-12-device-information.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline">Download the equipment details</a>
+                        <a href="../data/validation/2026-12-device-information.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline" onclick="if(typeof gtag==='function'){gtag('event','validation_csv_download',{event_category:'Engagement',event_label:'2026-12-device-information'});}">Download the equipment details</a>
                     </p>
                 </div>
 
@@ -437,10 +445,6 @@
                 <p class="mb-6 leading-relaxed">
                     We observed no abnormal jumps during these five minutes. This was a visual observation. The test did not include a continuous recording of both displays.
                 </p>
-                <p class="mb-8 leading-relaxed">
-                    <a href="../data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Download the six readings</a> · <a href="../data/validation/2026-12-device-information.csv" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Download the equipment details</a>
-                </p>
-
                 <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">What stood out</h2>
                 <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Music played on the Dell</h3>
                 <p class="mb-6 leading-relaxed">
@@ -471,12 +475,12 @@
                     If the gap stays consistent, follow our <a href="../accuracy.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">alignment guide</a> and check a second volume. If the gap changes substantially, a single adjustment may only help at one level. For music playback issues, also watch for sudden drops and tell us which device played the sound.
                 </p>
                 <p class="mb-8 leading-relaxed">
-                    <a href="/" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Open the sound meter</a> · <a href="../contact.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Share a comparison</a>
+                    <a href="/" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all" onclick="if(typeof gtag==='function'){gtag('event','accuracy_test_to_meter',{event_category:'Engagement',event_label:'article_inline'});}">Open the sound meter</a> · <a href="../contact.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Share a comparison</a>
                 </p>
             </div>
 
             <div class="my-8 text-center border-t border-gray-200 pt-8">
-                <a href="/" class="inline-block px-6 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm mb-6">Use the Online Sound Meter</a>
+                <a href="/" class="inline-block px-6 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm mb-6" onclick="if(typeof gtag==='function'){gtag('event','accuracy_test_to_meter',{event_category:'Engagement',event_label:'article_cta'});}">Use the Online Sound Meter</a>
                 <div class="flex justify-center">
                     <a href="/blog/" class="inline-flex items-center text-gray-600 hover:text-blue-600 font-medium transition-colors">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
@@ -523,6 +527,7 @@
             <h3 class="text-2xl font-bold text-gray-900 mb-4">About This Guide</h3>
             <div class="text-sm text-gray-600 space-y-1">
                 <p><strong class="text-gray-900">Author:</strong> RealTimeSoundMeter team</p>
+                <p><strong class="text-gray-900">Published:</strong> December 22, 2026</p>
                 <p><strong class="text-gray-900">Tested:</strong> December 22, 2026</p>
             </div>
         </section>
