@@ -398,11 +398,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -410,29 +411,33 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left w-full overflow-hidden">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">0.0</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Click Start to Measure</div>
-                                <div id="statistics" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2">
-                                    <span class="text-gray-500 whitespace-nowrap">Min: <b id="minValue" class="text-green-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">Avg: <b id="avgValue" class="text-blue-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">Max: <b id="maxValue" class="text-red-600">--</b></span>
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">Click Start to Measure</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
+                                    <span class="text-gray-500">Min: <b id="minValue" class="text-green-600">--</b></span>
+                                    <span class="text-gray-500">Avg (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
+                                    <span class="text-gray-500">Max: <b id="maxValue" class="text-red-600">--</b></span>
+                                    <span class="text-gray-500">Duration: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Avg (Leq) is the equivalent continuous level for this measurement, not the instant reading.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">Alignment: Default</span>
+                                    <span id="calibrationStatus">Alignment: Default</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Align reading</button>
                                     <a href="accuracy.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">How it works</a>
+                                    <a href="blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">See our six sound meter comparisons</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ Status:</strong> <span id="exposureTime">Ready to measure</span></p>
                         </div>
                         
@@ -443,21 +448,28 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">Pro Tip:</strong> For accurate environmental analysis, measure for at least 30-60 seconds to smooth out sudden noises.</p>
                             </div>
                             <p class="text-xs text-gray-600 italic">
-                                <strong>Note:</strong> Reference-only estimate. Device microphones vary, so results may be shifted. Use Align reading if the baseline looks off. Quiet room ≈ 30–40 dB, conversation ≈ 60 dB, traffic ≈ 80 dB.
+                                <strong>Note:</strong> Reference-only estimate from the device microphone, using A-weighting, LAeq, and a default empirical alignment. Device sensitivity can shift readings. Use Align reading if the baseline looks off. Quiet room ≈ 30–40 dB, conversation ≈ 60 dB, traffic ≈ 80 dB.
                             </p>
                         </div>
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
-                        <button id="startBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                        <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Start Measuring
                         </button>
-                        <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Save Report
+                        <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <button id="resetBtn" type="button" disabled title="Clears this measurement and keeps your calibration." aria-label="Reset" class="w-full sm:flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-4 px-4 sm:px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9A7 7 0 0119 8.5M18.5 15A7 7 0 015 15.5"></path></svg>
+                            <span id="resetBtnLabel">Reset</span>
                         </button>
+                        <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="downloadBtnLabel">Save Report</span>
+                        </button>
+                        </div>
                     </div>
+                    <p id="meterNotice" class="hidden mt-2 text-sm text-blue-700" role="status" aria-live="polite"></p>
                     <!-- Temporarily hidden: affiliate CTA
                     <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
                         <a href="#recommended-hardware" class="text-blue-700 hover:underline font-semibold">Need a standalone meter?</a>
@@ -548,7 +560,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 dB - Quiet</div>
-                            <div class="text-xs text-gray-600">Library (30 dB), whisper, rustling leaves. Safe for all exposure times.</div>
+                            <div class="text-xs text-gray-600">Library (30 dB), whisper, rustling leaves. Typically a quiet reference range.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -616,7 +628,7 @@
                         <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-semibold mr-2">3</div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">Stop & Generate Report</div>
-                            <div class="text-xs text-gray-600">Click "Stop Measuring" to finish, then "Save Report" to download a detailed PDF summary.</div>
+                            <div class="text-xs text-gray-600">Click "Stop Measuring" to finish, then "Save Report" to download a detailed PNG summary.</div>
                         </div>
                     </li>
                     <li class="flex items-start">
@@ -676,12 +688,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">Unlimited exposure</span>
+                            <span class="text-xs text-gray-600">Lower reference range</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">Safe for all day exposure</p>
+                        <p class="text-xs text-gray-500 mt-1">Often treated as a lower-risk reference range</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -836,10 +848,10 @@
                 <h2 class="text-xl font-bold text-gray-900 mb-3">Using “Save Report” for Documentation</h2>
                 <div class="grid md:grid-cols-2 gap-4">
                     <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
-                        <h3 class="font-semibold text-gray-900 mb-2">What the PDF Captures</h3>
+                        <h3 class="font-semibold text-gray-900 mb-2">What the PNG Report Captures</h3>
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>Session statistics (min / average / max) and session timestamp.</li>
-                            <li>A visual snapshot of your session charts.</li>
+                            <li>Start time, end time, valid duration, Min, estimated LAeq, Max, and calibration status.</li>
                             <li>On-device generation (audio is not uploaded).</li>
                         </ul>
                     </div>
@@ -887,7 +899,7 @@
                             Privacy & Data Security
                         </h3>
                         <p class="text-sm bg-green-50 text-green-800 p-3 rounded-lg border border-green-200">
-                            <strong>Your privacy is our priority.</strong> All audio processing happens locally within your browser. No audio data is ever recorded, stored, or uploaded to our servers. The "Save Report" feature generates the PDF file directly on your device using the summary statistics (min, max, avg) from your current session.
+                            <strong>Your privacy is our priority.</strong> All audio processing happens locally within your browser. No audio data is ever recorded, stored, or uploaded to our servers. The "Save Report" feature generates the PNG file directly on your device using the summary statistics (min, max, avg) from your current session.
                         </p>
                     </div>
                 </div>
@@ -983,7 +995,7 @@
                         <p class="mt-3 text-xs text-gray-700">Interpretation: traffic is bursty. A stable method is to compare “window open vs closed” at the same time of day using the same 60-second window.</p>
                         <ul class="mt-3 text-xs text-gray-700 space-y-1 list-disc list-inside">
                             <li>Measure at consistent times.</li>
-                            <li>Note location + context in the PDF.</li>
+                            <li>Note location + context in the PNG.</li>
                             <li>Use avg for exposure, max for peak events.</li>
                         </ul>
                     </div>
@@ -1089,7 +1101,7 @@
                                 <li><strong>Office Distractions:</strong> Identify peak noise times in your open-plan office to schedule focused work better.</li>
                                 <li><strong>Study Zones:</strong> Find the quietest corner in a library or cafe. Ideal study noise is often around 40-50 dB.</li>
                                 <li><strong>Remote Work:</strong> Test your background noise level before joining an important video conference call.</li>
-                                <li><strong>Documentation:</strong> Use the "Save Report" feature to create a PDF record of noise levels for workplace compliance or dispute resolution.</li>
+                                <li><strong>Documentation:</strong> Use the "Save Report" feature to create a PNG record of noise levels for workplace compliance or dispute resolution.</li>
                             </ul>
                         </div>
                         
@@ -1336,19 +1348,20 @@
                 <div class="flex items-center gap-3">
                     <img src="logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Sound Level Report</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">Sound Level Report</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Average Noise Level</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">Equivalent Sound Level (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">Estimated LAeq for this measurement. Reference only.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1370,6 +1383,16 @@
                 </div>
             </div>
 
+
+            <div class="grid grid-cols-2 gap-3 mb-6 relative z-10 text-sm">
+                <div><span class="text-gray-500">Start:</span> <b id="reportStart">--</b></div>
+                <div><span class="text-gray-500">End:</span> <b id="reportEnd">--</b></div>
+                <div><span class="text-gray-500">Valid duration:</span> <b id="reportDuration">--</b></div>
+                <div><span class="text-gray-500">Avg (Leq):</span> <b id="reportAvgLabelValue">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Calibration:</span> <b id="reportCalibration">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Data completeness:</span> <b id="reportIntegrity">--</b></div>
+            </div>
+            <p class="text-xs text-gray-500 mb-4 relative z-10">Estimated LAeq. Device microphones vary. This is not a certified sound level meter.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
                 <h3 class="text-sm font-bold text-blue-900 mb-1">Safety Assessment</h3>
@@ -1532,7 +1555,7 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">Save alignment</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl border border-gray-300">Reset</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl border border-gray-300">Reset calibration</button>
                 </div>
             </div>
         </div>
@@ -1541,7 +1564,7 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/sound-meter.js"></script>
+    <script src="js/sound-meter.js?v=20261222p4b3"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -1657,6 +1680,8 @@
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
                     closeMobileLangDropdown();
                     closeMobileMenu();
                     if (calibrationModal) calibrationModal.classList.add('hidden');
@@ -1728,13 +1753,13 @@
                 startBtnStart: 'Start Measuring',
                 startBtnStop: 'Stop Measuring',
                 statusStopped: 'Measurement Stopped',
-                statusQuiet: 'Quiet - Safe Environment',
+                statusQuiet: 'Quiet environment',
                 statusModerate: 'Moderate - Normal Noise',
                 statusElevated: 'Elevated - Monitor Exposure',
                 statusLoud: 'Loud - Hearing Risk',
                 statusVeryLoud: 'Very Loud - Dangerous Level',
-                warningVeryQuiet: 'Very quiet environment. Safe for unlimited exposure.',
-                warningSafe: 'Safe noise level. No risk for unlimited exposure time.',
+                warningVeryQuiet: 'Very quiet environment. This is a reference estimate only.',
+                warningSafe: 'Estimated level is in a lower range. This is not a hearing-safety certification.',
                 warningExtended: 'Extended exposure may cause fatigue. Limit daily exposure when possible.',
                 warning8h: 'Maximum safe exposure: <strong>8 hours</strong>. Use hearing protection for longer.',
                 warning4h: 'Maximum safe exposure: <strong>4 hours</strong>. Hearing protection recommended.',
@@ -1751,11 +1776,52 @@
                 labelCaution: '⚠️ Caution:',
                 labelWarning: '⚠️ Warning:',
                 labelDanger: '🚨 DANGER:',
-                reportSafe: 'Safe Environment',
+                reportSafe: 'Lower estimated level',
                 reportCaution: 'Caution Required',
                 reportHigh: 'High Noise Level',
                 errorMic: 'Unable to access microphone. Please ensure you have granted microphone permissions.',
-                errorReport: 'Could not generate report. Please try again.'
+                errorReport: 'Could not generate report. Please try again.',
+                resetSuccessMeasuring: 'Measurement reset. Still measuring.',
+                resetSuccessIdle: 'Measurement cleared. Calibration kept.',
+                confirmResetUnsaved: 'This measurement has not been saved. Clear it anyway?',
+                confirmCalibrationRestart: 'Applying a new alignment starts a new measurement round. Continue?',
+                dialogCancel: 'Cancel',
+                dialogContinue: 'Continue',
+                dialogConfirmCalibrationTitle: 'Start a new measurement round?',
+                resetMeasurementsTitle: 'Reset measurements?',
+                resetMeasurementsBody: 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.',
+                resetMeasurementsConfirm: 'Reset measurements',
+                resetCalibrationTitle: 'Reset calibration?',
+                resetCalibrationBody: 'This will remove your custom calibration and restore the default microphone calibration.',
+                resetCalibrationConfirm: 'Reset calibration',
+                resetCalibrationClearsStats: 'Current measurement statistics will also be cleared so old and new calibration values are not mixed.',
+                toastMeasurementsReset: 'Measurements reset.',
+                toastCalibrationRestored: 'Calibration restored to default.',
+                statusReady: 'Click Start to Measure',
+                statusReadyMeasure: 'Ready to measure',
+                statusWaitingFirstReading: 'Waiting for a new reading…',
+                calibrationDefault: 'Default',
+                calibrationCustom: 'Aligned',
+                calibrationNeedsRealign: 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.',
+                calibrationNeedsRealignShort: 'Default — realign recommended',
+                calibrationLegacy: 'Saved legacy alignment',
+                reportIncomplete: 'Signal interruption or incomplete data was detected.',
+                reportComplete: 'No missing interval recorded.',
+                reportHistoryNote: 'If a history chart is shown, it represents only the last 30 seconds.',
+                errorReportNoData: 'No valid measurement data to save.',
+                saveReport: 'Save Report',
+                reportEstimateNote: 'Estimated LAeq for this measurement. Reference only.',
+                reportMetricLabel: 'Equivalent Sound Level (LAeq)',
+                generatingReport: 'Generating…',
+                errorMicConstraint: 'This browser could not apply the requested microphone settings.',
+                errorMicBusy: 'The microphone is unavailable or in use by another application.',
+                errorMicNotFound: 'No microphone was found. Connect or enable an input device, then try again.',
+                errorMicDenied: 'Microphone permission was denied. Allow the microphone for this site, then try again.',
+                statusOutOfRange: 'Outside estimated display range',
+                statusNotReady: 'Waiting for microphone…',
+                errorTrackEnded: 'Microphone disconnected. Reconnect the input device and start again.',
+                statusSignalInterrupted: 'Microphone signal interrupted',
+                errorNoSignal: 'No microphone signal. Check your input device.',
             };
 
             const initExposureCalculator = () => {
@@ -1825,7 +1891,9 @@
             SoundMeter.init(enTranslations);
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1853,18 +1921,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = 'Alignment: Default — realign recommended';
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = 'Alignment: Default';
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = 'Alignment: Default';
@@ -1912,7 +1982,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = 'Enter a numeric reference average (dB).';
@@ -1937,30 +2007,43 @@
                         if (calibrationMsg) calibrationMsg.textContent = 'Could not save alignment. Please try again.';
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = 'The calculated calibration is outside the supported range. Please check your reference reading and try again.';
+                        return;
+                    }
+                    offsetNew = parsedOffset;
+                    let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
-                        SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
                         } catch (_) {}
                         SoundMeter.calibrationOffsetDb = offsetNew;
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
+                    let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
-                        SoundMeter.resetCalibrationOffsetDb();
+                        applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });

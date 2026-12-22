@@ -147,7 +147,11 @@ const AudioVisualizer = {
     historyCanvas: null,
     historyCtx: null,
     historyData: [],
-    maxHistoryPoints: 300, // 30 seconds at ~10 updates/sec (approx)
+    historyKinds: [],
+    historyTimes: [],
+    livePointCount: 0,
+    maxHistoryPoints: 300,
+    historyWindowMs: 30000,
     animationId: null,
     
     init: function() {
@@ -162,8 +166,8 @@ const AudioVisualizer = {
         if (this.historyCanvas) {
             this.historyCtx = this.historyCanvas.getContext('2d');
             this.resizeCanvas(this.historyCanvas);
-            // Initialize history with zeros
-            this.historyData = new Array(this.maxHistoryPoints).fill(0);
+            // Placeholder zeros are not real measurement points.
+            this.resetHistory(true);
         }
 
         window.addEventListener('resize', () => {
@@ -173,7 +177,12 @@ const AudioVisualizer = {
 
         // Listen for DB updates for the history chart
         window.addEventListener('sound-meter-update', (e) => {
-            this.updateHistory(e.detail.db);
+            const detail = e.detail || {};
+            if (detail.valid === false || detail.gap) {
+                this.updateHistory(null, 'gap', detail.t);
+                return;
+            }
+            this.updateHistory(detail.db, 'live', detail.t);
         });
 
         this.startLoop();
@@ -185,11 +194,61 @@ const AudioVisualizer = {
         canvas.height = parent.clientHeight;
     },
 
-    updateHistory: function(db) {
-        this.historyData.push(db);
-        if (this.historyData.length > this.maxHistoryPoints) {
-            this.historyData.shift();
+    resetHistory: function(withPlaceholder) {
+        this.historyTimes = [];
+        this.livePointCount = 0;
+        if (withPlaceholder) {
+            this.historyData = new Array(this.maxHistoryPoints).fill(0);
+            this.historyKinds = new Array(this.maxHistoryPoints).fill('placeholder');
+            this.historyTimes = new Array(this.maxHistoryPoints).fill(0);
+        } else {
+            this.historyData = [];
+            this.historyKinds = [];
         }
+    },
+
+    pruneHistory: function(now) {
+        const cutoff = now - this.historyWindowMs;
+        while (this.historyTimes.length && this.historyKinds[0] !== 'placeholder' && this.historyTimes[0] < cutoff) {
+            const removedKind = this.historyKinds.shift();
+            this.historyData.shift();
+            this.historyTimes.shift();
+            if (removedKind === 'live') this.livePointCount = Math.max(0, this.livePointCount - 1);
+        }
+    },
+
+    updateHistory: function(db, kind, timestamp) {
+        if (!this.historyKinds) this.historyKinds = [];
+        if (!this.historyTimes) this.historyTimes = [];
+        if (this.historyKinds[0] === 'placeholder') this.resetHistory(false);
+        const now = Number.isFinite(timestamp) ? timestamp : Date.now();
+        const pointKind = kind || (db == null || !Number.isFinite(db) ? 'gap' : 'live');
+        const value = pointKind === 'live' ? db : null;
+        this.historyData.push(value);
+        this.historyKinds.push(pointKind);
+        this.historyTimes.push(now);
+        if (pointKind === 'live') this.livePointCount += 1;
+        this.pruneHistory(now);
+    },
+
+    getHistoryStatus: function() {
+        const kinds = this.historyKinds || [];
+        let placeholderCount = 0;
+        let liveCount = 0;
+        let gapCount = 0;
+        for (let i = 0; i < kinds.length; i++) {
+            if (kinds[i] === 'placeholder') placeholderCount += 1;
+            else if (kinds[i] === 'gap') gapCount += 1;
+            else if (kinds[i] === 'live') liveCount += 1;
+        }
+        return {
+            available: true,
+            length: this.historyData.length,
+            placeholderCount: placeholderCount,
+            liveCount: liveCount,
+            gapCount: gapCount,
+            placeholderOnly: liveCount === 0
+        };
     },
 
     startLoop: function() {
@@ -216,7 +275,7 @@ const AudioVisualizer = {
 
         // If not running, check if we have history data. 
         if (!SoundMeter.isRunning) {
-            const hasData = this.historyData.some(val => val > 0);
+            const hasData = this.livePointCount > 0 || this.historyData.some(val => val > 0);
             if (!hasData) {
                 ctx.clearRect(0, 0, width, height);
                 // Draw idle state
@@ -431,29 +490,41 @@ const AudioVisualizer = {
         ctx.textAlign = 'right';
         ctx.fillText(vt('Now'), width - 2, height - 6);
 
-        if (this.historyData.length < 2) return;
+        const now = Date.now();
+        this.pruneHistory(now);
+        if (this.livePointCount < 1) return;
 
-        // Draw graph
         ctx.beginPath();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#3b82f6';
-        
-        // Create gradient fill
+
         const gradient = ctx.createLinearGradient(0, paddingTop, 0, height - paddingBottom);
         gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
         gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
 
-        // Map data points
-        const fixedXStep = drawWidth / (this.maxHistoryPoints - 1);
+        const xForTime = (t) => {
+            const age = Math.max(0, Math.min(this.historyWindowMs, now - t));
+            return paddingLeft + ((this.historyWindowMs - age) / this.historyWindowMs) * drawWidth;
+        };
 
+        let drawing = false;
+        let lastX = paddingLeft;
+        let lastLiveDb = null;
         this.historyData.forEach((db, index) => {
-            // Clamp db to 0-120 range for display
+            const kind = this.historyKinds[index] || (db == null ? 'gap' : 'live');
+            if (kind !== 'live' || db == null || !Number.isFinite(db)) {
+                drawing = false;
+                return;
+            }
             const normalizedDb = Math.max(0, Math.min(120, db));
             const y = paddingTop + drawHeight - ((normalizedDb / 120) * drawHeight);
-            const x = paddingLeft + (index * fixedXStep);
+            const x = xForTime(this.historyTimes[index] || now);
+            lastX = x;
+            lastLiveDb = db;
 
-            if (index === 0) {
+            if (!drawing) {
                 ctx.moveTo(x, y);
+                drawing = true;
             } else {
                 ctx.lineTo(x, y);
             }
@@ -461,20 +532,14 @@ const AudioVisualizer = {
 
         ctx.stroke();
 
-        // Fill area
-        const lastIndex = this.historyData.length - 1;
-        const lastX = paddingLeft + (lastIndex * fixedXStep);
-        
+        if (lastLiveDb == null) return;
         ctx.lineTo(lastX, paddingTop + drawHeight);
         ctx.lineTo(paddingLeft, paddingTop + drawHeight);
         ctx.closePath();
         ctx.fillStyle = gradient;
         ctx.fill();
-        
-        // Draw current point dot
-        const lastDb = this.historyData[this.historyData.length - 1];
-        const lastY = paddingTop + drawHeight - ((Math.max(0, Math.min(120, lastDb)) / 120) * drawHeight);
-        
+
+        const lastY = paddingTop + drawHeight - ((Math.max(0, Math.min(120, lastLiveDb)) / 120) * drawHeight);
         ctx.beginPath();
         ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#2563eb';
@@ -484,6 +549,10 @@ const AudioVisualizer = {
         ctx.stroke();
     }
 };
+
+if (typeof window !== 'undefined') {
+    window.AudioVisualizer = AudioVisualizer;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // Wait a bit for other scripts to load if needed, or just run

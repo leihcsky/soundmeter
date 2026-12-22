@@ -126,6 +126,25 @@
             <div class="space-y-8">
                 <section class="border border-gray-200 rounded-2xl p-6">
                     <div class="flex items-start justify-between gap-4">
+                        <h2 class="text-xl font-bold text-gray-900">2026-12-22</h2>
+                        <span class="text-xs text-gray-500">Measurement update and field comparison</span>
+                    </div>
+                    <h3 class="mt-4 font-semibold text-gray-900">Sound meter measurement and reset update</h3>
+                    <ul class="mt-2 list-disc list-inside space-y-2 text-sm text-gray-700">
+                        <li>Updated microphone capture settings to reduce voice processing where supported.</li>
+                        <li>Revised A-weighting and the energy calculation behind Avg (Leq). Missing audio no longer counts as a measured zero.</li>
+                        <li>Adjusted default alignment and added checks for out-of-range calibration values.</li>
+                        <li>Added Reset to clear a measurement while keeping alignment. Reset calibration restores the default.</li>
+                        <li>Updated reset dialogs and feedback across 16 language versions. Session reports use the saved measurement summary.</li>
+                    </ul>
+                    <h3 class="mt-4 font-semibold text-gray-900">Published field comparison</h3>
+                    <p class="mt-2 text-sm text-gray-700">
+                        We published <a href="blog/online-decibel-meter-accuracy-test.html" class="text-blue-600 hover:underline font-semibold">six comparisons with the NIOSH app</a>, <a href="validation.html" class="text-blue-600 hover:underline font-semibold">downloadable data</a> and updated our <a href="methodology.html" class="text-blue-600 hover:underline font-semibold">methodology</a> and <a href="accuracy.html" class="text-blue-600 hover:underline font-semibold">alignment guide</a>. The largest difference was in the quietest scene. These results apply to one computer and phone setup.
+                    </p>
+                </section>
+
+                <section class="border border-gray-200 rounded-2xl p-6">
+                    <div class="flex items-start justify-between gap-4">
                         <h2 class="text-xl font-bold text-gray-900">2026-04-26</h2>
                         <span class="text-xs text-gray-500">Navigation and hearing-age rollout updates</span>
                     </div>

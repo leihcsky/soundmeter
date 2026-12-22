@@ -380,11 +380,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -392,29 +393,33 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-left">
+                            <div class="flex flex-col items-start text-left min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">0.0</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">Πατήστε "Έναρξη" για μέτρηση</div>
-                                <div id="statistics" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2">
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">Πατήστε "Έναρξη" για μέτρηση</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
                                     <span class="text-gray-500">Ελάχ: <b id="minValue" class="text-green-600">--</b></span>
-                                    <span class="text-gray-500">Μ.Ο.: <b id="avgValue" class="text-blue-600">--</b></span>
+                                    <span class="text-gray-500">Μ.Ο. (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
                                     <span class="text-gray-500">Μέγ: <b id="maxValue" class="text-red-600">--</b></span>
+                                    <span class="text-gray-500">Διάρκεια: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Ο μέσος όρος (Leq) είναι η ισοδύναμη συνεχής στάθμη της μέτρησης, όχι η στιγμιαία ένδειξη.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">Ευθυγράμμιση: Προεπιλογή</span>
+                                    <span id="calibrationStatus">Ευθυγράμμιση: Προεπιλογή</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Ευθυγράμμιση ένδειξης</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Πώς λειτουργεί</a>
+                                    <a href="../blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Δείτε έξι συγκρίσεις μετρήσεων ήχου (στα αγγλικά)</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ Κατάσταση:</strong> <span id="exposureTime">Έτοιμο για μέτρηση</span></p>
                         </div>
                         
@@ -431,15 +436,22 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
-                        <button id="startBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                        <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             Έναρξη Μέτρησης
                         </button>
-                        <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Αποθήκευση Αναφοράς
+                        <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <button id="resetBtn" type="button" disabled title="Καθαρίζει αυτή τη μέτρηση και διατηρεί τη βαθμονόμηση." aria-label="Επαναφορά" class="w-full sm:flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-4 px-4 sm:px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9A7 7 0 0119 8.5M18.5 15A7 7 0 015 15.5"></path></svg>
+                            <span id="resetBtnLabel">Επαναφορά</span>
                         </button>
+                        <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="downloadBtnLabel">Αποθήκευση Αναφοράς</span>
+                        </button>
+                        </div>
                     </div>
+                    <p id="meterNotice" class="hidden mt-2 text-sm text-blue-700" role="status" aria-live="polite"></p>
                 </div>
 
                 <!-- Right Column: Visualizations -->
@@ -506,7 +518,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 dB - Ήσυχα</div>
-                            <div class="text-xs text-gray-600">Βιβλιοθήκη (30 dB), ψίθυρος, θρόισμα φύλλων. Ασφαλές για απεριόριστο χρόνο.</div>
+                            <div class="text-xs text-gray-600">Βιβλιοθήκη (30 dB), ψίθυρος, θρόισμα φύλλων. Συνήθως ένα ήσυχο εύρος αναφοράς.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -574,7 +586,7 @@
                         <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-semibold mr-2">3</div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">Διακοπή & Δημιουργία Αναφοράς</div>
-                            <div class="text-xs text-gray-600">Κάντε κλικ στο "Διακοπή Μέτρησης" για να ολοκληρώσετε και μετά στο "Αποθήκευση Αναφοράς" για λήψη λεπτομερούς σύνοψης PDF.</div>
+                            <div class="text-xs text-gray-600">Κάντε κλικ στο "Διακοπή Μέτρησης" για να ολοκληρώσετε και μετά στο "Αποθήκευση Αναφοράς" για λήψη λεπτομερούς σύνοψης PNG.</div>
                         </div>
                     </li>
                     <li class="flex items-start">
@@ -635,12 +647,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 dB</span>
-                            <span class="text-xs text-gray-600">Απεριόριστη έκθεση</span>
+                            <span class="text-xs text-gray-600">Χαμηλότερο εύρος αναφοράς</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">Ασφαλές για ολοήμερη έκθεση</p>
+                        <p class="text-xs text-gray-500 mt-1">Συχνά αντιμετωπίζεται ως εύρος αναφοράς χαμηλότερου κινδύνου</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -976,7 +988,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>Σημειώστε σημείο/ώρα/απόσταση (π.χ. 1 m) και σταθερό προσανατολισμό της συσκευής.</li>
                             <li>Μετρήστε 30–60″ και επαναλάβετε 3 φορές· συγκρίνετε μέσους όρους, όχι στιγμιαίες κορυφές.</li>
-                            <li>Αποθηκεύστε PDF με το «Αποθήκευση αναφοράς» και γράψτε τις συνθήκες (π.χ. δρόμος, όροφος, ανοιχτά κουφώματα).</li>
+                            <li>Αποθηκεύστε PNG με το «Αποθήκευση αναφοράς» και γράψτε τις συνθήκες (π.χ. δρόμος, όροφος, ανοιχτά κουφώματα).</li>
                         </ul>
                     </div>
                 </div>
@@ -1165,19 +1177,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Αναφορά Επιπέδου Ήχου</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">Αναφορά Επιπέδου Ήχου</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Μέσος Όρος Θορύβου</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">Ισοδύναμη στάθμη ήχου (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">Εκτιμώμενο LAeq αυτής της μέτρησης. Μόνο για αναφορά.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6 py-2">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-tight">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1199,6 +1212,16 @@
                 </div>
             </div>
 
+
+            <div class="grid grid-cols-2 gap-3 mb-6 relative z-10 text-sm">
+                <div><span class="text-gray-500">Έναρξη:</span> <b id="reportStart">--</b></div>
+                <div><span class="text-gray-500">Λήξη:</span> <b id="reportEnd">--</b></div>
+                <div><span class="text-gray-500">Έγκυρη διάρκεια:</span> <b id="reportDuration">--</b></div>
+                <div><span class="text-gray-500">Μέσος (Leq):</span> <b id="reportAvgLabelValue">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Βαθμονόμηση:</span> <b id="reportCalibration">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">Πληρότητα δεδομένων:</span> <b id="reportIntegrity">--</b></div>
+            </div>
+            <p class="text-xs text-gray-500 mb-4 relative z-10">Μόνο ενδεικτική εκτίμηση. Τα μικρόφωνα διαφέρουν. Δεν είναι πιστοποιημένο ηχόμετρο.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
                 <h3 class="text-sm font-bold text-blue-900 mb-1">Αξιολόγηση Ασφάλειας</h3>
@@ -1361,15 +1384,15 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">Αποθήκευση</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">Επαναφορά</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">Επαναφορά βαθμονόμησης</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Scripts -->
-    <script src="../js/sound-meter.js?v=20260208"></script>
-    <script src="../js/visualizer.js?v=20260208"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b3"></script>
+    <script src="../js/visualizer.js?v=20261221p2"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Mobile Language Switcher Toggle
@@ -1390,13 +1413,13 @@
                 startBtnStart: 'Έναρξη Μέτρησης',
                 startBtnStop: 'Διακοπή Μέτρησης',
                 statusStopped: 'Η μέτρηση διακόπηκε',
-                statusQuiet: 'Ήσυχα - Ασφαλές περιβάλλον',
+                statusQuiet: 'Ήσυχο περιβάλλον',
                 statusModerate: 'Μέτρια - Κανονικός θόρυβος',
                 statusElevated: 'Αυξημένα - Παρακολουθήστε την έκθεση',
                 statusLoud: 'Δυνατά - Κίνδυνος βλάβης ακοής',
                 statusVeryLoud: 'Πολύ Δυνατά - Επικίνδυνο επίπεδο',
-                warningVeryQuiet: 'Πολύ ήσυχο περιβάλλον. Ασφαλές για απεριόριστο χρόνο.',
-                warningSafe: 'Ασφαλή επίπεδα θορύβου. Κανένας κίνδυνος ακόμη και με απεριόριστη έκθεση.',
+                warningVeryQuiet: 'Πολύ ήσυχο περιβάλλον. Αυτή είναι μόνο ενδεικτική εκτίμηση.',
+                warningSafe: 'Η εκτιμώμενη στάθμη είναι σε χαμηλό εύρος. Δεν αποτελεί πιστοποίηση ασφάλειας ακοής.',
                 warningExtended: 'Η παρατεταμένη έκθεση μπορεί να προκαλέσει κόπωση. Περιορίστε την έκθεση αν είναι δυνατόν.',
                 warning8h: 'Μέγιστη ασφαλής έκθεση: <strong>8 ώρες</strong>. Χρησιμοποιήστε προστασία ακοής αν παραμείνετε περισσότερο.',
                 warning4h: 'Μέγιστη ασφαλής έκθεση: <strong>4 ώρες</strong>. Συνιστάται προστασία ακοής.',
@@ -1413,23 +1436,66 @@
                 labelCaution: '⚠️ Προσοχή:',
                 labelWarning: '⚠️ Προειδοποίηση:',
                 labelDanger: '🚨 ΚΙΝΔΥΝΟΣ:',
-                reportSafe: 'Ασφαλές Περιβάλλον',
+                reportSafe: 'Χαμηλή εκτιμώμενη στάθμη',
                 reportCaution: 'Απαιτείται Προσοχή',
                 reportHigh: 'Υψηλός Θόρυβος',
                 errorMic: 'Αδυναμία πρόσβασης στο μικρόφωνο. Βεβαιωθείτε ότι έχετε δώσει άδεια.',
-                errorReport: 'Αποτυχία δημιουργίας αναφοράς. Παρακαλώ δοκιμάστε ξανά.'
+                errorReport: 'Αποτυχία δημιουργίας αναφοράς. Παρακαλώ δοκιμάστε ξανά.',
+                resetSuccessMeasuring: 'Η μέτρηση επαναφέρθηκε. Η μέτρηση συνεχίζεται.',
+                resetSuccessIdle: 'Η μέτρηση καθαρίστηκε. Η βαθμονόμηση διατηρήθηκε.',
+                confirmResetUnsaved: 'Αυτή η μέτρηση δεν έχει αποθηκευτεί. Να καθαριστεί;',
+                confirmCalibrationRestart: 'Η εφαρμογή νέας ευθυγράμμισης ξεκινά νέο γύρο μέτρησης. Συνέχεια;',
+                dialogCancel: 'Ακύρωση',
+                dialogContinue: 'Συνέχεια',
+                dialogConfirmCalibrationTitle: 'Να ξεκινήσει νέος γύρος μέτρησης;',
+                resetMeasurementsTitle: 'Επαναφορά μετρήσεων;',
+                resetMeasurementsBody: 'Θα διαγραφούν οι τρέχουσες ενδείξεις, τα στατιστικά και το ιστορικό αυτής της συνεδρίας. Η βαθμονόμηση θα παραμείνει ως έχει.',
+                resetMeasurementsConfirm: 'Επαναφορά μετρήσεων',
+                resetCalibrationTitle: 'Επαναφορά βαθμονόμησης;',
+                resetCalibrationBody: 'Θα αφαιρεθεί η προσαρμοσμένη βαθμονόμηση και θα επανέλθει η προεπιλεγμένη βαθμονόμηση μικροφώνου.',
+                resetCalibrationConfirm: 'Επαναφορά βαθμονόμησης',
+                resetCalibrationClearsStats: 'Θα διαγραφούν επίσης τα τρέχοντα στατιστικά, ώστε να μην αναμειχθούν παλιές και νέες τιμές βαθμονόμησης.',
+                toastMeasurementsReset: 'Οι μετρήσεις επαναφέρθηκαν.',
+                toastCalibrationRestored: 'Η βαθμονόμηση επανήλθε στην προεπιλογή.',
+                statusReady: 'Πατήστε Έναρξη για μέτρηση',
+                statusReadyMeasure: 'Έτοιμο για μέτρηση',
+                statusWaitingFirstReading: 'Αναμονή για νέα ένδειξη…',
+                calibrationDefault: 'Προεπιλογή',
+                calibrationCustom: 'Ευθυγραμμισμένο',
+                calibrationNeedsRealign: 'Η προηγούμενη ευθυγράμμιση δεν ισχύει πλέον. Χρησιμοποιείται η προεπιλεγμένη εκτίμηση. Ευθυγραμμίστε ξανά την ένδειξη.',
+                calibrationNeedsRealignShort: 'Προεπιλογή — συνιστάται νέα ευθυγράμμιση',
+                calibrationLegacy: 'Αποθηκευμένη παλιά ευθυγράμμιση',
+                reportIncomplete: 'Εντοπίστηκε διακοπή σήματος ή ελλιπή δεδομένα.',
+                reportComplete: 'Δεν καταγράφηκε κενό διάστημα.',
+                reportHistoryNote: 'Αν εμφανίζεται γράφημα ιστορικού, αφορά μόνο τα τελευταία 30 δευτερόλεπτα.',
+                errorReportNoData: 'Δεν υπάρχουν έγκυρα δεδομένα μέτρησης για αποθήκευση.',
+                saveReport: 'Αποθήκευση Αναφοράς',
+                reportEstimateNote: 'Εκτιμώμενο LAeq αυτής της μέτρησης. Μόνο για αναφορά.',
+                reportMetricLabel: 'Ισοδύναμη στάθμη ήχου (LAeq)',
+                generatingReport: 'Δημιουργία…',
+                errorMicConstraint: 'Αυτό το πρόγραμμα περιήγησης δεν μπόρεσε να εφαρμόσει τις ζητούμενες ρυθμίσεις μικροφώνου.',
+                errorMicBusy: 'Το μικρόφωνο δεν είναι διαθέσιμο ή χρησιμοποιείται από άλλη εφαρμογή.',
+                errorMicNotFound: 'Δεν βρέθηκε μικρόφωνο. Συνδέστε ή ενεργοποιήστε συσκευή εισόδου και δοκιμάστε ξανά.',
+                errorMicDenied: 'Η άδεια μικροφώνου απορρίφθηκε. Επιτρέψτε το μικρόφωνο για αυτόν τον ιστότοπο και δοκιμάστε ξανά.',
+                statusOutOfRange: 'Εκτός εκτιμώμενου εύρους εμφάνισης',
+                statusNotReady: 'Αναμονή μικροφώνου…',
+                errorTrackEnded: 'Το μικρόφωνο αποσυνδέθηκε. Επανασυνδέστε τη συσκευή εισόδου και ξεκινήστε ξανά.',
+                statusSignalInterrupted: 'Το σήμα μικροφώνου διακόπηκε',
+                errorNoSignal: 'Δεν υπάρχει σήμα μικροφώνου. Ελέγξτε τη συσκευή εισόδου.',
             };
             
             SoundMeter.init(elTranslations);
 
             const calibrationI18n = {
+                statusRealign: 'Ευθυγράμμιση: προεπιλογή — συνιστάται νέα ευθυγράμμιση',
                 statusDefault: 'Ευθυγράμμιση: Προεπιλογή',
                 statusOffset: (delta) => `Ευθυγράμμιση: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: 'Εισαγάγετε μέσο όρο αναφοράς (dB).',
                 msgEnterRange: 'Εισαγάγετε ρεαλιστικό μέσο όρο (20–130 dB).',
                 msgStartFirst: 'Ξεκινήστε τη μέτρηση και περιμένετε να σταθεροποιηθεί ο μέσος όρος (30–60″).',
                 msgWaitAvg: 'Περιμένετε λίγα δευτερόλεπτα μέχρι να εμφανιστεί ο μέσος όρος και δοκιμάστε ξανά.',
-                msgSaveFailed: 'Δεν ήταν δυνατή η αποθήκευση. Δοκιμάστε ξανά.'
+                msgSaveFailed: 'Δεν ήταν δυνατή η αποθήκευση. Δοκιμάστε ξανά.',
+                msgOffsetOutOfRange: 'Η υπολογισμένη βαθμονόμηση είναι εκτός του υποστηριζόμενου εύρους. Ελέγξτε την τιμή αναφοράς και δοκιμάστε ξανά.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1443,7 +1509,9 @@
             const calibrationMsg = document.getElementById('calibrationMsg');
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1470,18 +1538,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1521,7 +1591,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterNumber;
@@ -1546,30 +1616,43 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
+                    let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
-                        SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
                         } catch (_) {}
                         SoundMeter.calibrationOffsetDb = offsetNew;
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
+                    let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
-                        SoundMeter.resetCalibrationOffsetDb();
+                        applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
@@ -1585,7 +1668,11 @@
                 }
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeCalibrationModal();
+                if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
+                    closeCalibrationModal();
+                }
             });
 
             updateCalibrationStatus();

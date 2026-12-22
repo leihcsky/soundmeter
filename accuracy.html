@@ -139,6 +139,23 @@
                 </section>
 
                 <section>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">How closely did the readings agree in our test?</h2>
+                    <div class="space-y-3 text-sm">
+                        <p>
+                            On December 22, 2026, we compared six sessions on one Dell computer with the NIOSH Sound Level Meter app on an iPhone 12 Pro. Five readings were within 3 dB of the phone. The mean absolute difference was 2.43 dB, with the largest gap in the room background test, where our meter read 6.6 dB higher.
+                        </p>
+                        <p>
+                            The microphones were about one meter apart. Earlier measurements on the same computer informed the default alignment. These figures describe this particular setup and cannot predict the accuracy of your microphone.
+                        </p>
+                        <p>
+                            <a href="blog/online-decibel-meter-accuracy-test.html" class="text-blue-600 hover:underline font-semibold">See all six comparisons</a>
+                            ·
+                            <a href="data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:underline font-semibold">Download the readings</a>
+                        </p>
+                    </div>
+                </section>
+
+                <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">What the meter measures</h2>
                     <div class="grid md:grid-cols-2 gap-4 text-sm">
                         <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
@@ -190,6 +207,25 @@
                 </section>
 
                 <section>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Which reading should I compare?</h2>
+                    <p class="text-sm">
+                        Use Avg (Leq) for a session comparison. It estimates the A-weighted sound level with the same energy over the valid measurement time. A short loud sound can raise this average. The live display is smoothed and can differ from the session value. <a href="methodology.html" class="text-blue-600 hover:underline font-semibold">How we calculate it</a>.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Starting over and adjusting alignment</h2>
+                    <div class="space-y-3 text-sm">
+                        <p>
+                            Reset clears the current session statistics and history while keeping your alignment. If the meter is running, it starts a fresh round. Use Align reading to compare a steady 30–60 second average with a reference over the same interval. Save the adjustment and check again at a second sound level.
+                        </p>
+                        <p>
+                            Reset calibration removes the custom adjustment and restores the default. Changing calibration during an active measurement starts a new round. Save any report you need first. If a quiet room consistently reads high, check microphone placement and nearby fans before changing alignment.
+                        </p>
+                    </div>
+                </section>
+
+                <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Reference-only calibration (offset) + verification</h2>
                     <div class="space-y-3 text-sm">
                         <p>
@@ -227,8 +263,8 @@
                         <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
                             <h3 class="font-semibold text-gray-900 mb-2">Core idea</h3>
                             <ul class="list-disc list-inside space-y-2">
-                                <li>Compute signal energy over time (similar to an average/Leq workflow).</li>
-                                <li>Apply an A-weighting adjustment so results are closer to a dBA-style reading.</li>
+                                <li>Accumulate A-weighted sound energy over valid measurement time for Avg (Leq).</li>
+                                <li>Keep the live display smoothed separately from the session average.</li>
                                 <li>Apply a constant offset (optional) to align one device to a trusted reference.</li>
                             </ul>
                         </div>

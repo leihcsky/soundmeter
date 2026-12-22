@@ -128,31 +128,39 @@
             <div class="space-y-10 text-gray-700">
                 <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Online Sound Meter (Decibel Meter)</h2>
-                    <div class="space-y-3 text-sm">
-                        <p>
-                            Our sound meter uses your device microphone through the Web Audio API to estimate sound level changes over time. The reading is best interpreted as a relative indicator and trend (quiet vs. loud, changing over time), especially across different devices.
-                        </p>
-                        <div class="grid md:grid-cols-2 gap-4">
-                            <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
-                                <h3 class="font-semibold text-gray-900 mb-2">What It Measures</h3>
-                                <ul class="list-disc list-inside space-y-2">
-                                    <li>Real-time level estimates derived from microphone input.</li>
-                                    <li>Session statistics (min, average, max) for the current run.</li>
-                                    <li>Frequency visualization (for education and pattern spotting).</li>
-                                </ul>
-                            </div>
-                            <div class="bg-amber-50 rounded-xl border border-amber-200 p-4">
-                                <h3 class="font-semibold text-gray-900 mb-2">Known Limitations</h3>
-                                <ul class="list-disc list-inside space-y-2">
-                                    <li>Device microphones have different sensitivity and processing.</li>
-                                    <li>Automatic gain control may affect stability.</li>
-                                    <li>Room acoustics and distance can change readings significantly.</li>
-                                    <li>Not a calibrated Class 1/2 sound level meter.</li>
-                                </ul>
-                            </div>
+                    <div class="space-y-6 text-sm">
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">How microphone audio reaches the meter</h3>
+                            <p>
+                                The browser supplies digital microphone samples through the Web Audio API. We request capture with automatic gain control, echo cancellation and noise suppression disabled. Support varies. If the requested settings are unavailable, capture may fall back to browser defaults. Hardware and operating system processing can still affect the signal.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">From audio samples to Avg (Leq)</h3>
+                            <p class="mb-3">
+                                We estimate the mean square of the audio samples and use their frequency spectrum to estimate an A-weighting correction. Applying the ratio of weighted to unweighted spectral power gives an estimate of A-weighted digital power for each valid block. This browser implementation approximates frequency weighting.
+                            </p>
+                            <p class="mb-3">
+                                For a session with valid audio, the calculation can be summarized as
+                            </p>
+                            <p class="mb-3 font-semibold text-gray-900">
+                                Estimated LAeq = 10 log₁₀[Σ(Pᵢ × Δtᵢ) / ΣΔtᵢ] + C
+                            </p>
+                            <p>
+                                Pᵢ is the estimated A-weighted digital power of a valid block. Δtᵢ is its duration in seconds. C converts the digital level to an estimated sound level using the default or user alignment. The default offset of 110 dB was selected empirically. It is not a microphone sensitivity specification. <a href="accuracy.html" class="text-blue-600 hover:underline font-semibold">How to check alignment</a>.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">Live display and incomplete audio</h3>
+                            <p class="mb-3">
+                                The display smooths short-term power. The session average accumulates energy over valid audio time independently of the displayed numbers. Missing audio contributes neither a zero reading nor valid measurement time. If sound occurs during a gap, the meter cannot reconstruct it.
+                            </p>
+                            <p>
+                                Reset begins a fresh set of statistics without changing alignment. A change of alignment during measurement separates the next round from earlier readings. <a href="validation.html" class="text-blue-600 hover:underline font-semibold">See field results and the repeatability protocol</a>.
+                            </p>
                         </div>
                         <p>
-                            For a practical measurement workflow, see <a href="blog/how-to-measure-decibels-accurately.html" class="text-blue-600 hover:underline font-semibold">How to Measure Decibels Accurately</a>. For reference-only calibration, see <a href="blog/phone-decibel-meter-calibration.html" class="text-blue-600 hover:underline font-semibold">Phone Decibel Meter Calibration</a>.
+                            For a practical measurement workflow, see <a href="blog/how-to-measure-decibels-accurately.html" class="text-blue-600 hover:underline font-semibold">How to Measure Decibels Accurately</a>. For reference-only calibration, see <a href="blog/phone-decibel-meter-calibration.html" class="text-blue-600 hover:underline font-semibold">Phone Decibel Meter Calibration</a>. For the six field comparisons, see the <a href="blog/online-decibel-meter-accuracy-test.html" class="text-blue-600 hover:underline font-semibold">test report</a>.
                         </p>
                     </div>
                 </section>

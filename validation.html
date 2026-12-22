@@ -139,6 +139,40 @@
                 </section>
 
                 <section>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Published field comparisons</h2>
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">December 22, 2026 · One computer and one phone</h3>
+                            <p class="mb-3">
+                                We used a Dell computer running Windows 10 and Chrome 157.0.8103.79 (64-bit) and an iPhone 12 Pro running the NIOSH Sound Level Meter app. Both microphones were built in and roughly one meter apart. The Dell model and exact source distances were not recorded. An Android phone played the external music and pink noise file.
+                            </p>
+                            <p class="mb-3">
+                                <a href="data/validation/2026-12-field-comparison.csv" class="text-blue-600 hover:underline font-semibold" onclick="if(typeof gtag==='function'){gtag('event','validation_csv_download',{event_category:'Engagement',event_label:'2026-12-field-comparison'});}">Session results (CSV)</a>
+                                ·
+                                <a href="data/validation/2026-12-device-information.csv" class="text-blue-600 hover:underline font-semibold" onclick="if(typeof gtag==='function'){gtag('event','validation_csv_download',{event_category:'Engagement',event_label:'2026-12-device-information'});}">Device information (CSV)</a>
+                                ·
+                                <a href="blog/online-decibel-meter-accuracy-test.html" class="text-blue-600 hover:underline font-semibold">Read the test report</a>
+                            </p>
+                            <p>
+                                Match the two files by setup_id. Each row records one session. Subtract the phone LAeq from the website Avg (Leq) to reproduce the signed difference. The mean of the six absolute differences is 2.43 dB. The jump column describes what the tester observed. The files contain session summaries only.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">How this differs from the full protocol</h3>
+                            <p>
+                                The local release candidate was evaluated on the same computer used for earlier alignment trials. We recorded four 60-second and two 30-second runs. We did not repeat each baseline three times, measure both devices at the same point or use a calibrated reference instrument. The data cannot establish repeatability, absolute accuracy or performance across devices.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">Share your own comparison</h3>
+                            <p>
+                                <a href="contact.html" class="text-blue-600 hover:underline font-semibold">Send us your results</a> with your device and browser, microphone types, alignment setting, microphone spacing, playback source, duration and both session averages. Please leave out personal details and raw audio.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Protocol (SOP)</h2>
                     <div class="space-y-3 text-sm">
                         <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">

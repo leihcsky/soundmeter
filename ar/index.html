@@ -381,11 +381,12 @@
                 <div class="flex flex-col h-full justify-center">
                     <div>
                         <!-- Header with Icon & Status -->
-                        <div class="flex items-center gap-8 mb-8">
+                        <div class="mb-4">
+                            <div class="flex items-center gap-3 sm:gap-5">
                             <!-- Left: Large Icon -->
-                            <div id="statusIcon" class="relative w-32 h-32 flex-shrink-0">
+                            <div id="statusIcon" class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0">
                                 <div class="absolute inset-0 rounded-full gradient-moderate flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-8 h-8 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 000 12.728M12 12v.01"></path>
                                     </svg>
                                 </div>
@@ -393,29 +394,33 @@
                             </div>
                             
                             <!-- Right: Value & Status -->
-                            <div class="flex flex-col items-start text-right">
+                            <div class="flex flex-col items-end text-right min-w-0 flex-1">
                                 <!-- Main Value Display -->
-                                <div class="flex items-baseline gap-2 mb-2">
-                                    <div id="decibelValue" class="text-6xl sm:text-8xl font-bold text-gray-400 leading-none tracking-tight">0.0</div>
-                                    <div class="text-2xl sm:text-3xl text-gray-400 font-medium">dB</div>
+                                <div class="flex items-baseline gap-2">
+                                    <div id="decibelValue" class="text-5xl sm:text-7xl font-bold text-gray-400 leading-none tracking-tight tabular-nums">--</div>
+                                    <div class="text-xl sm:text-3xl text-gray-400 font-medium">dB</div>
                                 </div>
                                 
-                                <div id="statusText" class="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">انقر فوق "ابدأ" للقياس</div>
-                                <div id="statistics" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2">
-                                    <span class="text-gray-500 whitespace-nowrap">الأدنى: <b id="minValue" class="text-green-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">المتوسط: <b id="avgValue" class="text-blue-600">--</b></span>
-                                    <span class="text-gray-500 whitespace-nowrap">الأقصى: <b id="maxValue" class="text-red-600">--</b></span>
+                                <div id="statusText" class="mt-2 text-base sm:text-xl font-bold text-gray-800 leading-snug break-words">انقر فوق "ابدأ" للقياس</div>
+                            </div>
+                            </div>
+                                <div id="statistics" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-3 w-full">
+                                    <span class="text-gray-500">الأدنى: <b id="minValue" class="text-green-600">--</b></span>
+                                    <span class="text-gray-500">المتوسط (Leq): <b id="avgValue" class="text-blue-600">--</b></span>
+                                    <span class="text-gray-500">الأقصى: <b id="maxValue" class="text-red-600">--</b></span>
+                                    <span class="text-gray-500">المدة: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">المتوسط (Leq) هو المستوى المستمر المكافئ لهذا القياس وليس القراءة اللحظية.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus" class="whitespace-nowrap">الضبط: افتراضي</span>
+                                    <span id="calibrationStatus">الضبط: افتراضي</span>
                                     <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">محاذاة القراءة</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">كيف يعمل</a>
+                                    <a href="../blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">اطّلع على نتائج ست مقارنات لمقياس الصوت (بالإنجليزية)</a>
                                 </div>
-                            </div>
                         </div>
 
                         <!-- Warning Box -->
-                        <div id="exposureWarning" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                        <div id="exposureWarning" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                             <p class="text-sm text-gray-600"><strong>✅ الحالة:</strong> <span id="exposureTime">جاهز للقياس</span></p>
                         </div>
                         
@@ -432,15 +437,22 @@
                     </div>
 
                     <!-- Control Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3 mt-8">
-                        <button id="startBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
+                    <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                        <button id="startBtn" class="w-full sm:flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl shadow-md transform transition hover:scale-105 active:scale-95 text-base">
                             ابدأ القياس
                         </button>
-                        <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            حفظ التقرير
+                        <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <button id="resetBtn" type="button" disabled title="يمسح هذا القياس ويُبقي المعايرة." aria-label="إعادة ضبط" class="w-full sm:flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-4 px-4 sm:px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.5 9A7 7 0 0119 8.5M18.5 15A7 7 0 015 15.5"></path></svg>
+                            <span id="resetBtnLabel">إعادة ضبط</span>
                         </button>
+                        <button id="downloadBtn" disabled class="w-full sm:flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 px-6 rounded-xl shadow-sm border border-gray-300 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="downloadBtnLabel">حفظ التقرير</span>
+                        </button>
+                        </div>
                     </div>
+                    <p id="meterNotice" class="hidden mt-2 text-sm text-blue-700" role="status" aria-live="polite"></p>
                 </div>
 
                 <!-- Right Column: Visualizations -->
@@ -507,7 +519,7 @@
                         <div class="w-3 h-3 rounded-full bg-green-500 mt-1 ml-2 flex-shrink-0"></div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">0-40 ديسيبل - هادئ</div>
-                            <div class="text-xs text-gray-600">مكتبة (30 ديسيبل)، همس، حفيف أوراق الشجر. آمن لجميع أوقات التعرض.</div>
+                            <div class="text-xs text-gray-600">مكتبة (30 ديسيبل)، همس، حفيف أوراق الشجر. عادة نطاق مرجعي هادئ.</div>
                         </div>
                     </div>
                     <div class="flex items-start">
@@ -575,7 +587,7 @@
                         <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-semibold ml-2">3</div>
                         <div class="flex-1">
                             <div class="font-semibold text-sm text-gray-900">إيقاف وإنشاء تقرير</div>
-                            <div class="text-xs text-gray-600">انقر فوق "إيقاف القياس" للإنهاء، ثم "حفظ التقرير" لتنزيل ملخص تفصيلي بصيغة PDF.</div>
+                            <div class="text-xs text-gray-600">انقر فوق "إيقاف القياس" للإنهاء، ثم "حفظ التقرير" لتنزيل ملخص تفصيلي بصيغة PNG.</div>
                         </div>
                     </li>
                     <li class="flex items-start">
@@ -635,12 +647,12 @@
                     <div class="fade-in-up">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-sm font-semibold text-gray-900">70 ديسيبل</span>
-                            <span class="text-xs text-gray-600">تعرض غير محدود</span>
+                            <span class="text-xs text-gray-600">نطاق مرجعي أقل</span>
                         </div>
                         <div class="h-6 bg-gray-100 rounded-full overflow-hidden">
                             <div class="chart-bar h-full bg-green-500" style="width: 100%"></div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-1">آمن للتعرض طوال اليوم</p>
+                        <p class="text-xs text-gray-500 mt-1">يُعامل غالباً كنطاق مرجعي أقل خطورة</p>
                     </div>
                     
                     <!-- 85 dB -->
@@ -744,7 +756,7 @@
                             الخصوصية وأمن البيانات
                         </h3>
                         <p class="text-sm bg-green-50 text-green-800 p-3 rounded-lg border border-green-200">
-                            <strong>خصوصيتك هي أولويتنا.</strong> تتم جميع عمليات معالجة الصوت محلياً داخل متصفحك. لا يتم تسجيل أي بيانات صوتية أو تخزينها أو تحميلها على خوادمنا. تقوم ميزة "حفظ التقرير" بإنشاء ملف PDF مباشرة على جهازك باستخدام إحصائيات الملخص (الأدنى، الأقصى، المتوسط) من جلستك الحالية.
+                            <strong>خصوصيتك هي أولويتنا.</strong> تتم جميع عمليات معالجة الصوت محلياً داخل متصفحك. لا يتم تسجيل أي بيانات صوتية أو تخزينها أو تحميلها على خوادمنا. تقوم ميزة "حفظ التقرير" بإنشاء ملف PNG مباشرة على جهازك باستخدام إحصائيات الملخص (الأدنى، الأقصى، المتوسط) من جلستك الحالية.
                         </p>
                     </div>
                 </div>
@@ -938,7 +950,7 @@
                                 <li><strong>تشتت المكتب:</strong> حدد أوقات ذروة الضوضاء في مكتبك المفتوح لجدولة العمل المركز بشكل أفضل.</li>
                                 <li><strong>مناطق الدراسة:</strong> اعثر على أهدأ زاوية في المكتبة أو المقهى. ضوضاء الدراسة المثالية غالباً ما تكون حوالي 40-50 ديسيبل.</li>
                                 <li><strong>العمل عن بعد:</strong> اختبر مستوى الضوضاء الخلفية قبل الانضمام إلى مكالمة فيديو مهمة.</li>
-                                <li><strong>التوثيق:</strong> استخدم ميزة "حفظ التقرير" لإنشاء سجل PDF لمستويات الضوضاء للامتثال في مكان العمل أو حل النزاعات.</li>
+                                <li><strong>التوثيق:</strong> استخدم ميزة "حفظ التقرير" لإنشاء سجل PNG لمستويات الضوضاء للامتثال في مكان العمل أو حل النزاعات.</li>
                             </ul>
                         </div>
                         
@@ -986,7 +998,7 @@
                         <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
                             <li>سجل المكان والوقت والمسافة (مثلاً 1 م) وموضع الهاتف (الارتفاع/الاتجاه).</li>
                             <li>قِس لمدة 30–60 ثانية، كرر 3 مرات، وقارن المتوسطات بدل القمم اللحظية.</li>
-                            <li>استخدم "حفظ التقرير" لإنشاء PDF وأضف سياقاً مثل حالة النوافذ ومصدر الضجيج.</li>
+                            <li>استخدم "حفظ التقرير" لإنشاء PNG وأضف سياقاً مثل حالة النوافذ ومصدر الضجيج.</li>
                         </ul>
                     </div>
                 </div>
@@ -1204,19 +1216,20 @@
                 <div class="flex items-center gap-3">
                     <img src="../logo.svg" alt="Logo" class="h-12 w-auto">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">تقرير مستوى الصوت</h2>
+                        <h2 class="text-xl font-bold text-gray-800 leading-snug">تقرير مستوى الصوت</h2>
                         <p class="text-sm text-gray-500">RealtimeSoundMeter.org</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <div id="reportDate" class="text-sm font-semibold text-gray-600"></div>
-                    <div id="reportTime" class="text-xs text-gray-400"></div>
+                    <div id="reportTime" class="hidden text-xs text-gray-400"></div>
                 </div>
             </div>
 
             <!-- Main Value -->
-            <div class="text-center py-8 mb-8 bg-gray-50 rounded-xl relative z-10">
-                <div class="text-sm text-gray-500 mb-4 uppercase tracking-wide">متوسط مستوى الضوضاء</div>
+            <div class="text-center py-6 mb-6 bg-gray-50 rounded-xl relative z-10">
+                <div id="reportMetricLabel" class="text-sm text-gray-500 mb-2 tracking-wide px-3 break-words">المستوى الصوتي المكافئ (LAeq)</div>
+                <p id="reportEstimateNote" class="text-xs text-gray-500 mb-4 px-3">قيمة LAeq تقديرية لهذا القياس. للاسترشاد فقط.</p>
                 <div class="flex items-baseline justify-center gap-2 mb-6">
                     <span id="reportAvg" class="text-7xl font-bold text-blue-600 leading-none">--</span>
                     <span class="text-3xl text-gray-400 font-medium">dB</span>
@@ -1238,6 +1251,16 @@
                 </div>
             </div>
 
+
+            <div class="grid grid-cols-2 gap-3 mb-6 relative z-10 text-sm">
+                <div><span class="text-gray-500">البداية:</span> <b id="reportStart">--</b></div>
+                <div><span class="text-gray-500">النهاية:</span> <b id="reportEnd">--</b></div>
+                <div><span class="text-gray-500">المدة الصالحة:</span> <b id="reportDuration">--</b></div>
+                <div><span class="text-gray-500">المتوسط (Leq):</span> <b id="reportAvgLabelValue">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">المعايرة:</span> <b id="reportCalibration">--</b></div>
+                <div class="col-span-2"><span class="text-gray-500">اكتمال البيانات:</span> <b id="reportIntegrity">--</b></div>
+            </div>
+            <p class="text-xs text-gray-500 mb-4 relative z-10">تقدير مرجعي فقط. تختلف ميكروفونات الأجهزة. هذا ليس مقياس مستوى صوت معتمدًا.</p>
             <!-- Safety Note -->
             <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg mb-6 relative z-10">
                 <h3 class="text-sm font-bold text-blue-900 mb-1">تقييم السلامة</h3>
@@ -1400,14 +1423,14 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">حفظ</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">إعادة الضبط</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">إعادة ضبط المعايرة</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b3"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1430,13 +1453,13 @@
                 startBtnStart: 'ابدأ القياس',
                 startBtnStop: 'إيقاف القياس',
                 statusStopped: 'توقف القياس',
-                statusQuiet: 'هادئ - بيئة آمنة',
+                statusQuiet: 'بيئة هادئة',
                 statusModerate: 'متوسط - ضوضاء طبيعية',
                 statusElevated: 'مرتفع - مراقبة التعرض',
                 statusLoud: 'صاخب - خطر على السمع',
                 statusVeryLoud: 'صاخب جداً - مستوى خطير',
-                warningVeryQuiet: 'بيئة هادئة جداً. آمنة للتعرض غير المحدود.',
-                warningSafe: 'مستوى ضوضاء آمن. لا خطر لفترة تعرض غير محدودة.',
+                warningVeryQuiet: 'البيئة هادئة جداً. هذه قراءة تقديرية للاسترشاد فقط.',
+                warningSafe: 'المستوى التقديري ضمن نطاق منخفض. هذا ليس اعتماداً لسلامة السمع.',
                 warningExtended: 'قد يسبب التعرض المطول إرهاقاً. قلل التعرض اليومي إن أمكن.',
                 warning8h: 'أقصى تعرض آمن: <strong>8 ساعات</strong>. استخدم حماية السمع لفترة أطول.',
                 warning4h: 'أقصى تعرض آمن: <strong>4 ساعات</strong>. يوصى بحماية السمع.',
@@ -1453,23 +1476,66 @@
                 labelCaution: '⚠️ تنبيه:',
                 labelWarning: '⚠️ تحذير:',
                 labelDanger: '🚨 خطر:',
-                reportSafe: 'بيئة آمنة',
+                reportSafe: 'مستوى تقديري منخفض',
                 reportCaution: 'مطلوب الحذر',
                 reportHigh: 'مستوى ضوضاء مرتفع',
                 errorMic: 'غير قادر على الوصول إلى الميكروفون. يرجى التأكد من منح أذونات الميكروفون.',
-                errorReport: 'لم يمكن إنشاء التقرير. يرجى المحاولة مرة أخرى.'
+                errorReport: 'لم يمكن إنشاء التقرير. يرجى المحاولة مرة أخرى.',
+                resetSuccessMeasuring: 'تمت إعادة ضبط القياس. القياس مستمر.',
+                resetSuccessIdle: 'تم مسح القياس. تم الإبقاء على المعايرة.',
+                confirmResetUnsaved: 'لم يتم حفظ نتيجة هذا القياس. هل تريد المسح؟',
+                confirmCalibrationRestart: 'تطبيق محاذاة جديدة يبدأ جولة قياس جديدة. هل تريد المتابعة؟',
+                dialogCancel: 'إلغاء',
+                dialogContinue: 'متابعة',
+                dialogConfirmCalibrationTitle: 'بدء جولة قياس جديدة؟',
+                resetMeasurementsTitle: 'إعادة ضبط القياسات؟',
+                resetMeasurementsBody: 'سيؤدي هذا إلى مسح القراءات والإحصاءات وسجل هذه الجلسة. لن تتغير إعدادات المعايرة.',
+                resetMeasurementsConfirm: 'إعادة ضبط القياسات',
+                resetCalibrationTitle: 'إعادة ضبط المعايرة؟',
+                resetCalibrationBody: 'سيؤدي هذا إلى إزالة المعايرة المخصصة واستعادة معايرة الميكروفون الافتراضية.',
+                resetCalibrationConfirm: 'إعادة ضبط المعايرة',
+                resetCalibrationClearsStats: 'سيتم أيضاً مسح إحصاءات القياس الحالية حتى لا تختلط قيم المعايرة القديمة والجديدة.',
+                toastMeasurementsReset: 'تمت إعادة ضبط القياسات.',
+                toastCalibrationRestored: 'تمت استعادة المعايرة الافتراضية.',
+                statusReady: 'انقر فوق ابدأ للقياس',
+                statusReadyMeasure: 'جاهز للقياس',
+                statusWaitingFirstReading: 'بانتظار قراءة جديدة…',
+                calibrationDefault: 'افتراضي',
+                calibrationCustom: 'تمت المحاذاة',
+                calibrationNeedsRealign: 'المحاذاة السابقة لم تعد صالحة. تُستخدم القيمة التقديرية الافتراضية. يرجى محاذاة القراءة مرة أخرى.',
+                calibrationNeedsRealignShort: 'افتراضي — يُنصح بإعادة المحاذاة',
+                calibrationLegacy: 'محاذاة قديمة محفوظة',
+                reportIncomplete: 'تم اكتشاف انقطاع في الإشارة أو بيانات غير مكتملة.',
+                reportComplete: 'لم يُسجَّل أي فاصل مفقود.',
+                reportHistoryNote: 'إذا ظهر مخطط السجل فهو يمثل آخر 30 ثانية فقط.',
+                errorReportNoData: 'لا توجد بيانات قياس صالحة للحفظ.',
+                saveReport: 'حفظ التقرير',
+                reportEstimateNote: 'قيمة LAeq تقديرية لهذا القياس. للاسترشاد فقط.',
+                reportMetricLabel: 'المستوى الصوتي المكافئ (LAeq)',
+                generatingReport: 'جارٍ الإنشاء…',
+                errorMicConstraint: 'تعذر على هذا المتصفح تطبيق إعدادات الميكروفون المطلوبة.',
+                errorMicBusy: 'الميكروفون غير متاح أو تستخدمه تطبيقات أخرى.',
+                errorMicNotFound: 'لم يتم العثور على ميكروفون. وصّل جهاز إدخال أو فعّله ثم أعد المحاولة.',
+                errorMicDenied: 'تم رفض إذن الميكروفون. اسمح بالميكروفون لهذا الموقع ثم أعد المحاولة.',
+                statusOutOfRange: 'خارج نطاق العرض التقديري',
+                statusNotReady: 'بانتظار الميكروفون…',
+                errorTrackEnded: 'انقطع اتصال الميكروفون. أعد توصيل جهاز الإدخال ثم ابدأ من جديد.',
+                statusSignalInterrupted: 'انقطعت إشارة الميكروفون',
+                errorNoSignal: 'لا توجد إشارة من الميكروفون. تحقق من جهاز الإدخال.',
             };
             
             SoundMeter.init(arTranslations);
 
             const calibrationI18n = {
+                statusRealign: 'المحاذاة: افتراضي — يُنصح بإعادة المحاذاة',
                 statusDefault: 'الضبط: افتراضي',
                 statusOffset: (delta) => `الضبط: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
                 msgEnterNumber: 'أدخل متوسط المرجع (dB).',
                 msgEnterRange: 'أدخل متوسطًا واقعيًا (20–130 dB).',
                 msgStartFirst: 'ابدأ القياس أولاً وانتظر حتى يستقر المتوسط (30–60 ثانية).',
                 msgWaitAvg: 'انتظر بضع ثوانٍ حتى يظهر المتوسط ثم أعد المحاولة.',
-                msgSaveFailed: 'تعذر الحفظ. حاول مرة أخرى.'
+                msgSaveFailed: 'تعذر الحفظ. حاول مرة أخرى.',
+                msgOffsetOutOfRange: 'قيمة المعايرة المحسوبة خارج النطاق المدعوم. يرجى التحقق من القراءة المرجعية والمحاولة مرة أخرى.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1483,7 +1549,9 @@
             const calibrationMsg = document.getElementById('calibrationMsg');
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1510,18 +1578,20 @@
 
             const updateCalibrationStatus = () => {
                 if (!calibrationStatus) return;
-                let stored = null;
-                try {
-                    stored = localStorage.getItem('soundmeter_calibration_offset_db');
-                } catch (_) {}
-                const offset = stored !== null ? parseNumber(stored) : null;
+                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
+                    calibrationStatus.textContent = calibrationI18n.statusRealign;
+                    return;
+                }
+                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
+                    ? SoundMeter.getCalibrationOffsetDb()
+                    : null;
                 if (offset === null) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
                     return;
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 80;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1561,7 +1631,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterNumber;
@@ -1586,30 +1656,43 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
+                    let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
-                        SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
                         } catch (_) {}
                         SoundMeter.calibrationOffsetDb = offsetNew;
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
+                    let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
-                        SoundMeter.resetCalibrationOffsetDb();
+                        applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = 80;
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
+                    if (applied === false) return;
                     updateCalibrationStatus();
                     closeCalibrationModal();
                 });
@@ -1625,7 +1708,11 @@
                 }
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeCalibrationModal();
+                if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
+                    closeCalibrationModal();
+                }
             });
 
             updateCalibrationStatus();
