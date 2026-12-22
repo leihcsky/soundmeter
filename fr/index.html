@@ -1485,7 +1485,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261222p4b"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b2"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1589,7 +1589,8 @@
                 msgEnterRange: 'Saisissez une moyenne réaliste (20–130 dB).',
                 msgStartFirst: 'Commencez la mesure et attendez que la moyenne se stabilise (30–60 s).',
                 msgWaitAvg: 'Attendez quelques secondes que la moyenne apparaisse, puis réessayez.',
-                msgSaveFailed: 'Impossible d’enregistrer. Veuillez réessayer.'
+                msgSaveFailed: 'Impossible d’enregistrer. Veuillez réessayer.',
+                msgOffsetOutOfRange: 'L’étalonnage calculé est hors de la plage prise en charge. Vérifiez la lecture de référence et réessayez.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1710,7 +1711,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);

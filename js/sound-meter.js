@@ -1903,8 +1903,15 @@ const SoundMeter = {
         spec = spec || {};
         if (this.dialogOpen) return Promise.resolve(false);
         if (this.canUseCustomDialog()) return this.openConfirmDialog(spec);
-        if (typeof confirm === 'function') return !!confirm(spec.fallbackMessage || spec.description || spec.title || '');
-        return true;
+        return this.fallbackConfirm(spec);
+    },
+
+    fallbackConfirm: function(spec) {
+        spec = spec || {};
+        if (typeof confirm === 'function') {
+            return !!confirm(spec.fallbackMessage || spec.description || spec.title || '');
+        }
+        return false;
     },
 
     ensureMeterUi: function() {
@@ -1996,15 +2003,19 @@ const SoundMeter = {
     },
 
     openConfirmDialog: function(spec) {
-        this.ensureMeterUi();
+        spec = spec || {};
+        try {
+            this.ensureMeterUi();
+        } catch (_) {
+            return Promise.resolve(this.fallbackConfirm(spec));
+        }
         const dialog = document.getElementById('soundmeterConfirmDialog');
         const title = document.getElementById('soundmeterConfirmTitle');
         const body = document.getElementById('soundmeterConfirmBody');
         const cancelBtn = document.getElementById('soundmeterConfirmCancel');
         const okBtn = document.getElementById('soundmeterConfirmOk');
         if (!dialog || !title || !body || !cancelBtn || !okBtn || typeof dialog.showModal !== 'function') {
-            if (typeof confirm === 'function') return Promise.resolve(!!confirm(spec.fallbackMessage || spec.description || ''));
-            return Promise.resolve(true);
+            return Promise.resolve(this.fallbackConfirm(spec));
         }
         this.dialogOpen = true;
         this.dialogReturnFocus = spec.trigger || (document.activeElement || null);
@@ -2014,25 +2025,7 @@ const SoundMeter = {
         okBtn.textContent = spec.confirmLabel || this.t('dialogContinue', 'Continue');
         return new Promise((resolve) => {
             let settled = false;
-            const finish = (ok) => {
-                if (settled) return;
-                settled = true;
-                this.dialogOpen = false;
-                dialog.removeEventListener('cancel', onCancel);
-                cancelBtn.removeEventListener('click', onCancelClick);
-                okBtn.removeEventListener('click', onOkClick);
-                dialog.removeEventListener('close', onClose);
-                dialog.removeEventListener('click', onBackdrop);
-                dialog.removeEventListener('keydown', onKeyDown);
-                document.removeEventListener('keydown', onKeyDown, true);
-                if (dialog.open) dialog.close();
-                const restore = this.dialogReturnFocus;
-                this.dialogReturnFocus = null;
-                if (restore && typeof restore.focus === 'function') {
-                    try { restore.focus(); } catch (_) {}
-                }
-                resolve(!!ok);
-            };
+            let listenersBound = false;
             const onCancel = (event) => {
                 if (event && typeof event.preventDefault === 'function') event.preventDefault();
                 finish(false);
@@ -2050,15 +2043,47 @@ const SoundMeter = {
                     finish(false);
                 }
             };
-            dialog.addEventListener('cancel', onCancel);
-            cancelBtn.addEventListener('click', onCancelClick);
-            okBtn.addEventListener('click', onOkClick);
-            dialog.addEventListener('close', onClose);
-            dialog.addEventListener('click', onBackdrop);
-            dialog.addEventListener('keydown', onKeyDown);
-            document.addEventListener('keydown', onKeyDown, true);
-            dialog.showModal();
-            if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
+            const cleanupDialog = () => {
+                this.dialogOpen = false;
+                if (listenersBound) {
+                    dialog.removeEventListener('cancel', onCancel);
+                    cancelBtn.removeEventListener('click', onCancelClick);
+                    okBtn.removeEventListener('click', onOkClick);
+                    dialog.removeEventListener('close', onClose);
+                    dialog.removeEventListener('click', onBackdrop);
+                    dialog.removeEventListener('keydown', onKeyDown);
+                    document.removeEventListener('keydown', onKeyDown, true);
+                    listenersBound = false;
+                }
+                if (dialog.open) {
+                    try { dialog.close(); } catch (_) {}
+                }
+                const restore = this.dialogReturnFocus;
+                this.dialogReturnFocus = null;
+                if (restore && typeof restore.focus === 'function') {
+                    try { restore.focus(); } catch (_) {}
+                }
+            };
+            const finish = (ok) => {
+                if (settled) return;
+                settled = true;
+                cleanupDialog();
+                resolve(!!ok);
+            };
+            try {
+                dialog.addEventListener('cancel', onCancel);
+                cancelBtn.addEventListener('click', onCancelClick);
+                okBtn.addEventListener('click', onOkClick);
+                dialog.addEventListener('close', onClose);
+                dialog.addEventListener('click', onBackdrop);
+                dialog.addEventListener('keydown', onKeyDown);
+                document.addEventListener('keydown', onKeyDown, true);
+                listenersBound = true;
+                dialog.showModal();
+                if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
+            } catch (_) {
+                finish(false);
+            }
         });
     },
 

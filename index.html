@@ -1563,7 +1563,7 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/sound-meter.js?v=20261222p4b"></script>
+    <script src="js/sound-meter.js?v=20261222p4b2"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -2006,7 +2006,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = 'Could not save alignment. Please try again.';
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = 'The calculated calibration is outside the supported range. Please check your reference reading and try again.';
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);

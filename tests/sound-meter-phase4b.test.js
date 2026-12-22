@@ -359,6 +359,92 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.equal(env.elements.get('resetBtn').disabled, true);
     });
 
+    it('rejects out-of-range calibration and keeps the existing user offset', () => {
+        const env = createEnv({
+            store: {
+                soundmeter_calibration_offset_db: '113',
+                soundmeter_calibration_version: '3'
+            }
+        });
+        const meter = loadMeter(env).SoundMeter;
+        meter.calibrationOffsetDb = meter.loadCalibrationOffsetDb();
+        meter.sessionCalibrationOffsetDb = 113;
+        meter.isRunning = true;
+        meter.validTimeSec = 5;
+        meter.updateStatistics(62, frameFor(62, 113));
+        const leqBefore = meter.getSessionLeqDb();
+
+        assert.equal(meter.parseCalibrationOffsetDb(59.9), null);
+        assert.equal(meter.parseCalibrationOffsetDb(200.1), null);
+        assert.equal(meter.saveCalibrationOffsetDb(59), false);
+        assert.equal(meter.saveCalibrationOffsetDb(201), false);
+        assert.equal(meter.calibrationOffsetDb, 113);
+        assert.equal(meter.sessionCalibrationOffsetDb, 113);
+        assert.equal(env.store.soundmeter_calibration_offset_db, '113');
+        assert.equal(env.store.soundmeter_calibration_version, '3');
+        assert.equal(meter.isRunning, true);
+        assert.equal(meter.validTimeSec, 5);
+        assert.equal(meter.getSessionLeqDb(), leqBefore);
+    });
+
+    it('cancels reset when custom dialog and native confirm are both unavailable', async () => {
+        const env = createEnv();
+        const ctx = loadMeter(env);
+        ctx.confirm = undefined;
+        const meter = ctx.SoundMeter;
+        meter.isRunning = true;
+        meter.validTimeSec = 4;
+        meter.updateStatistics(58, frameFor(58, 110));
+        const leqBefore = meter.getSessionLeqDb();
+        const result = await meter.requestResetMeasurement();
+        assert.equal(result, false);
+        assert.equal(meter.isRunning, true);
+        assert.equal(meter.validTimeSec, 4);
+        assert.equal(meter.getSessionLeqDb(), leqBefore);
+        assert.equal(meter.dialogOpen, false);
+        assert.equal(meter.askConfirm({ title: 'Reset?' }), false);
+    });
+
+    it('cleans dialog state and cancels when showModal throws', async () => {
+        const env = createEnv();
+        const dialog = makeEl('soundmeterConfirmDialog');
+        dialog.showModal = function showModal() {
+            throw new Error('showModal failed');
+        };
+        env.elements.set('soundmeterConfirmDialog', dialog);
+        env.elements.set('soundmeterConfirmTitle', makeEl('soundmeterConfirmTitle'));
+        env.elements.set('soundmeterConfirmBody', makeEl('soundmeterConfirmBody'));
+        env.elements.set('soundmeterConfirmCancel', makeEl('soundmeterConfirmCancel'));
+        env.elements.set('soundmeterConfirmOk', makeEl('soundmeterConfirmOk'));
+        env.document.removeEventListener = function removeEventListener() {};
+
+        const ctx = loadMeter(env);
+        ctx.HTMLDialogElement = function HTMLDialogElement() {};
+        ctx.confirm = undefined;
+        const meter = ctx.SoundMeter;
+        const trigger = env.elements.get('resetBtn');
+        trigger.focused = false;
+        meter.isRunning = true;
+        meter.validTimeSec = 4;
+        meter.updateStatistics(58, frameFor(58, 110));
+        const leqBefore = meter.getSessionLeqDb();
+        const confirmed = await meter.openConfirmDialog({
+            title: 'Reset measurements?',
+            description: 'Clear?',
+            trigger: trigger
+        });
+        assert.equal(confirmed, false);
+        assert.equal(meter.dialogOpen, false);
+        assert.equal(meter.dialogReturnFocus, null);
+        assert.equal(meter.isRunning, true);
+        assert.equal(meter.validTimeSec, 4);
+        assert.equal(meter.getSessionLeqDb(), leqBefore);
+        const resetResult = await meter.requestResetMeasurement();
+        assert.equal(resetResult, false);
+        assert.equal(meter.validTimeSec, 4);
+        assert.equal(meter.dialogOpen, false);
+    });
+
     it('covers 16 language homepages with shared script, offset 110, dialog copy, and no native alerts', () => {
         const js = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
         assert.match(js, /defaultCalibrationOffsetDb: 110/);
@@ -368,7 +454,7 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.doesNotMatch(js, /params\.get\('cal'\)/);
         PAGES.forEach((page) => {
             const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
-            assert.match(html, /sound-meter\.js\?v=20261222p4b/);
+            assert.match(html, /sound-meter\.js\?v=20261222p4b2/);
             assert.match(html, /: 110;/);
             assert.doesNotMatch(html, /: 113;/);
             assert.match(html, /id="resetBtn"/);
@@ -376,9 +462,16 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
             assert.match(html, /id="startBtn"/);
             assert.match(html, /id="avgValue"/);
             assert.match(html, /await applied/);
+            assert.match(html, /parseCalibrationOffsetDb/);
+            assert.doesNotMatch(html, /Math\.max\(60,\s*Math\.min\(200/);
             assert.doesNotMatch(html, /\balert\s*\(/);
             assert.doesNotMatch(html, /\bconfirm\s*\(/);
             assert.doesNotMatch(html, /\bprompt\s*\(/);
+            if (page.file === 'index.html') {
+                assert.match(html, /The calculated calibration is outside the supported range/);
+            } else {
+                assert.match(html, /msgOffsetOutOfRange/);
+            }
             I18N_KEYS.forEach((key) => {
                 assert.match(html, new RegExp(key + ':'));
             });

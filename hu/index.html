@@ -1394,7 +1394,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261222p4b"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b2"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1497,7 +1497,8 @@
                 msgEnterRange: 'Adjon meg reális referencia átlagot (20–130 dB).',
                 msgStartFirst: 'Indítsa el a mérést, és várjon, amíg az átlag stabilizálódik (30–60 mp).',
                 msgWaitAvg: 'Várjon pár másodpercet, amíg megjelenik az átlag, majd próbálja újra.',
-                msgSaveFailed: 'Sikertelen mentés. Próbálja újra.'
+                msgSaveFailed: 'Sikertelen mentés. Próbálja újra.',
+                msgOffsetOutOfRange: 'A számított kalibráció a támogatott tartományon kívül esik. Ellenőrizze a referenciaértéket, majd próbálja újra.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1618,7 +1619,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);

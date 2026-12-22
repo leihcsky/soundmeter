@@ -1467,7 +1467,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261222p4b"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b2"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1571,7 +1571,8 @@
                 msgEnterRange: 'Bitte einen plausiblen Referenzdurchschnitt eingeben (20–130 dB).',
                 msgStartFirst: 'Bitte zuerst messen und den Durchschnitt stabilisieren lassen (30–60 Sekunden).',
                 msgWaitAvg: 'Bitte kurz warten, bis ein Durchschnitt berechnet ist, und dann erneut speichern.',
-                msgSaveFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.'
+                msgSaveFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.',
+                msgOffsetOutOfRange: 'Der berechnete Kalibrierwert liegt außerhalb des unterstützten Bereichs. Bitte prüfen Sie den Referenzwert und versuchen Sie es erneut.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1692,7 +1693,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);

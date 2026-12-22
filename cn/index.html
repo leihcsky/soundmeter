@@ -1412,7 +1412,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261222p4b"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b2"></script>
     <script src="../js/visualizer.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1502,6 +1502,7 @@
                 msgStartFirst: '请先开始测量，并等待平均值稳定后再对齐（建议 30–60 秒）。',
                 msgWaitAvg: '请等待几秒让平均值出来后再保存。',
                 msgSaveFailed: '保存失败，请重试。',
+                msgOffsetOutOfRange: '计算得到的校准值超出支持范围。请检查参考读数后重试。',
                 msgResetDone: '已重置本设备的对齐设置。'
             };
 
@@ -1623,7 +1624,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);

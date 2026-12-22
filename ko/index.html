@@ -1429,7 +1429,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261222p4b"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b2"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1532,7 +1532,8 @@
                 msgEnterRange: '현실적인 평균값(20–130 dB)을 입력하세요.',
                 msgStartFirst: '먼저 측정을 시작하고 평균이 안정될 때까지 기다린 뒤(30–60초) 보정하세요.',
                 msgWaitAvg: '평균값이 표시될 때까지 몇 초 기다린 뒤 다시 시도하세요.',
-                msgSaveFailed: '저장할 수 없습니다. 다시 시도하세요.'
+                msgSaveFailed: '저장할 수 없습니다. 다시 시도하세요.',
+                msgOffsetOutOfRange: '계산된 보정 값이 지원 범위를 벗어났습니다. 기준 읽기를 확인한 뒤 다시 시도하세요.'
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
@@ -1653,7 +1654,14 @@
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
                         return;
                     }
-                    offsetNew = Math.max(60, Math.min(200, offsetNew));
+                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
+                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
+                        : null;
+                    if (parsedOffset === null) {
+                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
+                        return;
+                    }
+                    offsetNew = parsedOffset;
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
