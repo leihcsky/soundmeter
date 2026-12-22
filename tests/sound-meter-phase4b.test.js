@@ -8,6 +8,9 @@ const vm = require('node:vm');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+// Production snapshot before this release. Pin the SHA so post-merge CI
+// does not compare master against itself after origin/master moves.
+const PRODUCTION_SEO_BASELINE = 'a100fc9691adae7c14bccce982ace233c1accee2';
 const PAGES = [
     { lang: 'English', file: 'index.html', page: '/' },
     { lang: 'Arabic', file: 'ar/index.html', page: '/ar/' },
@@ -491,12 +494,12 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
             const current = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
             let prod;
             try {
-                prod = execSync('git show origin/master:' + page.file.replace(/\\/g, '/'), {
+                prod = execSync('git show ' + PRODUCTION_SEO_BASELINE + ':' + page.file.replace(/\\/g, '/'), {
                     cwd: ROOT,
                     encoding: 'utf8'
                 });
             } catch (err) {
-                assert.fail('Unable to read production file ' + page.file + ': ' + err.message);
+                assert.fail('Unable to read production SEO baseline ' + PRODUCTION_SEO_BASELINE + ' file ' + page.file + ': ' + err.message);
             }
             assert.equal(extract(current, /<title>([\s\S]*?)<\/title>/i), extract(prod, /<title>([\s\S]*?)<\/title>/i), page.file + ' title');
             assert.equal(

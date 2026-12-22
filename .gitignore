@@ -40,7 +40,6 @@ next-env.d.ts
 .vscode
 yarn.lock
 pnpm-lock.yaml
-package-lock.json
 功能延展讨论.txt
 lowvaluecontent-optimize.md
 speakertest.md
