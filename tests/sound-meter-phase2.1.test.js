@@ -399,7 +399,7 @@ describe('Phase 2.1 measurement stability fixes', () => {
         loaded.context.SoundMeter.stopMeter();
     });
 
-    it('records negative valid estimates and shows -- when there is no data', () => {
+    it('does not keep out-of-range negatives in Min/Max and shows -- when there is no data', () => {
         const env = createEnv();
         const meter = loadMeter(env).context.SoundMeter;
         meter.sessionCalibrationOffsetDb = 80;
@@ -413,11 +413,13 @@ describe('Phase 2.1 measurement stability fixes', () => {
         meter.updateStatistics(-12.4, frameFor(-12.4, 80));
         meter.updateStatistics(-7.1, frameFor(-7.1, 80));
         meter.updateStatistics(-9.5, frameFor(-9.5, 80));
-        assert.equal(meter.minValue, -12.4);
-        assert.equal(meter.maxValue, -7.1);
+        assert.equal(meter.minValue, Infinity);
+        assert.equal(meter.maxValue, -Infinity);
         meter.renderSessionStatistics();
-        assert.equal(env.elements.get('maxValue').textContent, '-7.1');
+        assert.equal(env.elements.get('minValue').textContent, '--');
+        assert.equal(env.elements.get('maxValue').textContent, '--');
         assert.notEqual(env.elements.get('maxValue').textContent, '0.0');
+        assert.notEqual(env.elements.get('minValue').textContent, '-12.4');
     });
 
     it('freezes an immutable stop snapshot', () => {
