@@ -1,0 +1,2 @@
+setup_id,computer,os,browser,computer_mic,reference_phone,reference_app,reference_mic,approx_mic_separation_m,external_music_source,pink_noise_source,build
+dell-01,Dell (model unrecorded),Windows 10,Chrome 157.0.8103.79 64-bit,built-in,iPhone 12 Pro,NIOSH Sound Level Meter,built-in,1,Android phone,Audio file played on Android phone,Phase 4B local candidate
