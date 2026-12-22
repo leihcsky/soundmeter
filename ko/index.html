@@ -1422,14 +1422,14 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">저장</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">재설정</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">보정 초기화</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1483,6 +1483,18 @@
                 resetSuccessIdle: '측정을 지웠습니다. 보정값은 유지됩니다.',
                 confirmResetUnsaved: '이 측정 결과가 아직 저장되지 않았습니다. 지울까요?',
                 confirmCalibrationRestart: '새 보정을 적용하면 새 측정이 시작됩니다. 계속할까요?',
+                dialogCancel: '취소',
+                dialogContinue: '계속',
+                dialogConfirmCalibrationTitle: '새 측정을 시작할까요?',
+                resetMeasurementsTitle: '측정을 초기화할까요?',
+                resetMeasurementsBody: '현재 측정값, 통계, 이번 측정의 기록이 지워집니다. 보정 설정은 그대로 유지됩니다.',
+                resetMeasurementsConfirm: '측정 초기화',
+                resetCalibrationTitle: '보정을 초기화할까요?',
+                resetCalibrationBody: '사용자 보정을 제거하고 기본 마이크 보정으로 되돌립니다.',
+                resetCalibrationConfirm: '보정 초기화',
+                resetCalibrationClearsStats: '이전 보정과 새 보정이 섞이지 않도록 현재 측정 통계도 함께 지워집니다.',
+                toastMeasurementsReset: '측정을 초기화했습니다.',
+                toastCalibrationRestored: '보정을 기본값으로 되돌렸습니다.',
                 statusReady: '시작을 눌러 측정하세요',
                 statusReadyMeasure: '측정 준비 완료',
                 statusWaitingFirstReading: '새 측정값을 기다리는 중…',
@@ -1534,7 +1546,9 @@
             const calibrationMsg = document.getElementById('calibrationMsg');
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1574,7 +1588,7 @@
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 113;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1614,7 +1628,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterNumber;
@@ -1643,6 +1657,7 @@
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
@@ -1656,15 +1671,16 @@
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
                     let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();
@@ -1682,7 +1698,11 @@
                 }
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeCalibrationModal();
+                if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
+                    closeCalibrationModal();
+                }
             });
 
             updateCalibrationStatus();

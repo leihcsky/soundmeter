@@ -164,16 +164,16 @@ function attachAnalyser(meter, samples, sampleRate) {
 }
 
 describe('Phase 4A default calibration, compatibility, and disconnect display', () => {
-    it('uses default offset 113 when no calibration record exists', () => {
+    it('uses default offset 110 when no calibration record exists', () => {
         const env = createEnv();
         const meter = loadMeter(env).SoundMeter;
         meter.calibrationOffsetDb = meter.loadCalibrationOffsetDb();
-        assert.equal(meter.getDefaultCalibrationOffsetDb(), 113);
-        assert.equal(meter.calibrationOffsetDb, 113);
+        assert.equal(meter.getDefaultCalibrationOffsetDb(), 110);
+        assert.equal(meter.calibrationOffsetDb, 110);
         assert.equal(meter.calibrationNeedsRealign, false);
     });
 
-    it('restores 113 after Reset calibration', () => {
+    it('restores 110 after Reset calibration', () => {
         const env = createEnv({
             store: {
                 soundmeter_calibration_offset_db: '97',
@@ -184,9 +184,9 @@ describe('Phase 4A default calibration, compatibility, and disconnect display', 
         meter.calibrationOffsetDb = meter.loadCalibrationOffsetDb();
         assert.equal(meter.calibrationOffsetDb, 97);
         assert.equal(meter.resetCalibrationOffsetDb(), true);
-        assert.equal(meter.calibrationOffsetDb, 113);
+        assert.equal(meter.calibrationOffsetDb, 110);
         assert.equal(env.store.soundmeter_calibration_offset_db, undefined);
-        assert.equal(meter.loadCalibrationOffsetDb(), 113);
+        assert.equal(meter.loadCalibrationOffsetDb(), 110);
     });
 
     it('keeps a user calibration after a normal Reset', () => {
@@ -220,18 +220,18 @@ describe('Phase 4A default calibration, compatibility, and disconnect display', 
         assert.equal(meter.loadCalibrationOffsetDb(), 99);
     });
 
-    it('backs up unmarked legacy calibration and falls back to 113 without adding 33 dB', () => {
+    it('backs up unmarked legacy calibration and falls back to 110 without adding 33 dB', () => {
         const env = createEnv({
             store: { soundmeter_calibration_offset_db: '86' }
         });
         const meter = loadMeter(env).SoundMeter;
-        assert.equal(meter.loadCalibrationOffsetDb(), 113);
+        assert.equal(meter.loadCalibrationOffsetDb(), 110);
         assert.equal(meter.calibrationNeedsRealign, true);
         assert.equal(env.store.soundmeter_calibration_offset_db, undefined);
         const backup = JSON.parse(env.store.soundmeter_calibration_legacy_backup);
         assert.equal(backup.offsetDb, 86);
         assert.notEqual(backup.offsetDb, 119);
-        assert.equal(meter.loadCalibrationOffsetDb(), 113);
+        assert.equal(meter.loadCalibrationOffsetDb(), 110);
         assert.equal(meter.calibrationNeedsRealign, true);
     });
 
@@ -359,11 +359,12 @@ describe('Phase 4A default calibration, compatibility, and disconnect display', 
             assert.match(html, /getDefaultCalibrationOffsetDb\(\)/);
             assert.doesNotMatch(html, /calibrationOffsetDb = 80/);
             assert.doesNotMatch(html, /: 80;/);
-            assert.match(html, /: 113;/);
+            assert.match(html, /: 110;/);
             assert.doesNotMatch(html, /Safe for all exposure times|Unlimited exposure|Safe for all day exposure/);
         });
         const js = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
-        assert.match(js, /defaultCalibrationOffsetDb: 113/);
+        assert.match(js, /defaultCalibrationOffsetDb: 110/);
         assert.doesNotMatch(js, /defaultCalibrationOffsetDb: 80/);
+        assert.doesNotMatch(js, /defaultCalibrationOffsetDb: 113/);
     });
 });

@@ -219,7 +219,7 @@ describe('Phase 3.1 report export identity and copy', () => {
         assert.equal(meter.reportExportLock, null);
         assert.equal(env.elements.get('downloadBtn').disabled, false);
         assert.equal(env.elements.get('downloadBtnLabel').textContent, 'Save Report');
-        assert.ok(ctx.alerts.includes('report failed'));
+        assert.equal(env.elements.get('meterNotice').textContent, 'report failed');
     });
 
     it('marks only the owning completed round as saved after a successful export', async () => {

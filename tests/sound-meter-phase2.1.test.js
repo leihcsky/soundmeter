@@ -535,6 +535,6 @@ describe('Phase 2.1 measurement stability fixes', () => {
     it('does not let a stale diagnostic restart overwrite the current button state', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
         assert.match(src, /if \(!result \|\| result\.stale \|\| !this\.isRunning\) return;/);
-        assert.match(src, /if \(!this\.isRunning && !this\.isStarting\) alert\(this\.describeMicError\(err\)\);/);
+        assert.match(src, /if \(!this\.isRunning && !this\.isStarting\) this\.showToast\(this\.describeMicError\(err\)\);/);
     });
 });

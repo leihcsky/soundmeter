@@ -1422,14 +1422,14 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">حفظ</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">إعادة الضبط</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">إعادة ضبط المعايرة</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js"></script>
+    <script src="../js/sound-meter.js?v=20261222p4b"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1484,6 +1484,18 @@
                 resetSuccessIdle: 'تم مسح القياس. تم الإبقاء على المعايرة.',
                 confirmResetUnsaved: 'لم يتم حفظ نتيجة هذا القياس. هل تريد المسح؟',
                 confirmCalibrationRestart: 'تطبيق محاذاة جديدة يبدأ جولة قياس جديدة. هل تريد المتابعة؟',
+                dialogCancel: 'إلغاء',
+                dialogContinue: 'متابعة',
+                dialogConfirmCalibrationTitle: 'بدء جولة قياس جديدة؟',
+                resetMeasurementsTitle: 'إعادة ضبط القياسات؟',
+                resetMeasurementsBody: 'سيؤدي هذا إلى مسح القراءات والإحصاءات وسجل هذه الجلسة. لن تتغير إعدادات المعايرة.',
+                resetMeasurementsConfirm: 'إعادة ضبط القياسات',
+                resetCalibrationTitle: 'إعادة ضبط المعايرة؟',
+                resetCalibrationBody: 'سيؤدي هذا إلى إزالة المعايرة المخصصة واستعادة معايرة الميكروفون الافتراضية.',
+                resetCalibrationConfirm: 'إعادة ضبط المعايرة',
+                resetCalibrationClearsStats: 'سيتم أيضاً مسح إحصاءات القياس الحالية حتى لا تختلط قيم المعايرة القديمة والجديدة.',
+                toastMeasurementsReset: 'تمت إعادة ضبط القياسات.',
+                toastCalibrationRestored: 'تمت استعادة المعايرة الافتراضية.',
                 statusReady: 'انقر فوق ابدأ للقياس',
                 statusReadyMeasure: 'جاهز للقياس',
                 statusWaitingFirstReading: 'بانتظار قراءة جديدة…',
@@ -1535,7 +1547,9 @@
             const calibrationMsg = document.getElementById('calibrationMsg');
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1575,7 +1589,7 @@
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 113;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = calibrationI18n.statusDefault;
@@ -1615,7 +1629,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterNumber;
@@ -1644,6 +1658,7 @@
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
@@ -1657,15 +1672,16 @@
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
                     let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();
@@ -1683,7 +1699,11 @@
                 }
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeCalibrationModal();
+                if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
+                    closeCalibrationModal();
+                }
             });
 
             updateCalibrationStatus();

@@ -1554,7 +1554,7 @@
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
                     <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">Save alignment</button>
-                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl border border-gray-300">Reset</button>
+                    <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl border border-gray-300">Reset calibration</button>
                 </div>
             </div>
         </div>
@@ -1563,7 +1563,7 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/sound-meter.js"></script>
+    <script src="js/sound-meter.js?v=20261222p4b"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -1679,6 +1679,8 @@
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
+                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
+                    if (confirmDialog && confirmDialog.open) return;
                     closeMobileLangDropdown();
                     closeMobileMenu();
                     if (calibrationModal) calibrationModal.classList.add('hidden');
@@ -1782,6 +1784,18 @@
                 resetSuccessIdle: 'Measurement cleared. Calibration kept.',
                 confirmResetUnsaved: 'This measurement has not been saved. Clear it anyway?',
                 confirmCalibrationRestart: 'Applying a new alignment starts a new measurement round. Continue?',
+                dialogCancel: 'Cancel',
+                dialogContinue: 'Continue',
+                dialogConfirmCalibrationTitle: 'Start a new measurement round?',
+                resetMeasurementsTitle: 'Reset measurements?',
+                resetMeasurementsBody: 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.',
+                resetMeasurementsConfirm: 'Reset measurements',
+                resetCalibrationTitle: 'Reset calibration?',
+                resetCalibrationBody: 'This will remove your custom calibration and restore the default microphone calibration.',
+                resetCalibrationConfirm: 'Reset calibration',
+                resetCalibrationClearsStats: 'Current measurement statistics will also be cleared so old and new calibration values are not mixed.',
+                toastMeasurementsReset: 'Measurements reset.',
+                toastCalibrationRestored: 'Calibration restored to default.',
                 statusReady: 'Click Start to Measure',
                 statusReadyMeasure: 'Ready to measure',
                 statusWaitingFirstReading: 'Waiting for a new reading…',
@@ -1876,7 +1890,9 @@
             SoundMeter.init(enTranslations);
 
             const parseNumber = (raw) => {
-                const n = Number.parseFloat(String(raw));
+                const textValue = String(raw).trim();
+                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
+                const n = Number(textValue);
                 return Number.isFinite(n) ? n : null;
             };
 
@@ -1917,7 +1933,7 @@
                 }
                 const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
                     ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 113;
+                    : 110;
                 const delta = offset - baseOffset;
                 if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
                     calibrationStatus.textContent = 'Alignment: Default';
@@ -1965,7 +1981,7 @@
             }
 
             if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', () => {
+                calibrationSaveBtn.addEventListener('click', async () => {
                     const reference = parseNumber(calibrationReferenceDb.value);
                     if (reference === null) {
                         if (calibrationMsg) calibrationMsg.textContent = 'Enter a numeric reference average (dB).';
@@ -1994,6 +2010,7 @@
                     let applied = true;
                     if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
@@ -2007,15 +2024,16 @@
             }
 
             if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', () => {
+                calibrationResetBtn.addEventListener('click', async () => {
                     let applied = true;
                     if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
                         applied = SoundMeter.resetCalibrationOffsetDb();
+                        if (applied && typeof applied.then === 'function') applied = await applied;
                     } else {
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 113);
+                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();

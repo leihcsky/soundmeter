@@ -211,17 +211,19 @@ describe('Phase 2 session Leq, duration, spectrum floor', () => {
         assert.ok(frame.displayDb < flooredFrame.displayDb);
     });
 
-    it('keeps default offset 113 and localhost offsetTest switching', () => {
+    it('keeps default offset 110 and localhost offsetTest switching', () => {
         const meter = ctx.SoundMeter;
-        assert.equal(meter.getDefaultCalibrationOffsetDb(), 113);
-        assert.equal(meter.applyDevelopmentTestOffsetDb(113), true);
-        assert.equal(meter.calibrationOffsetDb, 113);
+        assert.equal(meter.getDefaultCalibrationOffsetDb(), 110);
+        assert.equal(meter.applyDevelopmentTestOffsetDb(110), true);
+        assert.equal(meter.calibrationOffsetDb, 110);
         meter.maybeInitDiagnostics();
         meter.renderDiagnostics();
         const text = env.elements.get('soundmeter-diag-body').textContent;
         assert.match(text, /session unweighted Leq digital:/);
         assert.match(text, /session A-weighted Leq digital:/);
         assert.match(text, /session valid duration s:/);
-        assert.match(text, /test offset active: 113/);
+        assert.match(text, /calibration source: development-panel/);
+        assert.match(text, /test offset active: yes/);
+        assert.match(text, /test offset value: 110/);
     });
 });

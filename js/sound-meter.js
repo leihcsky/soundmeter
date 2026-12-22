@@ -11,7 +11,7 @@ const SoundMeter = {
     sessionSumAPowerTime: 0,
     sessionSumUnweightedPowerTime: 0,
     validTimeSec: 0,
-    sessionCalibrationOffsetDb: 113,
+    sessionCalibrationOffsetDb: 110,
     frozenSnapshot: null,
     reportExported: false,
     reportExportLock: null,
@@ -27,8 +27,13 @@ const SoundMeter = {
     noticeTimer: null,
     durationTimer: null,
     translations: {},
-    defaultCalibrationOffsetDb: 113,
-    calibrationOffsetDb: 113,
+    defaultCalibrationOffsetDb: 110,
+    calibrationOffsetDb: 110,
+    calibrationMinDb: 60,
+    calibrationMaxDb: 200,
+    calibrationSource: 'default',
+    dialogOpen: false,
+    dialogReturnFocus: null,
     calibrationStorageKey: 'soundmeter_calibration_offset_db',
     calibrationVersionKey: 'soundmeter_calibration_version',
     calibrationBackupKey: 'soundmeter_calibration_legacy_backup',
@@ -87,10 +92,11 @@ const SoundMeter = {
         if (startBtn) startBtn.addEventListener('click', () => this.toggleMeter());
         if (downloadBtn) downloadBtn.addEventListener('click', () => this.generateReport());
         const resetBtn = document.getElementById('resetBtn');
-        if (resetBtn) resetBtn.addEventListener('click', () => this.resetMeasurement());
+        if (resetBtn) resetBtn.addEventListener('click', () => this.requestResetMeasurement());
 
         this.bindPageLifecycle();
         this.bindVisibilityReset();
+        this.ensureMeterUi();
         this.calibrationOffsetDb = this.loadCalibrationOffsetDb();
         this.restoreIdleDisplay();
         this.renderSessionStatistics();
@@ -136,7 +142,7 @@ const SoundMeter = {
                 if (!this.isRunning) {
                     // Keep the previous completed round and report eligibility.
                     this.renderSessionStatistics();
-                    alert(this.describeMicError(error));
+                    this.showToast(this.describeMicError(error));
                 }
             } finally {
                 this.syncTransportUi();
@@ -338,20 +344,33 @@ const SoundMeter = {
         this.syncControlButtons();
     },
 
+    requestResetMeasurement: async function() {
+        if (this.isStarting || this.dialogOpen) return false;
+        const canReset = (this.isRunning && this.sessionHasMeasurementData()) ||
+            (!this.isRunning && this.hasReportableSession());
+        if (!canReset) return false;
+        const confirmed = await this.askConfirm({
+            title: this.t('resetMeasurementsTitle', 'Reset measurements?'),
+            description: this.t('resetMeasurementsBody', 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.'),
+            confirmLabel: this.t('resetMeasurementsConfirm', 'Reset measurements'),
+            cancelLabel: this.t('dialogCancel', 'Cancel'),
+            fallbackMessage: this.t('resetMeasurementsBody', 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.'),
+            trigger: document.getElementById('resetBtn')
+        });
+        if (!confirmed) return false;
+        return this.resetMeasurement();
+    },
+
     resetMeasurement: function() {
         if (this.isStarting) return false;
         if (this.isRunning) {
             this.beginNewStatisticalSession({ measuring: true });
-            this.showNotice(this.t('resetSuccessMeasuring', 'Measurement reset. Still measuring.'));
+            this.showToast(this.t('toastMeasurementsReset', 'Measurements reset.'));
             return true;
         }
         if (!this.hasClearableSession()) return false;
-        if (this.hasUnsavedResults()) {
-            const msg = this.t('confirmResetUnsaved', 'This measurement has not been saved. Clear it anyway?');
-            if (typeof confirm === 'function' && !confirm(msg)) return false;
-        }
         this.clearStoppedSessionToIdle();
-        this.showNotice(this.t('resetSuccessIdle', 'Measurement cleared. Calibration kept.'));
+        this.showToast(this.t('toastMeasurementsReset', 'Measurements reset.'));
         return true;
     },
 
@@ -486,7 +505,7 @@ const SoundMeter = {
         if (this.calibrationNeedsRealign) {
             return this.t('calibrationNeedsRealignShort', 'Default — realign recommended');
         }
-        if (offset === this.defaultCalibrationOffsetDb && !this.calibrationLegacyUnversioned) {
+        if (this.calibrationSource === 'default' && offset === this.defaultCalibrationOffsetDb && !this.calibrationLegacyUnversioned) {
             return this.t('calibrationDefault', 'Default');
         }
         if (this.calibrationLegacyUnversioned) {
@@ -575,11 +594,27 @@ const SoundMeter = {
         return this.validTimeSec > 0;
     },
 
-    confirmCalibrationRoundRestart: function() {
+    confirmCalibrationRoundRestart: function(kind) {
         if (!this.isRunning || !this.sessionHasMeasurementData()) return true;
+        if (kind === 'reset-calibration') {
+            return this.askConfirm({
+                title: this.t('resetCalibrationTitle', 'Reset calibration?'),
+                description: this.t('resetCalibrationBody', 'This will remove your custom calibration and restore the default microphone calibration.') + ' ' + this.t('resetCalibrationClearsStats', 'Current measurement statistics will also be cleared so old and new calibration values are not mixed.'),
+                confirmLabel: this.t('resetCalibrationConfirm', 'Reset calibration'),
+                cancelLabel: this.t('dialogCancel', 'Cancel'),
+                fallbackMessage: this.t('resetCalibrationBody', 'This will remove your custom calibration and restore the default microphone calibration.') + ' ' + this.t('resetCalibrationClearsStats', 'Current measurement statistics will also be cleared so old and new calibration values are not mixed.'),
+                trigger: document.getElementById('calibrationResetBtn')
+            });
+        }
         const msg = this.t('confirmCalibrationRestart', 'Applying a new alignment starts a new measurement round. Continue?');
-        if (typeof confirm === 'function') return !!confirm(msg);
-        return true;
+        return this.askConfirm({
+            title: this.t('dialogConfirmCalibrationTitle', 'Start a new measurement round?'),
+            description: msg,
+            confirmLabel: this.t('dialogContinue', 'Continue'),
+            cancelLabel: this.t('dialogCancel', 'Cancel'),
+            fallbackMessage: msg,
+            trigger: document.getElementById('calibrationSaveBtn')
+        });
     },
 
     restartRoundKeepingCapture: function() {
@@ -591,6 +626,7 @@ const SoundMeter = {
         try {
             const raw = localStorage.getItem(this.calibrationVersionKey);
             if (raw === null || raw === '') return null;
+            if (!/^\d+$/.test(String(raw).trim())) return null;
             const n = Number.parseInt(raw, 10);
             return Number.isFinite(n) ? n : null;
         } catch (_) {
@@ -605,8 +641,7 @@ const SoundMeter = {
             const params = new URLSearchParams(window.location.search);
             const raw = params.get('offsetTest');
             if (raw === null || raw === '') return null;
-            const n = Number.parseFloat(raw);
-            return Number.isFinite(n) ? n : null;
+            return this.parseCalibrationOffsetDb(raw);
         } catch (_) {
             return null;
         }
@@ -614,10 +649,12 @@ const SoundMeter = {
 
     applyDevelopmentTestOffsetDb: function(offsetDb) {
         if (!this.isDiagnosticsHost()) return false;
-        if (!Number.isFinite(offsetDb)) return false;
+        offsetDb = this.parseCalibrationOffsetDb(offsetDb);
+        if (offsetDb == null) return false;
         const previousSessionOffset = this.sessionCalibrationOffsetDb;
         this.testCalibrationOffsetDb = offsetDb;
         this.calibrationOffsetDb = offsetDb;
+        this.calibrationSource = 'development-panel';
         if (this.isRunning) {
             // Never mix offsets inside one statistical session.
             this.restartRoundKeepingCapture();
@@ -631,7 +668,7 @@ const SoundMeter = {
 
     isAcceptedCalibrationVersion: function(version) {
         // Version 2 was saved after the A-weighting fix. Version 3 is the
-        // current default-113 era. Older or missing versions are not reused.
+        // current aligned-calibration era. Older or missing versions are not reused.
         return version === 2 || version === this.calibrationStorageVersion;
     },
 
@@ -663,8 +700,36 @@ const SoundMeter = {
             const raw = localStorage.getItem(this.calibrationBackupKey);
             if (!raw) return null;
             const parsed = JSON.parse(raw);
-            const offsetDb = parsed && Number.parseFloat(parsed.offsetDb);
-            return Number.isFinite(offsetDb) ? parsed : null;
+            const offsetDb = parsed ? this.parseCalibrationOffsetDb(parsed.offsetDb) : null;
+            return offsetDb == null ? null : parsed;
+        } catch (_) {
+            return null;
+        }
+    },
+
+    parseCalibrationOffsetDb: function(raw) {
+        if (raw === null || raw === undefined) return null;
+        if (typeof raw === 'number') {
+            if (!Number.isFinite(raw)) return null;
+            if (raw < this.calibrationMinDb || raw > this.calibrationMaxDb) return null;
+            return raw;
+        }
+        const text = String(raw).trim();
+        if (!text) return null;
+        if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) return null;
+        const n = Number(text);
+        if (!Number.isFinite(n)) return null;
+        if (n < this.calibrationMinDb || n > this.calibrationMaxDb) return null;
+        return n;
+    },
+
+    readDevelopmentUrlOffsetDb: function() {
+        if (!this.isDiagnosticsHost()) return null;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const raw = params.get('offsetTest');
+            if (raw === null || raw === '') return null;
+            return this.parseCalibrationOffsetDb(raw);
         } catch (_) {
             return null;
         }
@@ -673,31 +738,33 @@ const SoundMeter = {
     loadCalibrationOffsetDb: function() {
         this.calibrationLegacyUnversioned = false;
         this.calibrationNeedsRealign = false;
-        const testOffset = this.readDevelopmentTestOffsetDb();
-        if (Number.isFinite(testOffset)) return testOffset;
-        try {
-            const params = new URLSearchParams(window.location.search);
-            const rawParam = params.get('cal');
-            if (rawParam !== null && rawParam !== '') {
-                const n = Number.parseFloat(rawParam);
-                if (Number.isFinite(n)) {
-                    localStorage.setItem(this.calibrationStorageKey, String(n));
-                    localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
-                    this.persistCalibrationRealignFlag(false);
-                    return n;
-                }
+        if (Number.isFinite(this.testCalibrationOffsetDb)) {
+            const panelOffset = this.parseCalibrationOffsetDb(this.testCalibrationOffsetDb);
+            if (panelOffset != null) {
+                this.calibrationSource = 'development-panel';
+                return panelOffset;
             }
+        }
+        const urlOffset = this.readDevelopmentUrlOffsetDb();
+        if (urlOffset != null) {
+            this.calibrationSource = 'development-url';
+            return urlOffset;
+        }
+        try {
+            // ?cal= must never write or override official calibration storage.
             const stored = localStorage.getItem(this.calibrationStorageKey);
             if (stored !== null && stored !== '') {
-                const n = Number.parseFloat(stored);
-                if (Number.isFinite(n)) {
-                    const version = this.readStoredCalibrationVersion();
-                    if (this.isAcceptedCalibrationVersion(version)) {
-                        this.persistCalibrationRealignFlag(false);
-                        return n;
-                    }
+                const n = this.parseCalibrationOffsetDb(stored);
+                const version = this.readStoredCalibrationVersion();
+                if (n != null && this.isAcceptedCalibrationVersion(version)) {
+                    this.persistCalibrationRealignFlag(false);
+                    this.calibrationSource = 'user-aligned';
+                    return n;
+                }
+                if (n != null && !this.isAcceptedCalibrationVersion(version)) {
                     // Old A-weighting-era offsets are backed up, not reused or shifted.
                     this.backupLegacyCalibration(n, version);
+                    this.calibrationSource = 'default';
                     return this.defaultCalibrationOffsetDb;
                 }
             }
@@ -705,42 +772,78 @@ const SoundMeter = {
                 const backup = this.readLegacyCalibrationBackup();
                 this.calibrationNeedsRealign = true;
                 this.calibrationLegacyUnversioned = true;
-                this.legacyCalibrationOffsetDb = backup ? Number.parseFloat(backup.offsetDb) : null;
+                this.legacyCalibrationOffsetDb = backup ? this.parseCalibrationOffsetDb(backup.offsetDb) : null;
+                this.calibrationSource = 'default';
                 return this.defaultCalibrationOffsetDb;
             }
         } catch (_) {
-            if (Number.isFinite(this.calibrationOffsetDb)) return this.calibrationOffsetDb;
+            if (this.parseCalibrationOffsetDb(this.calibrationOffsetDb) != null) return this.calibrationOffsetDb;
         }
+        this.calibrationSource = 'default';
         return this.defaultCalibrationOffsetDb;
     },
 
-    saveCalibrationOffsetDb: function(offsetDb) {
-        if (!Number.isFinite(offsetDb)) return false;
-        if (!this.confirmCalibrationRoundRestart()) return false;
+    applySavedCalibration: function(offsetDb) {
         this.calibrationOffsetDb = offsetDb;
         this.calibrationLegacyUnversioned = false;
         this.testCalibrationOffsetDb = null;
+        this.calibrationSource = 'user-aligned';
         try {
             localStorage.setItem(this.calibrationStorageKey, String(offsetDb));
             localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
         } catch (_) {}
         this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
+        else if (!this.frozenSnapshot) this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
         return true;
     },
 
-    resetCalibrationOffsetDb: function() {
-        if (!this.confirmCalibrationRoundRestart()) return false;
+    applyResetCalibration: function() {
         this.calibrationOffsetDb = this.defaultCalibrationOffsetDb;
         this.calibrationLegacyUnversioned = false;
         this.testCalibrationOffsetDb = null;
+        this.calibrationSource = 'default';
         try {
             localStorage.removeItem(this.calibrationStorageKey);
             localStorage.removeItem(this.calibrationVersionKey);
         } catch (_) {}
         this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
+        else if (!this.frozenSnapshot) this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
+        this.showToast(this.t('toastCalibrationRestored', 'Calibration restored to default.'));
         return true;
+    },
+
+    finishConfirmableAction: function(decision, onConfirm) {
+        if (decision && typeof decision.then === 'function') {
+            return decision.then((ok) => (ok ? onConfirm() : false));
+        }
+        if (!decision) return false;
+        return onConfirm();
+    },
+
+    saveCalibrationOffsetDb: function(offsetDb) {
+        offsetDb = this.parseCalibrationOffsetDb(offsetDb);
+        if (offsetDb == null) return false;
+        return this.finishConfirmableAction(
+            this.confirmCalibrationRoundRestart('save-calibration'),
+            () => this.applySavedCalibration(offsetDb)
+        );
+    },
+
+    resetCalibrationOffsetDb: function() {
+        const needsConfirm = this.isRunning && this.sessionHasMeasurementData();
+        const decision = needsConfirm
+            ? this.confirmCalibrationRoundRestart('reset-calibration')
+            : this.askConfirm({
+                title: this.t('resetCalibrationTitle', 'Reset calibration?'),
+                description: this.t('resetCalibrationBody', 'This will remove your custom calibration and restore the default microphone calibration.'),
+                confirmLabel: this.t('resetCalibrationConfirm', 'Reset calibration'),
+                cancelLabel: this.t('dialogCancel', 'Cancel'),
+                fallbackMessage: this.t('resetCalibrationBody', 'This will remove your custom calibration and restore the default microphone calibration.'),
+                trigger: typeof document !== 'undefined' ? document.getElementById('calibrationResetBtn') : null
+            });
+        return this.finishConfirmableAction(decision, () => this.applyResetCalibration());
     },
 
     getDefaultCalibrationOffsetDb: function() {
@@ -1467,7 +1570,7 @@ const SoundMeter = {
 
         const snap = this.frozenSnapshot;
         if (!this.hasReportableSession() || !snap) {
-            alert(this.translations.errorReportNoData || this.translations.errorReport || 'Could not generate report. Please try again.');
+            this.showToast(this.translations.errorReportNoData || this.translations.errorReport || 'Could not generate report. Please try again.');
             return;
         }
 
@@ -1487,7 +1590,7 @@ const SoundMeter = {
         const failExport = (err) => {
             if (!this.isOwningReportExport(exportSnap)) return;
             console.error('Report generation failed:', err);
-            alert(failMessage);
+            this.showToast(failMessage);
         };
 
         let capture;
@@ -1785,17 +1888,178 @@ const SoundMeter = {
     },
 
     showNotice: function(message) {
-        const notice = document.getElementById('meterNotice');
-        if (!notice || !message) return;
-        notice.textContent = message;
-        notice.classList.remove('hidden');
+        this.showToast(message);
+    },
+
+    canUseCustomDialog: function() {
+        return typeof document !== 'undefined' &&
+            typeof HTMLDialogElement !== 'undefined' &&
+            document.body &&
+            typeof document.body.appendChild === 'function' &&
+            typeof document.createElement === 'function';
+    },
+
+    askConfirm: function(spec) {
+        spec = spec || {};
+        if (this.dialogOpen) return Promise.resolve(false);
+        if (this.canUseCustomDialog()) return this.openConfirmDialog(spec);
+        if (typeof confirm === 'function') return !!confirm(spec.fallbackMessage || spec.description || spec.title || '');
+        return true;
+    },
+
+    ensureMeterUi: function() {
+        if (typeof document === 'undefined' || !document.body) return;
+        if (!document.getElementById('soundmeter-ui-style') && document.head && typeof document.head.appendChild === 'function') {
+            const style = document.createElement('style');
+            style.id = 'soundmeter-ui-style';
+            style.textContent = [
+                '#soundmeterConfirmDialog{border:0;padding:0;background:transparent;max-width:min(28rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);}',
+                '#soundmeterConfirmDialog::backdrop{background:rgba(15,23,42,.45);}',
+                '#soundmeterConfirmDialog[open]{animation:soundmeterDialogIn .16s ease;}',
+                '#soundmeterConfirmCard{background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.18);padding:1.15rem 1.15rem 1rem;overflow:auto;max-height:calc(100vh - 2rem);}',
+                '#soundmeterConfirmHead{display:flex;gap:.7rem;align-items:flex-start;}',
+                '#soundmeterConfirmIcon{flex:0 0 auto;width:2rem;height:2rem;border-radius:999px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:700;}',
+                '#soundmeterConfirmTitle{margin:0 0 .4rem;font-size:1.05rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}',
+                '#soundmeterConfirmBody{margin:0;color:#4b5563;font-size:.925rem;line-height:1.5;overflow-wrap:anywhere;}',
+                '#soundmeterConfirmActions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end;margin-top:1rem;}',
+                '#soundmeterConfirmCancel,#soundmeterConfirmOk{border-radius:12px;padding:.65rem 0.95rem;font-weight:600;font-size:.925rem;cursor:pointer;max-width:100%;}',
+                '#soundmeterConfirmCancel{background:#fff;color:#374151;border:1px solid #d1d5db;}',
+                '#soundmeterConfirmOk{background:#2563eb;color:#fff;border:1px solid #2563eb;}',
+                '#soundmeterConfirmCancel:focus-visible,#soundmeterConfirmOk:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}',
+                '#soundmeterToast{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:90;max-width:min(26rem,calc(100vw - 1.5rem));background:#111827;color:#fff;border-radius:12px;padding:.7rem 1rem;box-shadow:0 10px 24px rgba(15,23,42,.22);font-size:.9rem;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;overflow-wrap:anywhere;}',
+                '#soundmeterToast.is-visible{opacity:1;pointer-events:auto;}',
+                '@keyframes soundmeterDialogIn{from{opacity:0;transform:translateY(6px) scale(.98);}to{opacity:1;transform:none;}}',
+                '@media (prefers-reduced-motion:reduce){#soundmeterToast,#soundmeterConfirmDialog[open]{transition:none;animation:none;}}',
+                '@media (prefers-color-scheme:dark){#soundmeterConfirmCard{background:#111827;color:#f9fafb;border-color:#374151;}#soundmeterConfirmBody{color:#d1d5db;}#soundmeterConfirmCancel{background:#1f2937;color:#e5e7eb;border-color:#4b5563;}#soundmeterConfirmIcon{background:#1e3a8a;color:#dbeafe;}}',
+                '@media (max-width:420px){#soundmeterConfirmActions{flex-direction:column-reverse;}#soundmeterConfirmCancel,#soundmeterConfirmOk{width:100%;}}',
+                'html[dir="rtl"] #soundmeterConfirmHead{flex-direction:row-reverse;}',
+                'html[dir="rtl"] #soundmeterConfirmActions{justify-content:flex-start;}'
+            ].join('');
+            document.head.appendChild(style);
+        }
+        if (!document.getElementById('soundmeterConfirmDialog')) {
+            const dialog = document.createElement('dialog');
+            dialog.id = 'soundmeterConfirmDialog';
+            dialog.setAttribute('role', 'alertdialog');
+            dialog.setAttribute('aria-modal', 'true');
+            dialog.setAttribute('aria-labelledby', 'soundmeterConfirmTitle');
+            dialog.setAttribute('aria-describedby', 'soundmeterConfirmBody');
+            dialog.innerHTML = [
+                '<div id="soundmeterConfirmCard">',
+                '<div id="soundmeterConfirmHead">',
+                '<span id="soundmeterConfirmIcon" aria-hidden="true">!</span>',
+                '<div>',
+                '<h2 id="soundmeterConfirmTitle"></h2>',
+                '<p id="soundmeterConfirmBody"></p>',
+                '</div></div>',
+                '<div id="soundmeterConfirmActions">',
+                '<button type="button" id="soundmeterConfirmCancel"></button>',
+                '<button type="button" id="soundmeterConfirmOk"></button>',
+                '</div></div>'
+            ].join('');
+            document.body.appendChild(dialog);
+        }
+        if (!document.getElementById('soundmeterToast')) {
+            const toast = document.createElement('div');
+            toast.id = 'soundmeterToast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(toast);
+        }
+    },
+
+    showToast: function(message) {
+        if (!message) return;
+        const notice = typeof document !== 'undefined' ? document.getElementById('meterNotice') : null;
+        if (notice) {
+            notice.textContent = message;
+            if (notice.classList) notice.classList.remove('hidden');
+        }
+        if (this.canUseCustomDialog()) {
+            this.ensureMeterUi();
+            const toast = document.getElementById('soundmeterToast');
+            if (toast) {
+                toast.textContent = message;
+                toast.classList.add('is-visible');
+            }
+        }
         if (this.noticeTimer && typeof clearTimeout === 'function') clearTimeout(this.noticeTimer);
         if (typeof setTimeout === 'function') {
             this.noticeTimer = setTimeout(() => {
-                notice.classList.add('hidden');
+                if (notice && notice.classList) notice.classList.add('hidden');
+                const toast = typeof document !== 'undefined' ? document.getElementById('soundmeterToast') : null;
+                if (toast && toast.classList) toast.classList.remove('is-visible');
                 this.noticeTimer = null;
-            }, 2400);
+            }, 2600);
         }
+    },
+
+    openConfirmDialog: function(spec) {
+        this.ensureMeterUi();
+        const dialog = document.getElementById('soundmeterConfirmDialog');
+        const title = document.getElementById('soundmeterConfirmTitle');
+        const body = document.getElementById('soundmeterConfirmBody');
+        const cancelBtn = document.getElementById('soundmeterConfirmCancel');
+        const okBtn = document.getElementById('soundmeterConfirmOk');
+        if (!dialog || !title || !body || !cancelBtn || !okBtn || typeof dialog.showModal !== 'function') {
+            if (typeof confirm === 'function') return Promise.resolve(!!confirm(spec.fallbackMessage || spec.description || ''));
+            return Promise.resolve(true);
+        }
+        this.dialogOpen = true;
+        this.dialogReturnFocus = spec.trigger || (document.activeElement || null);
+        title.textContent = spec.title || '';
+        body.textContent = spec.description || '';
+        cancelBtn.textContent = spec.cancelLabel || this.t('dialogCancel', 'Cancel');
+        okBtn.textContent = spec.confirmLabel || this.t('dialogContinue', 'Continue');
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = (ok) => {
+                if (settled) return;
+                settled = true;
+                this.dialogOpen = false;
+                dialog.removeEventListener('cancel', onCancel);
+                cancelBtn.removeEventListener('click', onCancelClick);
+                okBtn.removeEventListener('click', onOkClick);
+                dialog.removeEventListener('close', onClose);
+                dialog.removeEventListener('click', onBackdrop);
+                dialog.removeEventListener('keydown', onKeyDown);
+                document.removeEventListener('keydown', onKeyDown, true);
+                if (dialog.open) dialog.close();
+                const restore = this.dialogReturnFocus;
+                this.dialogReturnFocus = null;
+                if (restore && typeof restore.focus === 'function') {
+                    try { restore.focus(); } catch (_) {}
+                }
+                resolve(!!ok);
+            };
+            const onCancel = (event) => {
+                if (event && typeof event.preventDefault === 'function') event.preventDefault();
+                finish(false);
+            };
+            const onCancelClick = () => finish(false);
+            const onOkClick = () => finish(true);
+            const onClose = () => finish(false);
+            const onBackdrop = (event) => {
+                if (event && event.target === dialog) finish(false);
+            };
+            const onKeyDown = (event) => {
+                if (event && event.key === 'Escape') {
+                    if (typeof event.preventDefault === 'function') event.preventDefault();
+                    if (typeof event.stopPropagation === 'function') event.stopPropagation();
+                    finish(false);
+                }
+            };
+            dialog.addEventListener('cancel', onCancel);
+            cancelBtn.addEventListener('click', onCancelClick);
+            okBtn.addEventListener('click', onOkClick);
+            dialog.addEventListener('close', onClose);
+            dialog.addEventListener('click', onBackdrop);
+            dialog.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keydown', onKeyDown, true);
+            dialog.showModal();
+            if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
+        });
     },
 
     releaseCaptureResources: function() {
@@ -2108,7 +2372,7 @@ const SoundMeter = {
                 }
             } catch (err) {
                 console.error('Diagnostic restart failed:', err);
-                if (!this.isRunning && !this.isStarting) alert(this.describeMicError(err));
+                if (!this.isRunning && !this.isStarting) this.showToast(this.describeMicError(err));
             }
         };
         const defaultBtn = document.getElementById('soundmeter-diag-default');
@@ -2154,7 +2418,9 @@ const SoundMeter = {
             'default calibration offset: ' + this.defaultCalibrationOffsetDb,
             'calibration version: ' + (this.calibrationLegacyUnversioned ? 'legacy/unversioned' : String(this.readStoredCalibrationVersion() || this.calibrationStorageVersion)),
             'calibration needs realign: ' + (this.calibrationNeedsRealign ? 'yes' : 'no'),
-            'test offset active: ' + (Number.isFinite(this.testCalibrationOffsetDb) ? this.testCalibrationOffsetDb : 'no'),
+            'calibration source: ' + (this.calibrationSource || 'default'),
+            'test offset active: ' + ((this.calibrationSource === 'development-url' || this.calibrationSource === 'development-panel') ? 'yes' : 'no'),
+            'test offset value: ' + ((this.calibrationSource === 'development-url' || this.calibrationSource === 'development-panel') ? this.calibrationOffsetDb : 'no'),
             'dB before clamp: ' + (compute.dbBeforeClamp == null ? '--' : Number(compute.dbBeforeClamp).toFixed(2)),
             'dB before clamp min/max: ' + this.formatDiagRange(this.diag.minDbBeforeClamp, this.diag.maxDbBeforeClamp),
             'dB after display: ' + (this.diag.lastDisplayDb == null ? '--' : Number(this.diag.lastDisplayDb).toFixed(2)),

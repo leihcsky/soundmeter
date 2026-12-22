@@ -352,13 +352,13 @@ describe('IEC 61672 A-weighting formula and pipeline', () => {
         assert.notEqual(meter.getUnsmoothedAWeightedPower(frame2), frame2.smoothedPower);
     });
 
-    it('keeps default offset 113, allows localhost test offsets, and migrates legacy storage without shifting it', () => {
+    it('keeps default offset 110, allows localhost test offsets, and migrates legacy storage without shifting it', () => {
         const meter = ctx.SoundMeter;
-        assert.equal(meter.getDefaultCalibrationOffsetDb(), 113);
+        assert.equal(meter.getDefaultCalibrationOffsetDb(), 110);
 
         env.localStorage.setItem('soundmeter_calibration_offset_db', '86');
         const legacy = meter.loadCalibrationOffsetDb();
-        assert.equal(legacy, 113);
+        assert.equal(legacy, 110);
         assert.equal(meter.calibrationLegacyUnversioned, true);
         assert.equal(meter.calibrationNeedsRealign, true);
         assert.equal(env.localStorage.getItem('soundmeter_calibration_offset_db'), null);
