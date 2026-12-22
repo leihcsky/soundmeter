@@ -1920,7 +1920,7 @@ const SoundMeter = {
             const style = document.createElement('style');
             style.id = 'soundmeter-ui-style';
             style.textContent = [
-                '#soundmeterConfirmDialog{border:0;padding:0;background:transparent;max-width:min(28rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);}',
+                '#soundmeterConfirmDialog{position:fixed;inset:0;margin:auto;border:0;padding:0;background:transparent;width:min(28rem,calc(100vw - 2rem));max-width:min(28rem,calc(100vw - 2rem));height:fit-content;max-height:calc(100vh - 2rem);}',
                 '#soundmeterConfirmDialog::backdrop{background:rgba(15,23,42,.45);}',
                 '#soundmeterConfirmDialog[open]{animation:soundmeterDialogIn .16s ease;}',
                 '#soundmeterConfirmCard{background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.18);padding:1.15rem 1.15rem 1rem;overflow:auto;max-height:calc(100vh - 2rem);}',

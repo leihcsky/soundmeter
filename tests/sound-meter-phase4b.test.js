@@ -450,11 +450,12 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.match(js, /defaultCalibrationOffsetDb: 110/);
         assert.match(js, /parseCalibrationOffsetDb/);
         assert.match(js, /soundmeterConfirmDialog/);
+        assert.match(js, /#soundmeterConfirmDialog\{position:fixed;inset:0;margin:auto;/);
         assert.match(js, /calibration source:/);
         assert.doesNotMatch(js, /params\.get\('cal'\)/);
         PAGES.forEach((page) => {
             const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
-            assert.match(html, /sound-meter\.js\?v=20261222p4b2/);
+            assert.match(html, /sound-meter\.js\?v=20261222p4b3/);
             assert.match(html, /: 110;/);
             assert.doesNotMatch(html, /: 113;/);
             assert.match(html, /id="resetBtn"/);
