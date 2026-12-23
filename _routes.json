@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": [
+    "/docs",
+    "/docs/*",
+    "/tests",
+    "/tests/*",
+    "/*docs*",
+    "/*tests*",
+    "/*Docs*",
+    "/*Tests*",
+    "/*DOCS*",
+    "/*TESTS*",
+    "/%*",
+    "//*"
+  ],
+  "exclude": []
+}

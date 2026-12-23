@@ -199,16 +199,65 @@ test('updated pages link to the new anchors and keep internal docs private', () 
     assert.match(validation, /id="digital-signal-verification"/);
 });
 
-test('article keeps its publication date and sitemap records the updated pages', () => {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function toIsoDate(visible) {
+    const match = visible.match(/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/);
+    assert.ok(match, `unrecognized date ${visible}`);
+    const month = MONTHS.indexOf(match[1]) + 1;
+    assert.ok(month > 0, `unknown month ${match[1]}`);
+    return `${match[3]}-${String(month).padStart(2, '0')}-${String(match[2]).padStart(2, '0')}`;
+}
+
+test('article keeps its publication date and updated pages share one release date', () => {
     const article = read('blog/online-decibel-meter-accuracy-test.html');
     assert.match(article, /"datePublished": "2026-12-22"/);
-    assert.match(article, /"dateModified": "2026-12-23"/);
-    assert.match(article, /Published December 22, 2026 · Updated December 23, 2026 · Tested December 22, 2026/);
+    assert.match(article, /Published December 22, 2026/);
+    assert.match(article, /Tested December 22, 2026/);
+    assert.match(article, /<strong class="text-gray-900">Published:<\/strong> December 22, 2026/);
+    assert.match(article, /<strong class="text-gray-900">Tested:<\/strong> December 22, 2026/);
     assert.ok(article.indexOf('Follow-up in December 2026') < article.indexOf('Related Articles'));
+
+    const modified = article.match(/"dateModified": "(\d{4}-\d{2}-\d{2})"/);
+    assert.ok(modified, 'article dateModified is missing');
+    const releaseDate = modified[1];
+    assert.ok(releaseDate >= '2026-12-22', 'dateModified must not precede datePublished');
+
+    const visible = article.match(/Published December 22, 2026 · Updated ([A-Z][a-z]+ \d{1,2}, \d{4}) · Tested December 22, 2026/);
+    assert.ok(visible, 'visible Updated date is missing');
+    assert.equal(toIsoDate(visible[1]), releaseDate);
+
+    const about = article.match(/<strong class="text-gray-900">Updated:<\/strong> ([A-Z][a-z]+ \d{1,2}, \d{4})/);
+    assert.ok(about, 'About This Guide Updated date is missing');
+    assert.equal(toIsoDate(about[1]), releaseDate);
+
+    const changelog = read('changelog.html');
+    const latest = changelog.match(/<h2 class="text-xl font-bold text-gray-900">(\d{4}-\d{2}-\d{2})<\/h2>/);
+    assert.ok(latest, 'latest changelog date is missing');
+    assert.equal(latest[1], releaseDate);
+    assert.match(changelog, /<h2 class="text-xl font-bold text-gray-900">2026-12-22<\/h2>/);
 
     const sitemap = read('sitemap.xml');
     for (const loc of ['methodology', 'changelog', 'accuracy', 'validation', 'blog/online-decibel-meter-accuracy-test']) {
-        assert.match(sitemap, new RegExp(`https://realtimesoundmeter\\.org/${loc}</loc>\\s*<lastmod>2026-12-23</lastmod>`));
+        const entry = sitemap.match(new RegExp(`https://realtimesoundmeter\\.org/${loc}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`));
+        assert.ok(entry, `sitemap lastmod missing for ${loc}`);
+        assert.equal(entry[1], releaseDate, `${loc} lastmod`);
     }
     assert.doesNotMatch(sitemap, /2026-12-dsp-verification|measurement-validation-v2/);
+});
+
+test('Cloudflare Pages blocks internal docs and tests without blocking public data', () => {
+    const routes = JSON.parse(read('_routes.json'));
+    assert.equal(routes.version, 1);
+    for (const rule of ['/docs', '/docs/*', '/tests', '/tests/*']) {
+        assert.ok(routes.include.includes(rule), rule);
+    }
+    assert.deepEqual(routes.exclude, []);
+    assert.equal(routes.include.includes('/*'), false);
+
+    const middleware = read('functions/_middleware.js');
+    assert.match(middleware, /export async function onRequest\(context\)/);
+    assert.match(middleware, /status: 404/);
+    assert.match(middleware, /return context\.next\(\)/);
+    assert.equal(fs.existsSync(path.join(ROOT, '404.html')), false);
 });
