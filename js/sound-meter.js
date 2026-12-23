@@ -32,6 +32,19 @@ const SoundMeter = {
     displayMaxDb: 130,
     lastCaptureSnapshot: null,
     captureResourceState: 'idle',
+    warmupTargetMs: 300,
+    warmupActive: false,
+    warmupComplete: false,
+    warmupAudioStarted: false,
+    warmupElapsedMs: 0,
+    warmupFrameCount: 0,
+    warmupAbnormalFrames: 0,
+    measurementStartedAtMs: null,
+    measurementStartFrame: null,
+    firstMeasuredDb: null,
+    lastStereoDiag: null,
+    lastSelfTestResults: null,
+    selfTestRunning: false,
     calibrationOffsetDb: 110,
     calibrationMinDb: 60,
     calibrationMaxDb: 200,
@@ -106,6 +119,7 @@ const SoundMeter = {
         this.renderSessionStatistics();
         this.syncControlButtons();
         this.maybeInitDiagnostics();
+        this.maybeInitSelfTest();
         if (this.calibrationNeedsRealign) {
             this.showNotice(this.t('calibrationNeedsRealign', 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.'));
         }
@@ -205,7 +219,11 @@ const SoundMeter = {
             owned.analyser = owned.audioContext.createAnalyser();
             owned.levelAnalyser = owned.audioContext.createAnalyser();
             owned.microphone = owned.audioContext.createMediaStreamSource(owned.stream);
-            owned.javascriptNode = owned.audioContext.createScriptProcessor(2048, 1, 1);
+            owned.javascriptNode = owned.audioContext.createScriptProcessor(
+                2048,
+                this.isStereoDiagRequested() ? 2 : 1,
+                1
+            );
             owned.silentGain = owned.audioContext.createGain();
             owned.silentGain.gain.value = 0;
 
@@ -247,7 +265,8 @@ const SoundMeter = {
             this.silentGain.connect(this.audioContext.destination);
 
             this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
-            this.beginNewStatisticalSession({ measuring: true });
+            this.beginNewStatisticalSession({ measuring: true, warmup: true });
+            this.showWarmupDisplay();
             this.startDurationTicker();
 
             this.javascriptNode.onaudioprocess = (event) => {
@@ -341,6 +360,11 @@ const SoundMeter = {
         this.hadOutOfRange = false;
         this.lastValidDb = null;
         this.consecutiveInvalidFrames = 0;
+        this.firstMeasuredDb = null;
+        this.measurementStartedAtMs = null;
+        this.measurementStartFrame = null;
+        if (options.warmup === true) this.startCaptureWarmup();
+        else if (!(options.warmup === 'keep' && this.warmupActive)) this.clearCaptureWarmup();
         this.resetSessionMeasurement();
         this.invalidateSmoothing();
         this.clearVisualizerHistory();
@@ -372,7 +396,11 @@ const SoundMeter = {
     resetMeasurement: function() {
         if (this.isStarting) return false;
         if (this.isRunning) {
-            this.beginNewStatisticalSession({ measuring: true });
+            this.beginNewStatisticalSession({
+                measuring: true,
+                warmup: this.warmupActive ? 'keep' : false
+            });
+            if (this.warmupActive) this.showWarmupDisplay();
             this.showToast(this.t('toastMeasurementsReset', 'Measurements reset.'));
             return true;
         }
@@ -497,6 +525,7 @@ const SoundMeter = {
     },
 
     noteInputSamples: function(samples) {
+        if (this.selfTestRunning) return;
         if (!samples || !samples.length) return;
         for (let i = 0; i < samples.length; i++) {
             const sample = samples[i];
@@ -554,6 +583,7 @@ const SoundMeter = {
     },
 
     renderSessionStatistics: function() {
+        if (this.selfTestRunning) return;
         const snap = this.frozenSnapshot;
         const minValue = snap ? snap.minValue : (Number.isFinite(this.minValue) && this.minValue !== Infinity ? this.minValue : null);
         const maxValue = snap ? snap.maxValue : (Number.isFinite(this.maxValue) && this.maxValue !== -Infinity ? this.maxValue : null);
@@ -651,7 +681,7 @@ const SoundMeter = {
 
     restartRoundKeepingCapture: function() {
         this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
-        this.beginNewStatisticalSession({ measuring: this.isRunning });
+        this.beginNewStatisticalSession({ measuring: this.isRunning, warmup: false });
     },
 
     readStoredCalibrationVersion: function() {
@@ -1294,6 +1324,68 @@ const SoundMeter = {
         return mixed;
     },
 
+    channelRms: function(samples) {
+        if (!samples || !samples.length) return null;
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) {
+            const sample = samples[i];
+            if (!Number.isFinite(sample)) return null;
+            sum += sample * sample;
+        }
+        return Math.sqrt(sum / samples.length);
+    },
+
+    channelCorrelation: function(left, right) {
+        if (!left || !right || left.length !== right.length || !left.length) return null;
+        let sumL = 0;
+        let sumR = 0;
+        let sumLL = 0;
+        let sumRR = 0;
+        let sumLR = 0;
+        for (let i = 0; i < left.length; i++) {
+            const a = left[i];
+            const b = right[i];
+            if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+            sumL += a;
+            sumR += b;
+            sumLL += a * a;
+            sumRR += b * b;
+            sumLR += a * b;
+        }
+        const n = left.length;
+        const cov = sumLR / n - (sumL / n) * (sumR / n);
+        const varL = sumLL / n - (sumL / n) * (sumL / n);
+        const varR = sumRR / n - (sumR / n) * (sumR / n);
+        if (!(varL > 0) || !(varR > 0)) return null;
+        return cov / Math.sqrt(varL * varR);
+    },
+
+    noteStereoDiagnostics: function(event) {
+        if (!this.isStereoDiagRequested()) return;
+        const inputBuffer = event && event.inputBuffer;
+        if (!inputBuffer || typeof inputBuffer.getChannelData !== 'function') return;
+        const channelCount = inputBuffer.numberOfChannels || 1;
+        const left = inputBuffer.getChannelData(0);
+        const right = channelCount > 1 ? inputBuffer.getChannelData(1) : left;
+        const mixed = this.readMeasurementBlock(event);
+        const leftRms = this.channelRms(left);
+        const rightRms = this.channelRms(right);
+        const mixedRms = this.channelRms(mixed);
+        this.lastStereoDiag = {
+            channelCount: channelCount,
+            leftRms: leftRms,
+            rightRms: rightRms,
+            correlation: channelCount > 1 ? this.channelCorrelation(left, right) : 1,
+            leftPower: leftRms == null ? null : leftRms * leftRms,
+            rightPower: rightRms == null ? null : rightRms * rightRms,
+            mixedPower: mixedRms == null ? null : mixedRms * mixedRms,
+            processorInputChannels: this.javascriptNode && this.javascriptNode.channelCount != null
+                ? this.javascriptNode.channelCount
+                : (this.isStereoDiagRequested() ? 2 : 1)
+        };
+        if (this.diag) this.diag.lastStereo = this.lastStereoDiag;
+    },
+
     clearInterruptClock: function() {
         this.interruptStartedAt = null;
         this.noSignalMs = 0;
@@ -1307,9 +1399,82 @@ const SoundMeter = {
         this.noSignalMs = Math.max(0, this.nowMs() - this.interruptStartedAt);
     },
 
+    startCaptureWarmup: function() {
+        this.warmupActive = true;
+        this.warmupComplete = false;
+        this.warmupAudioStarted = false;
+        this.warmupElapsedMs = 0;
+        this.warmupFrameCount = 0;
+        this.warmupAbnormalFrames = 0;
+    },
+
+    clearCaptureWarmup: function() {
+        this.warmupActive = false;
+        this.warmupComplete = true;
+        this.warmupAudioStarted = false;
+        this.warmupElapsedMs = 0;
+        this.warmupFrameCount = 0;
+        this.warmupAbnormalFrames = 0;
+    },
+
+    showWarmupDisplay: function() {
+        const message = this.t('statusMicWarmup', 'Initializing microphone…');
+        this.showDisconnectedDisplay(message);
+        const statusText = document.getElementById('statusText');
+        if (statusText) statusText.textContent = message;
+    },
+
+    completeCaptureWarmup: function() {
+        this.warmupActive = false;
+        this.warmupComplete = true;
+        this.invalidateSmoothing();
+        this.resetSessionMeasurement();
+        this.statsIncomplete = false;
+        this.hadOutOfRange = false;
+        this.lastValidDb = null;
+        this.awaitingFirstValidFrame = true;
+        this.consecutiveInvalidFrames = 0;
+        this.firstMeasuredDb = null;
+        this.clearVisualizerHistory();
+        this.sessionStartedAtMs = Date.now();
+        this.sessionWallStartedAt = this.nowMs();
+        this.measurementStartedAtMs = this.sessionStartedAtMs;
+        this.measurementStartFrame = this.diag ? (this.diag.frames + 1) : (this.warmupFrameCount + 1);
+        const waiting = this.t('statusWaitingFirstReading', 'Waiting for a valid microphone signal…');
+        this.showDisconnectedDisplay(waiting);
+        const statusText = document.getElementById('statusText');
+        if (statusText) statusText.textContent = waiting;
+        this.renderSessionStatistics();
+    },
+
+    handleWarmupFrame: function(frame) {
+        if (!this.warmupAudioStarted) {
+            this.warmupAudioStarted = true;
+        }
+        const dt = this.getFrameDurationMs();
+        this.warmupElapsedMs += dt > 0 ? dt : 0;
+        this.warmupFrameCount += 1;
+        if (!frame || !frame.reportable) this.warmupAbnormalFrames += 1;
+        if (this.diag) {
+            this.diag.warmupDurationMs = this.warmupElapsedMs;
+            this.diag.warmupFrames = this.warmupFrameCount;
+            this.diag.warmupAbnormalFrames = this.warmupAbnormalFrames;
+            if (frame && Number.isFinite(frame.dbBeforeClamp)) {
+                this.updateMinMax(this.diag, 'preWarmupMinDb', 'preWarmupMaxDb', frame.dbBeforeClamp);
+            }
+        }
+        if (!this.selfTestRunning) {
+            this.showWarmupDisplay();
+            this.renderSessionStatistics();
+        }
+        if (this.warmupElapsedMs >= this.warmupTargetMs) {
+            this.completeCaptureWarmup();
+        }
+    },
+
     handleCaptureInterruption: function(reason) {
         if (!this.isRunning) return;
-        this.statsIncomplete = true;
+        if (!this.warmupActive) this.statsIncomplete = true;
         const origin = (reason === 'callback_timeout' && this.lastAudioCallbackAt)
             ? this.lastAudioCallbackAt
             : this.nowMs();
@@ -1330,10 +1495,20 @@ const SoundMeter = {
             this.pendingTimeDomain = block;
             this.measurementBlockLength = block.length;
         }
+        this.noteStereoDiagnostics(event);
         const frame = this.annotateFrameParticipation(this.analyzeFrame());
         this.pendingTimeDomain = null;
         this.recordComputeDiag(frame);
         this.noteDiagAudioFrame(frame);
+
+        if (this.warmupActive) {
+            this.handleWarmupFrame(frame);
+            if (frame.reason === 'track_ended') {
+                this.stopMeter();
+                this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
+            }
+            return;
+        }
 
         if (!frame.valid) {
             if (frame.status !== 'not_ready') this.statsIncomplete = true;
@@ -1376,6 +1551,20 @@ const SoundMeter = {
 
         this.lastValidDb = frame.displayDb;
         this.awaitingFirstValidFrame = false;
+        if (this.firstMeasuredDb == null) this.firstMeasuredDb = frame.displayDb;
+        if (this.measurementStartedAtMs == null) {
+            this.measurementStartedAtMs = Date.now();
+            this.measurementStartFrame = this.diag ? this.diag.frames : null;
+        }
+        if (this.diag) {
+            this.updateMinMax(this.diag, 'postWarmupMinDb', 'postWarmupMaxDb', frame.displayDb);
+            if (this.diag.firstMeasuredFrames.length < 10) {
+                this.diag.firstMeasuredFrames.push(this.summarizeDiagFrame(frame, this.diag.frames));
+            }
+            if (Number.isFinite(frame.weightingCorrectionDb)) {
+                this.diag.sessionAWeightingCorrectionDb = frame.weightingCorrectionDb;
+            }
+        }
         this.updateStatistics(frame.displayDb, frame);
         this.updateDisplay(frame.displayDb);
         this.syncControlButtons();
@@ -1408,6 +1597,7 @@ const SoundMeter = {
     },
 
     showDisconnectedDisplay: function(message) {
+        if (this.selfTestRunning) return;
         const decibelValue = document.getElementById('decibelValue');
         const statusText = document.getElementById('statusText');
         const exposureWarning = document.getElementById('exposureWarning');
@@ -2375,6 +2565,26 @@ const SoundMeter = {
         }
     },
 
+    isSelfTestRequested: function() {
+        if (!this.isDiagnosticsHost()) return false;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('selfTest') === '1';
+        } catch (_) {
+            return false;
+        }
+    },
+
+    isStereoDiagRequested: function() {
+        if (!this.isDiagnosticsHost()) return false;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('diag') === '1' && params.get('stereoDiag') === '1';
+        } catch (_) {
+            return false;
+        }
+    },
+
     maybeInitDiagnostics: function() {
         if (!this.isDiagnosticsRequested()) return;
         this.diag = this.createDiagState();
@@ -2412,8 +2622,36 @@ const SoundMeter = {
             belowRangeCount: 0,
             aboveRangeCount: 0,
             startupAbnormalFrameCount: 0,
+            warmupDurationMs: 0,
+            warmupFrames: 0,
+            warmupAbnormalFrames: 0,
+            measurementStartFrame: null,
+            measurementStartTime: null,
+            firstMeasuredDb: null,
+            firstAudioFrames: [],
+            firstMeasuredFrames: [],
+            preWarmupMinDb: null,
+            preWarmupMaxDb: null,
+            postWarmupMinDb: null,
+            postWarmupMaxDb: null,
+            sessionAWeightingCorrectionDb: null,
+            lastStereo: null,
             anomalyEvents: [],
             samples: []
+        };
+    },
+
+    summarizeDiagFrame: function(frame, frameIndex) {
+        const info = frame || {};
+        return {
+            frameIndex: frameIndex,
+            rawRms: info.rawRms == null ? null : info.rawRms,
+            rawDbFs: info.rawDbFs == null ? null : info.rawDbFs,
+            dbBeforeClamp: info.dbBeforeClamp == null ? null : info.dbBeforeClamp,
+            displayDb: info.displayDb == null ? null : info.displayDb,
+            status: info.status || null,
+            reason: info.reason || info.fallback || null,
+            warmup: !!this.warmupActive
         };
     },
 
@@ -2426,7 +2664,7 @@ const SoundMeter = {
     },
 
     recordComputeDiag: function(info) {
-        if (!this.diag) return;
+        if (!this.diag || this.selfTestRunning) return;
         this.diag.lastCompute = info || null;
     },
 
@@ -2445,12 +2683,24 @@ const SoundMeter = {
     },
 
     noteDiagAudioFrame: function(frame) {
-        if (!this.diag) return;
+        if (!this.diag || this.selfTestRunning) return;
         const now = Date.now();
         const info = this.annotateFrameParticipation(frame || this.diag.lastCompute || {});
         const dt = this.getFrameDurationMs();
         this.diag.frames += 1;
-        this.diag.lastDisplayDb = info.reportable ? info.displayDb : null;
+        this.diag.lastDisplayDb = (!this.warmupActive && info.reportable) ? info.displayDb : null;
+        if (this.diag.firstAudioFrames.length < 10) {
+            this.diag.firstAudioFrames.push(this.summarizeDiagFrame(info, this.diag.frames));
+        }
+        this.diag.warmupDurationMs = this.warmupElapsedMs;
+        this.diag.warmupFrames = this.warmupFrameCount;
+        this.diag.warmupAbnormalFrames = this.warmupAbnormalFrames;
+        this.diag.measurementStartFrame = this.measurementStartFrame;
+        this.diag.measurementStartTime = this.measurementStartedAtMs;
+        this.diag.firstMeasuredDb = this.firstMeasuredDb;
+        this.diag.sessionAWeightingCorrectionDb = info.weightingCorrectionDb == null
+            ? this.diag.sessionAWeightingCorrectionDb
+            : info.weightingCorrectionDb;
 
         if (info.fallback) this.diag.fallbackCount += 1;
         this.diag.lastUnweightedPower = info.unweightedPower == null ? null : info.unweightedPower;
@@ -2620,6 +2870,8 @@ const SoundMeter = {
             '<button type="button" id="soundmeter-diag-offset-80" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Test offset 80</button>',
             '<button type="button" id="soundmeter-diag-offset-100" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Test offset 100</button>',
             '<button type="button" id="soundmeter-diag-copy" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Copy diagnostics</button>',
+            this.isSelfTestRequested() ? '<button type="button" id="soundmeter-selftest-run" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Run DSP Self-Test</button>' : '',
+            this.isSelfTestRequested() ? '<button type="button" id="soundmeter-selftest-copy" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Copy self-test results</button>' : '',
             '</div>',
             '<pre id="soundmeter-diag-body" style="white-space:pre-wrap;margin:0"></pre>'
         ].join('');
@@ -2654,6 +2906,45 @@ const SoundMeter = {
         if (offset100Btn) offset100Btn.addEventListener('click', () => this.applyDevelopmentTestOffsetDb(100));
         const copyBtn = document.getElementById('soundmeter-diag-copy');
         if (copyBtn) copyBtn.addEventListener('click', () => this.copyDiagnostics());
+        const selfTestBtn = document.getElementById('soundmeter-selftest-run');
+        const selfTestCopyBtn = document.getElementById('soundmeter-selftest-copy');
+        if (selfTestBtn) selfTestBtn.addEventListener('click', () => this.runDspSelfTest());
+        if (selfTestCopyBtn) selfTestCopyBtn.addEventListener('click', () => this.copySelfTestResults());
+    },
+
+    maybeInitSelfTest: function() {
+        if (!this.isSelfTestRequested()) return;
+        if (!this.diag) {
+            this.diag = this.createDiagState();
+            this.ensureDiagPanel();
+            this.renderDiagnostics();
+        } else {
+            this.ensureDiagPanel();
+        }
+        this.ensureSelfTestPanel();
+    },
+
+    ensureSelfTestPanel: function() {
+        if (document.getElementById('soundmeter-selftest-panel')) return;
+        const panel = document.createElement('aside');
+        panel.id = 'soundmeter-selftest-panel';
+        panel.setAttribute('aria-label', 'DSP self-test');
+        panel.style.cssText = 'position:fixed;left:12px;top:72px;z-index:80;width:min(420px,calc(100vw - 24px));max-height:36vh;overflow:auto;background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:12px;padding:12px;font:12px/1.45 ui-monospace,Consolas,monospace;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+        panel.innerHTML = [
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px">',
+            '<strong style="font:600 12px sans-serif">DSP SELF-TEST · localhost only</strong>',
+            '<span style="opacity:.7">?selfTest=1</span></div>',
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">',
+            '<button type="button" id="soundmeter-selftest-run-panel" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Run DSP Self-Test</button>',
+            '<button type="button" id="soundmeter-selftest-copy-panel" style="padding:6px 8px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff">Copy self-test results</button>',
+            '</div>',
+            '<pre id="soundmeter-selftest-body" style="white-space:pre-wrap;margin:0">Idle. No microphone permission is required.</pre>'
+        ].join('');
+        document.body.appendChild(panel);
+        const runBtn = document.getElementById('soundmeter-selftest-run-panel');
+        const copyBtn = document.getElementById('soundmeter-selftest-copy-panel');
+        if (runBtn) runBtn.addEventListener('click', () => this.runDspSelfTest());
+        if (copyBtn) copyBtn.addEventListener('click', () => this.copySelfTestResults());
     },
 
     buildDiagnosticsText: function() {
@@ -2719,6 +3010,19 @@ const SoundMeter = {
             'below range count: ' + this.diag.belowRangeCount,
             'above range count: ' + this.diag.aboveRangeCount,
             'startup abnormal frame count: ' + this.diag.startupAbnormalFrameCount,
+            'warmup duration ms: ' + Number(this.warmupElapsedMs || 0).toFixed(1),
+            'warmup frames: ' + this.warmupFrameCount,
+            'warmup abnormal frames: ' + this.warmupAbnormalFrames,
+            'warmup active: ' + this.warmupActive,
+            'measurement start frame: ' + (this.measurementStartFrame == null ? '--' : this.measurementStartFrame),
+            'measurement start time: ' + (this.measurementStartedAtMs == null ? '--' : this.measurementStartedAtMs),
+            'first measured dB: ' + (this.firstMeasuredDb == null ? '--' : Number(this.firstMeasuredDb).toFixed(2)),
+            'first 10 audio frames: ' + JSON.stringify(this.diag.firstAudioFrames || []),
+            'first 10 measured frames: ' + JSON.stringify(this.diag.firstMeasuredFrames || []),
+            'pre-warmup min/max: ' + this.formatDiagRange(this.diag.preWarmupMinDb, this.diag.preWarmupMaxDb),
+            'post-warmup min/max: ' + this.formatDiagRange(this.diag.postWarmupMinDb, this.diag.postWarmupMaxDb),
+            'session A-weighting correction dB: ' + (this.diag.sessionAWeightingCorrectionDb == null ? '--' : Number(this.diag.sessionAWeightingCorrectionDb).toFixed(2)),
+            'stereo diag: ' + (this.lastStereoDiag ? JSON.stringify(this.lastStereoDiag) : (this.isStereoDiagRequested() ? 'waiting' : 'off')),
             'zero readings: ' + this.diag.zeroReadingCount,
             'below display range: ' + this.diag.clampedLowCount,
             'fallback count: ' + this.diag.fallbackCount,
@@ -2780,5 +3084,496 @@ const SoundMeter = {
     formatDiagRatio: function(value) {
         if (value == null || !Number.isFinite(Number(value))) return '--';
         return Number(value).toExponential(4);
+    },
+
+    independentRms: function(samples) {
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+        return Math.sqrt(sum / samples.length);
+    },
+
+    independentAWeightingDb: function(fHz) {
+        if (!(fHz > 0) || !Number.isFinite(fHz)) return Number.NEGATIVE_INFINITY;
+        const f2 = fHz * fHz;
+        const f1 = 20.598997;
+        const f2c = 107.65265;
+        const f3 = 737.86223;
+        const f4 = 12194.217;
+        const ra = (f4 * f4 * f2 * f2) /
+            ((f2 + f1 * f1) * Math.sqrt((f2 + f2c * f2c) * (f2 + f3 * f3)) * (f2 + f4 * f4));
+        if (!(ra > 0) || !Number.isFinite(ra)) return Number.NEGATIVE_INFINITY;
+        return 20 * Math.log10(ra) + 2.0;
+    },
+
+    makeSeededRng: function(seed) {
+        let state = seed >>> 0;
+        return function rng() {
+            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+            return state / 4294967296;
+        };
+    },
+
+    generateSelfTestSignal: function(kind, sampleRate, length, options) {
+        options = options || {};
+        const samples = new Float32Array(length);
+        const peak = options.peak == null ? 0.01 * Math.SQRT2 : options.peak;
+        if (kind === 'silence') return samples;
+        if (kind === 'near-zero') {
+            samples[0] = 1e-12;
+            return samples;
+        }
+        if (kind === 'sine') {
+            const freq = options.freq || 1000;
+            for (let i = 0; i < length; i++) {
+                samples[i] = peak * Math.sin(2 * Math.PI * freq * i / sampleRate);
+            }
+            return samples;
+        }
+        const rng = this.makeSeededRng(options.seed || 123456789);
+        if (kind === 'white') {
+            for (let i = 0; i < length; i++) samples[i] = (rng() * 2 - 1) * (options.amp || 0.02);
+            return samples;
+        }
+        if (kind === 'pink') {
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < length; i++) {
+                const white = rng() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                b6 = white * 0.115926;
+                samples[i] = pink * (options.amp || 0.02);
+            }
+            return samples;
+        }
+        return samples;
+    },
+
+    snapshotSelfTestIsolation: function() {
+        return {
+            calibrationOffsetDb: this.calibrationOffsetDb,
+            sessionCalibrationOffsetDb: this.sessionCalibrationOffsetDb,
+            minValue: this.minValue,
+            maxValue: this.maxValue,
+            sessionSumAPowerTime: this.sessionSumAPowerTime,
+            sessionSumUnweightedPowerTime: this.sessionSumUnweightedPowerTime,
+            validTimeSec: this.validTimeSec,
+            leqPower: this.leqPower,
+            lastDbEstimate: this.lastDbEstimate,
+            lastUnsmoothedAPower: this.lastUnsmoothedAPower,
+            aWeightPowerWeights: this.aWeightPowerWeights,
+            measurementWeightFftSize: this.measurementWeightFftSize,
+            audioContext: this.audioContext,
+            levelAnalyser: this.levelAnalyser,
+            timeDomainData: this.timeDomainData,
+            pendingTimeDomain: this.pendingTimeDomain,
+            measurementBlockLength: this.measurementBlockLength,
+            warmupActive: this.warmupActive,
+            warmupComplete: this.warmupComplete,
+            warmupAudioStarted: this.warmupAudioStarted,
+            warmupElapsedMs: this.warmupElapsedMs,
+            warmupFrameCount: this.warmupFrameCount,
+            warmupAbnormalFrames: this.warmupAbnormalFrames,
+            isRunning: this.isRunning,
+            statsIncomplete: this.statsIncomplete,
+            hadOutOfRange: this.hadOutOfRange,
+            lastValidDb: this.lastValidDb,
+            awaitingFirstValidFrame: this.awaitingFirstValidFrame,
+            consecutiveInvalidFrames: this.consecutiveInvalidFrames,
+            firstMeasuredDb: this.firstMeasuredDb,
+            measurementStartedAtMs: this.measurementStartedAtMs,
+            measurementStartFrame: this.measurementStartFrame,
+            sessionPeakAbs: this.sessionPeakAbs,
+            sessionClippedSamples: this.sessionClippedSamples,
+            sessionSampleCount: this.sessionSampleCount,
+            frozenSnapshot: this.frozenSnapshot,
+            lastStereoDiag: this.lastStereoDiag,
+            statusText: (typeof document !== 'undefined' && document.getElementById('statusText'))
+                ? document.getElementById('statusText').textContent
+                : null,
+            decibelText: (typeof document !== 'undefined' && document.getElementById('decibelValue'))
+                ? document.getElementById('decibelValue').textContent
+                : null
+        };
+    },
+
+    restoreSelfTestIsolation: function(snap) {
+        if (!snap) return;
+        this.calibrationOffsetDb = snap.calibrationOffsetDb;
+        this.sessionCalibrationOffsetDb = snap.sessionCalibrationOffsetDb;
+        this.minValue = snap.minValue;
+        this.maxValue = snap.maxValue;
+        this.sessionSumAPowerTime = snap.sessionSumAPowerTime;
+        this.sessionSumUnweightedPowerTime = snap.sessionSumUnweightedPowerTime;
+        this.validTimeSec = snap.validTimeSec;
+        this.leqPower = snap.leqPower;
+        this.lastDbEstimate = snap.lastDbEstimate;
+        this.lastUnsmoothedAPower = snap.lastUnsmoothedAPower;
+        this.aWeightPowerWeights = snap.aWeightPowerWeights;
+        this.measurementWeightFftSize = snap.measurementWeightFftSize;
+        this.audioContext = snap.audioContext;
+        this.levelAnalyser = snap.levelAnalyser;
+        this.timeDomainData = snap.timeDomainData;
+        this.pendingTimeDomain = snap.pendingTimeDomain;
+        this.measurementBlockLength = snap.measurementBlockLength;
+        this.warmupActive = snap.warmupActive;
+        this.warmupComplete = snap.warmupComplete;
+        this.warmupAudioStarted = snap.warmupAudioStarted;
+        this.warmupElapsedMs = snap.warmupElapsedMs;
+        this.warmupFrameCount = snap.warmupFrameCount;
+        this.warmupAbnormalFrames = snap.warmupAbnormalFrames;
+        this.isRunning = snap.isRunning;
+        this.statsIncomplete = snap.statsIncomplete;
+        this.hadOutOfRange = snap.hadOutOfRange;
+        this.lastValidDb = snap.lastValidDb;
+        this.awaitingFirstValidFrame = snap.awaitingFirstValidFrame;
+        this.consecutiveInvalidFrames = snap.consecutiveInvalidFrames;
+        this.firstMeasuredDb = snap.firstMeasuredDb;
+        this.measurementStartedAtMs = snap.measurementStartedAtMs;
+        this.measurementStartFrame = snap.measurementStartFrame;
+        this.sessionPeakAbs = snap.sessionPeakAbs;
+        this.sessionClippedSamples = snap.sessionClippedSamples;
+        this.sessionSampleCount = snap.sessionSampleCount;
+        this.frozenSnapshot = snap.frozenSnapshot;
+        this.lastStereoDiag = snap.lastStereoDiag;
+        this.renderSessionStatistics();
+        if (this.isRunning) {
+            if (this.warmupActive) this.showWarmupDisplay();
+            else if (this.lastValidDb != null) this.updateDisplay(this.lastValidDb);
+            else this.clearLiveDisplay({ measuring: true });
+        } else if (this.frozenSnapshot) {
+            const statusText = document.getElementById('statusText');
+            const decibelValue = document.getElementById('decibelValue');
+            if (statusText && snap.statusText != null) statusText.textContent = snap.statusText;
+            if (decibelValue && snap.decibelText != null) decibelValue.textContent = snap.decibelText;
+        } else {
+            this.restoreIdleDisplay();
+        }
+        if (this.diag) this.renderDiagnostics();
+    },
+
+    independentFftRadix2: function(re, im) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+            let bit = n >> 1;
+            for (; j & bit; bit >>= 1) j ^= bit;
+            j ^= bit;
+            if (i < j) {
+                const tr = re[i]; re[i] = re[j]; re[j] = tr;
+                const ti = im[i]; im[i] = im[j]; im[j] = ti;
+            }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+            const ang = -2 * Math.PI / len;
+            const wlenRe = Math.cos(ang);
+            const wlenIm = Math.sin(ang);
+            for (let i = 0; i < n; i += len) {
+                let wRe = 1;
+                let wIm = 0;
+                for (let j = 0; j < len / 2; j++) {
+                    const uRe = re[i + j];
+                    const uIm = im[i + j];
+                    const vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
+                    const vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
+                    re[i + j] = uRe + vRe;
+                    im[i + j] = uIm + vIm;
+                    re[i + j + len / 2] = uRe - vRe;
+                    im[i + j + len / 2] = uIm - vIm;
+                    const nextRe = wRe * wlenRe - wIm * wlenIm;
+                    wIm = wRe * wlenIm + wIm * wlenRe;
+                    wRe = nextRe;
+                }
+            }
+        }
+    },
+
+    independentAWeightedDigitalDb: function(samples, sampleRate) {
+        const n = samples.length;
+        const re = new Float64Array(n);
+        const im = new Float64Array(n);
+        const n1 = Math.max(1, n - 1);
+        let mean = 0;
+        for (let i = 0; i < n; i++) mean += samples[i];
+        mean /= n;
+        let sumSq = 0;
+        for (let i = 0; i < n; i++) {
+            const x = samples[i] - mean;
+            sumSq += x * x;
+            const phase = (2 * Math.PI * i) / n1;
+            const w = 0.42 - 0.5 * Math.cos(phase) + 0.08 * Math.cos(2 * phase);
+            re[i] = samples[i] * w;
+        }
+        const framePower = sumSq / n;
+        if (!(framePower > 0)) return null;
+        this.independentFftRadix2(re, im);
+        const bins = Math.floor(n / 2);
+        let sumU = 0;
+        let sumW = 0;
+        for (let k = 0; k < bins; k++) {
+            const mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]) / n;
+            const power = mag * mag;
+            const freq = (k * sampleRate) / n;
+            const aDb = this.independentAWeightingDb(freq);
+            const weight = Number.isFinite(aDb) ? Math.pow(10, aDb / 10) : 0;
+            sumU += power;
+            sumW += power * weight;
+        }
+        const ratio = (sumU > 0 && sumW > 0) ? (sumW / sumU) : 1;
+        return 10 * Math.log10(framePower * ratio);
+    },
+
+    measureSelfTestBlocks: function(blocks, sampleRate) {
+        this.audioContext = { sampleRate: sampleRate, state: 'running' };
+        this.levelAnalyser = { fftSize: blocks[0].length, frequencyBinCount: blocks[0].length / 2 };
+        this.calibrationOffsetDb = this.defaultCalibrationOffsetDb;
+        this.sessionCalibrationOffsetDb = this.defaultCalibrationOffsetDb;
+        this.warmupActive = false;
+        this.isRunning = false;
+        this.minValue = Infinity;
+        this.maxValue = -Infinity;
+        this.sessionSumAPowerTime = 0;
+        this.sessionSumUnweightedPowerTime = 0;
+        this.validTimeSec = 0;
+        this.invalidateSmoothing();
+        this.precomputeAWeighting(blocks[0].length);
+        let last = null;
+        const dt = blocks[0].length / sampleRate;
+        for (let i = 0; i < blocks.length; i++) {
+            this.pendingTimeDomain = blocks[i];
+            last = this.analyzeFrame();
+            this.pendingTimeDomain = null;
+            if (last && last.valid) this.accumulateValidBlock(last, dt);
+        }
+        return last;
+    },
+
+    formatSelfTestRow: function(row) {
+        return [
+            row.signal,
+            row.sampleRate,
+            row.inputRms == null ? '--' : Number(row.inputRms).toExponential(4),
+            row.inputDbFs == null ? '--' : Number(row.inputDbFs).toFixed(2),
+            row.unweightedLeq == null ? '--' : Number(row.unweightedLeq).toFixed(2),
+            row.aWeightedLeq == null ? '--' : Number(row.aWeightedLeq).toFixed(2),
+            row.aWeightingCorrection == null ? '--' : Number(row.aWeightingCorrection).toFixed(2),
+            row.calibrationOffset,
+            row.expected == null ? '--' : (typeof row.expected === 'number' ? Number(row.expected).toFixed(2) : row.expected),
+            row.actual == null ? '--' : (typeof row.actual === 'number' ? Number(row.actual).toFixed(2) : row.actual),
+            row.absDiff == null ? '--' : Number(row.absDiff).toFixed(3),
+            row.pass ? 'PASS' : 'FAIL',
+            row.toleranceNote || ''
+        ].join(' | ');
+    },
+
+    runDspSelfTest: function() {
+        if (!this.isSelfTestRequested() || this.selfTestRunning) return this.lastSelfTestResults;
+        if (this.isRunning || this.isStarting) {
+            this.lastSelfTestResults = { error: 'Stop the live measurement before running the DSP self-test.' };
+            this.renderSelfTestResults();
+            return this.lastSelfTestResults;
+        }
+        this.selfTestRunning = true;
+        const isolation = this.snapshotSelfTestIsolation();
+        const results = [];
+        const offset = this.defaultCalibrationOffsetDb;
+        const blockSize = 2048;
+        const blockCount = 12;
+        const cases = [];
+        [44100, 48000].forEach((sampleRate) => {
+            [100, 500, 1000, 4000, 8000].forEach((freq) => {
+                cases.push({ kind: 'sine', freq: freq, sampleRate: sampleRate, name: freq + ' Hz sine' });
+            });
+            cases.push({ kind: 'pink', sampleRate: sampleRate, name: 'Fixed-seed pink noise' });
+            cases.push({ kind: 'white', sampleRate: sampleRate, name: 'Fixed-seed white noise' });
+            cases.push({ kind: 'silence', sampleRate: sampleRate, name: 'Digital silence' });
+            cases.push({ kind: 'near-zero', sampleRate: sampleRate, name: 'Near-zero startup frames' });
+        });
+
+        try {
+            cases.forEach((item) => {
+                const blocks = [];
+                for (let i = 0; i < blockCount; i++) {
+                    blocks.push(this.generateSelfTestSignal(item.kind, item.sampleRate, blockSize, {
+                        freq: item.freq,
+                        peak: 0.01 * Math.SQRT2,
+                        seed: 123456789,
+                        amp: 0.02
+                    }));
+                }
+                const rms = this.independentRms(blocks[0]);
+                const inputDbFs = rms > 0 ? 20 * Math.log10(rms) : null;
+                const last = this.measureSelfTestBlocks(blocks, item.sampleRate);
+                const unweightedLeq = this.getSessionUnweightedDigitalDb();
+                const aWeightedLeq = this.getSessionAWeightedDigitalDb();
+                const correction = (unweightedLeq != null && aWeightedLeq != null) ? (aWeightedLeq - unweightedLeq) : null;
+                let expected = null;
+                let actual = null;
+                let tolerance = 0.5;
+                let note = 'Sine tolerance 0.5 dB covers Blackman window and bin alignment; identical digital input should stay within 0.1 dB across browsers.';
+                if (item.kind === 'silence') {
+                    expected = 'invalid';
+                    actual = last && last.valid ? 'valid' : 'invalid';
+                    tolerance = 0;
+                    note = 'Digital silence must remain invalid.';
+                } else if (item.kind === 'near-zero') {
+                    expected = 'not_reportable';
+                    actual = last && last.reportable ? 'reportable' : 'not_reportable';
+                    tolerance = 0;
+                    note = 'Near-zero startup residue must not become a reportable reading.';
+                } else if (item.kind === 'sine') {
+                    const aWeight = this.independentAWeightingDb(item.freq);
+                    expected = inputDbFs + aWeight + offset;
+                    actual = this.getSessionLeqDb();
+                    if (item.freq === 1000) {
+                        tolerance = 0.5;
+                        note = '1 kHz A-weighting is ~0 dB. RMS 0.01 is -40 dBFS; peak is RMS*sqrt(2). Tolerance 0.5 dB for window/bin error.';
+                    } else {
+                        tolerance = 1.5;
+                        note = 'Off-1 kHz sine tolerance 1.5 dB vs analytic A(f), due to window leakage and bin-center weighting.';
+                    }
+                } else {
+                    const independentDigital = this.independentAWeightedDigitalDb(blocks[0], item.sampleRate);
+                    expected = independentDigital;
+                    actual = aWeightedLeq;
+                    tolerance = 1.0;
+                    note = 'Noise expected value uses an independent Blackman/FFT/IEC A-weighting reference, not the production accumulator. Tolerance 1.0 dB covers implementation rounding; identical PCM across browsers should stay within 0.1 dB.';
+                }
+                const absDiff = (typeof expected === 'number' && typeof actual === 'number') ? Math.abs(actual - expected) : 0;
+                const pass = (typeof expected === 'number' && typeof actual === 'number')
+                    ? absDiff <= tolerance
+                    : expected === actual;
+                results.push({
+                    signal: item.name,
+                    sampleRate: item.sampleRate,
+                    inputRms: rms,
+                    inputDbFs: inputDbFs,
+                    unweightedLeq: unweightedLeq,
+                    aWeightedLeq: aWeightedLeq,
+                    aWeightingCorrection: correction,
+                    calibrationOffset: offset,
+                    expected: expected,
+                    actual: actual,
+                    absDiff: absDiff,
+                    pass: pass,
+                    toleranceNote: note
+                });
+            });
+
+            const startupRate = 48000;
+            const startupBlocks = [];
+            const near = this.generateSelfTestSignal('near-zero', startupRate, blockSize);
+            const low = this.generateSelfTestSignal('sine', startupRate, blockSize, { freq: 1000, peak: Math.pow(10, (8.2 - offset) / 20) * Math.SQRT2 });
+            const normal = this.generateSelfTestSignal('sine', startupRate, blockSize, { freq: 1000, peak: Math.pow(10, (62 - offset) / 20) * Math.SQRT2 });
+            startupBlocks.push(near, low, normal);
+            this.measureSelfTestBlocks(startupBlocks, startupRate);
+            this.startCaptureWarmup();
+            this.minValue = Infinity;
+            this.maxValue = -Infinity;
+            this.validTimeSec = 0;
+            this.sessionSumAPowerTime = 0;
+            this.sessionSumUnweightedPowerTime = 0;
+            for (let i = 0; i < startupBlocks.length; i++) {
+                this.processAudioFrame({
+                    inputBuffer: {
+                        numberOfChannels: 1,
+                        getChannelData() { return startupBlocks[i]; }
+                    }
+                });
+            }
+            const startupMin = this.minValue;
+            results.push({
+                signal: 'Startup transient sequence',
+                sampleRate: startupRate,
+                inputRms: this.independentRms(normal),
+                inputDbFs: 20 * Math.log10(this.independentRms(normal)),
+                unweightedLeq: this.getSessionUnweightedDigitalDb(),
+                aWeightedLeq: this.getSessionAWeightedDigitalDb(),
+                aWeightingCorrection: null,
+                calibrationOffset: offset,
+                expected: 'warmup_excludes_transition',
+                actual: startupMin === Infinity ? 'warmup_excludes_transition' : String(startupMin),
+                absDiff: 0,
+                pass: startupMin === Infinity,
+                toleranceNote: 'Startup -93/8.2/62 dB frames must not enter Min while warmup is active.'
+            });
+
+            const altRate = 48000;
+            const quiet = this.generateSelfTestSignal('sine', altRate, blockSize, { freq: 1000, peak: Math.pow(10, (40 - offset) / 20) * Math.SQRT2 });
+            const loud = this.generateSelfTestSignal('sine', altRate, blockSize, { freq: 1000, peak: Math.pow(10, (80 - offset) / 20) * Math.SQRT2 });
+            const altBlocks = [];
+            for (let i = 0; i < 10; i++) altBlocks.push(quiet);
+            for (let i = 0; i < 10; i++) altBlocks.push(loud);
+            this.measureSelfTestBlocks(altBlocks, altRate);
+            const quietDigital = this.independentAWeightedDigitalDb(quiet, altRate);
+            const loudDigital = this.independentAWeightedDigitalDb(loud, altRate);
+            const quietPower = Math.pow(10, quietDigital / 10);
+            const loudPower = Math.pow(10, loudDigital / 10);
+            const expectedLeq = 10 * Math.log10((quietPower * 10 + loudPower * 10) / 20) + offset;
+            const actualLeq = this.getSessionLeqDb();
+            results.push({
+                signal: 'Known alternating power levels',
+                sampleRate: altRate,
+                inputRms: this.independentRms(loud),
+                inputDbFs: 20 * Math.log10(this.independentRms(loud)),
+                unweightedLeq: this.getSessionUnweightedDigitalDb(),
+                aWeightedLeq: this.getSessionAWeightedDigitalDb(),
+                aWeightingCorrection: null,
+                calibrationOffset: offset,
+                expected: expectedLeq,
+                actual: actualLeq,
+                absDiff: actualLeq == null ? null : Math.abs(actualLeq - expectedLeq),
+                pass: actualLeq != null && Math.abs(actualLeq - expectedLeq) <= 1.5,
+                toleranceNote: 'Independent Leq = 10*log10(mean power)+offset. 1.5 dB covers A-weight/window error on the generated 1 kHz blocks.'
+            });
+        } finally {
+            this.selfTestRunning = false;
+            this.restoreSelfTestIsolation(isolation);
+        }
+
+        this.lastSelfTestResults = {
+            generatedAt: Date.now(),
+            offset: offset,
+            rows: results,
+            passCount: results.filter((row) => row.pass).length,
+            failCount: results.filter((row) => !row.pass).length
+        };
+        this.renderSelfTestResults();
+        return this.lastSelfTestResults;
+    },
+
+    renderSelfTestResults: function() {
+        const body = document.getElementById('soundmeter-selftest-body');
+        if (!body) return;
+        const results = this.lastSelfTestResults;
+        if (!results) {
+            body.textContent = 'Idle. No microphone permission is required.';
+            return;
+        }
+        if (results.error) {
+            body.textContent = results.error;
+            return;
+        }
+        const lines = [
+            'DSP self-test  pass=' + results.passCount + ' fail=' + results.failCount,
+            'signal | rate | RMS | dBFS | unweighted Leq | A-weighted Leq | A corr | offset | expected | actual | abs diff | result | note'
+        ];
+        results.rows.forEach((row) => lines.push(this.formatSelfTestRow(row)));
+        body.textContent = lines.join('\n');
+    },
+
+    copySelfTestResults: function() {
+        if (!this.isSelfTestRequested()) return Promise.resolve('');
+        const body = document.getElementById('soundmeter-selftest-body');
+        const text = body ? body.textContent : '';
+        try {
+            if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                return navigator.clipboard.writeText(text).then(() => text, () => text);
+            }
+        } catch (_) {}
+        return Promise.resolve(text);
     }
 };

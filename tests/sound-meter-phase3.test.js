@@ -194,6 +194,10 @@ function sineEvent(amp) {
     return { inputBuffer: { getChannelData() { return samples; } } };
 }
 
+function finishWarmup(meter, amp) {
+    for (let i = 0; i < 8; i++) meter.processAudioFrame(sineEvent(amp == null ? 0.1 : amp));
+}
+
 describe('Phase 3 reset, display, report, and layout', () => {
     it('resets a running measurement without requesting the microphone again', async () => {
         let gumCalls = 0;
@@ -262,6 +266,7 @@ describe('Phase 3 reset, display, report, and layout', () => {
         ctx.window.AudioContext = FakeContext;
         vm.runInContext('window.AudioContext = AudioContext;', ctx);
         await ctx.SoundMeter.startMeter();
+        finishWarmup(ctx.SoundMeter, 0.2);
         for (let i = 0; i < 20; i++) ctx.SoundMeter.processAudioFrame(sineEvent(0.2));
         ctx.SoundMeter.resetMeasurement();
         assert.equal(ctx.SoundMeter.leqPower, null);
@@ -277,6 +282,7 @@ describe('Phase 3 reset, display, report, and layout', () => {
         fresh.window.AudioContext = FakeContext;
         vm.runInContext('window.AudioContext = AudioContext;', fresh);
         await fresh.SoundMeter.startMeter();
+        finishWarmup(fresh.SoundMeter, 0.02);
         fresh.SoundMeter.processAudioFrame(sineEvent(0.02));
         assert.ok(Math.abs(afterReset - fresh.SoundMeter.lastValidDb) < 0.6);
         ctx.SoundMeter.stopMeter();
