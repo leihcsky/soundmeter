@@ -1,0 +1,41 @@
+browser,signal,rate_hz,rms,input_dbfs,unweighted_leq_dbfs,a_weighted_leq_dbfs,a_correction_db,offset_db,result_type,expected,actual,absolute_difference_db,tolerance_db,result
+Chrome,100 Hz sine,44100,9.9149e-3,-40.07,-40.10,-59.00,-18.89,110,estimate_dB,50.78,51.00,0.221,1.5,PASS
+Chrome,500 Hz sine,44100,9.9913e-3,-40.01,-40.01,-43.26,-3.25,110,estimate_dB,66.75,66.74,0.001,1.5,PASS
+Chrome,1000 Hz sine,44100,1.0005e-2,-40.00,-40.00,-40.00,-0.00,110,estimate_dB,70.01,70.00,0.001,0.5,PASS
+Chrome,4000 Hz sine,44100,9.9978e-3,-40.00,-40.00,-39.04,0.96,110,estimate_dB,70.96,70.96,0.000,1.5,PASS
+Chrome,8000 Hz sine,44100,9.9998e-3,-40.00,-40.00,-41.15,-1.15,110,estimate_dB,68.85,68.85,0.000,1.5,PASS
+Chrome,Fixed-seed pink noise,44100,4.0667e-2,-27.82,-28.10,-33.50,-5.40,110,digital_A_dBFS,-33.50,-33.50,0.000,1.0,PASS
+Chrome,Fixed-seed white noise,44100,1.1557e-2,-38.74,-38.74,-41.20,-2.45,110,digital_A_dBFS,-41.20,-41.20,0.000,1.0,PASS
+Chrome,Digital silence,44100,0.0000e+0,,,,,110,state,invalid,invalid,,,PASS
+Chrome,Near-zero startup frames,44100,2.2097e-14,-273.11,-273.12,-275.52,-2.41,110,state,not_reportable,not_reportable,,,PASS
+Chrome,100 Hz sine,48000,1.0017e-2,-39.99,-40.00,-58.85,-18.85,110,estimate_dB,50.87,51.15,0.278,1.5,PASS
+Chrome,500 Hz sine,48000,1.0014e-2,-39.99,-39.99,-43.24,-3.25,110,estimate_dB,66.77,66.76,0.002,1.5,PASS
+Chrome,1000 Hz sine,48000,9.9901e-3,-40.01,-40.01,-40.01,-0.00,110,estimate_dB,69.99,69.99,0.001,0.5,PASS
+Chrome,4000 Hz sine,48000,9.9963e-3,-40.00,-40.00,-39.04,0.96,110,estimate_dB,70.96,70.96,0.000,1.5,PASS
+Chrome,8000 Hz sine,48000,9.9988e-3,-40.00,-40.00,-41.15,-1.15,110,estimate_dB,68.85,68.85,0.000,1.5,PASS
+Chrome,Fixed-seed pink noise,48000,4.0667e-2,-27.82,-28.10,-33.44,-5.34,110,digital_A_dBFS,-33.44,-33.44,0.000,1.0,PASS
+Chrome,Fixed-seed white noise,48000,1.1557e-2,-38.74,-38.74,-41.49,-2.75,110,digital_A_dBFS,-41.49,-41.49,0.000,1.0,PASS
+Chrome,Digital silence,48000,0.0000e+0,,,,,110,state,invalid,invalid,,,PASS
+Chrome,Near-zero startup frames,48000,2.2097e-14,-273.11,-273.12,-275.84,-2.72,110,state,not_reportable,not_reportable,,,PASS
+Chrome,Startup transient sequence,48000,3.9771e-3,-48.01,,,,110,state,warmup_excludes_transition,warmup_excludes_transition,,,PASS
+Chrome,Known alternating power levels,48000,3.1592e-2,-30.01,-33.02,-33.02,,110,estimate_dB,76.98,76.98,0.000,1.5,PASS
+Firefox,100 Hz sine,44100,9.9149e-3,-40.07,-40.10,-59.00,-18.89,110,estimate_dB,50.78,51.00,0.221,1.5,PASS
+Firefox,500 Hz sine,44100,9.9913e-3,-40.01,-40.01,-43.26,-3.25,110,estimate_dB,66.75,66.74,0.001,1.5,PASS
+Firefox,1000 Hz sine,44100,1.0005e-2,-40.00,-40.00,-40.00,-0.00,110,estimate_dB,70.01,70.00,0.001,0.5,PASS
+Firefox,4000 Hz sine,44100,9.9978e-3,-40.00,-40.00,-39.04,0.96,110,estimate_dB,70.96,70.96,0.000,1.5,PASS
+Firefox,8000 Hz sine,44100,9.9998e-3,-40.00,-40.00,-41.15,-1.15,110,estimate_dB,68.85,68.85,0.000,1.5,PASS
+Firefox,Fixed-seed pink noise,44100,4.0667e-2,-27.82,-28.10,-33.50,-5.40,110,digital_A_dBFS,-33.50,-33.50,0.000,1.0,PASS
+Firefox,Fixed-seed white noise,44100,1.1557e-2,-38.74,-38.74,-41.20,-2.45,110,digital_A_dBFS,-41.20,-41.20,0.000,1.0,PASS
+Firefox,Digital silence,44100,0.0000e+0,,,,,110,state,invalid,invalid,,,PASS
+Firefox,Near-zero startup frames,44100,2.2097e-14,-273.11,-273.12,-275.52,-2.41,110,state,not_reportable,not_reportable,,,PASS
+Firefox,100 Hz sine,48000,1.0017e-2,-39.99,-40.00,-58.85,-18.85,110,estimate_dB,50.87,51.15,0.278,1.5,PASS
+Firefox,500 Hz sine,48000,1.0014e-2,-39.99,-39.99,-43.24,-3.25,110,estimate_dB,66.77,66.76,0.002,1.5,PASS
+Firefox,1000 Hz sine,48000,9.9901e-3,-40.01,-40.01,-40.01,-0.00,110,estimate_dB,69.99,69.99,0.001,0.5,PASS
+Firefox,4000 Hz sine,48000,9.9963e-3,-40.00,-40.00,-39.04,0.96,110,estimate_dB,70.96,70.96,0.000,1.5,PASS
+Firefox,8000 Hz sine,48000,9.9988e-3,-40.00,-40.00,-41.15,-1.15,110,estimate_dB,68.85,68.85,0.000,1.5,PASS
+Firefox,Fixed-seed pink noise,48000,4.0667e-2,-27.82,-28.10,-33.44,-5.34,110,digital_A_dBFS,-33.44,-33.44,0.000,1.0,PASS
+Firefox,Fixed-seed white noise,48000,1.1557e-2,-38.74,-38.74,-41.49,-2.75,110,digital_A_dBFS,-41.49,-41.49,0.000,1.0,PASS
+Firefox,Digital silence,48000,0.0000e+0,,,,,110,state,invalid,invalid,,,PASS
+Firefox,Near-zero startup frames,48000,2.2097e-14,-273.11,-273.12,-275.84,-2.72,110,state,not_reportable,not_reportable,,,PASS
+Firefox,Startup transient sequence,48000,3.9771e-3,-48.01,,,,110,state,warmup_excludes_transition,warmup_excludes_transition,,,PASS
+Firefox,Known alternating power levels,48000,3.1592e-2,-30.01,-33.02,-33.02,,110,estimate_dB,76.98,76.98,0.000,1.5,PASS

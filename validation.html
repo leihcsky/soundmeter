@@ -38,6 +38,40 @@
         #nav-hearing-wrap:focus-within #nav-hearing-chevron {
             transform: rotate(180deg);
         }
+        .mv2-nav ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+        .mv2-nav a { display: inline-block; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.8125rem; font-weight: 600; }
+        .mv2-nav a:hover { background: #dbeafe; }
+        .mv2 a:focus-visible, .mv2-table-wrap:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+        .mv2-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.75rem 0; }
+        @media (min-width: 640px) { .mv2-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .mv2-card { display: flex; flex-direction: column; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 0.6rem 0.75rem; }
+        .mv2-card-value { order: 1; margin: 0; font-size: 1.25rem; font-weight: 800; color: #111827; line-height: 1.2; }
+        .mv2-card-label { order: 2; margin-top: 0.2rem; font-size: 0.75rem; color: #4b5563; line-height: 1.35; }
+        .mv2-table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #e5e7eb; border-radius: 0.75rem; margin: 0.75rem 0 0.5rem; }
+        .mv2-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; min-width: 34rem; }
+        .mv2-table.mv2-table-compact { min-width: 0; }
+        .mv2-table caption { text-align: left; caption-side: top; padding: 0.6rem 0.75rem; font-weight: 600; color: #111827; background: #f9fafb; }
+        .mv2-table th, .mv2-table td { padding: 0.5rem 0.65rem; border-top: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+        .mv2-table thead th { background: #f3f4f6; color: #111827; font-weight: 600; }
+        .mv2-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .mv2-figure { margin: 0.75rem 0; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: #fff; padding: 0.75rem; }
+        .mv2-figure figcaption { font-size: 0.8125rem; color: #374151; margin-bottom: 0.6rem; line-height: 1.45; }
+        .mv2-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.75rem; color: #374151; margin-bottom: 0.6rem; }
+        .mv2-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.3rem; vertical-align: -1px; border: 1px solid #374151; }
+        .mv2-swatch-a { background: #2563eb; }
+        .mv2-swatch-b { background: repeating-linear-gradient(45deg, #b45309, #b45309 2px, #fde68a 2px, #fde68a 4px); }
+        .mv2-row { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) 4.2rem; gap: 0.4rem; align-items: center; margin: 0.25rem 0; font-size: 0.75rem; color: #374151; }
+        .mv2-track { position: relative; height: 0.85rem; background: #f3f4f6; border-left: 2px solid #111827; border-radius: 0.25rem; }
+        .mv2-fill { height: 100%; min-width: 0; border-radius: 0 0.25rem 0.25rem 0; }
+        .mv2-fill-a { background: #2563eb; }
+        .mv2-fill-b { background: repeating-linear-gradient(45deg, #b45309, #b45309 3px, #fde68a 3px, #fde68a 6px); }
+        .mv2-value { font-variant-numeric: tabular-nums; font-weight: 600; color: #111827; text-align: right; }
+        .mv2-group { margin-top: 0.6rem; }
+        .mv2-group-title { font-size: 0.8125rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
+        .mv2-groups { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+        @media (min-width: 640px) { .mv2-groups { grid-template-columns: 1fr 1fr; } }
+        .mv2-axis { font-size: 0.7rem; color: #6b7280; margin: 0.15rem 0 0.4rem; }
+        .mv2 h2[id], .mv2 h3[id] { scroll-margin-top: 1rem; }
         @media (hover: hover) {
             #nav-hearing-wrap:hover #nav-hearing-panel {
                 opacity: 1;
@@ -171,6 +205,284 @@
                         </div>
                     </div>
                 </section>
+
+                <div class="mv2 space-y-10">
+                    <nav class="mv2-nav" aria-label="Measurement validation sections">
+                        <ul>
+                            <li><a href="#digital-signal-verification">Digital signal verification</a></li>
+                            <li><a href="#cross-browser-comparison">Cross-browser comparison</a></li>
+                            <li><a href="#continuous-measurement">Continuous measurement</a></li>
+                            <li><a href="#startup-stability">Startup stability</a></li>
+                        </ul>
+                    </nav>
+
+                    <section>
+                        <h2 id="digital-signal-verification" class="text-2xl font-bold text-gray-900 mb-4">Digital signal processing verification</h2>
+                        <div class="space-y-3 text-sm">
+                            <p>
+                                Do Chrome and Firefox give the same answer when they receive the same digital samples? In our December 2026 checks, all 20 results matched between browsers at the precision shown in the exports. Each browser passed 20 checks, for 40 executions in total.
+                            </p>
+                            <dl class="mv2-cards" aria-label="Digital signal test summary">
+                                <div class="mv2-card"><dt class="mv2-card-label">Checks passed</dt><dd class="mv2-card-value">40/40</dd></div>
+                                <div class="mv2-card"><dt class="mv2-card-label">Browsers</dt><dd class="mv2-card-value">2</dd></div>
+                                <div class="mv2-card"><dt class="mv2-card-label">Sample rates</dt><dd class="mv2-card-value">2</dd></div>
+                                <div class="mv2-card"><dt class="mv2-card-label">Largest sine-wave calculation difference</dt><dd class="mv2-card-value">0.278 dB</dd></div>
+                            </dl>
+                            <p>
+                                These checks bypass the microphone. <strong>The largest difference from the sine-wave reference was 0.278 dB. That figure describes the digital calculation only.</strong> It gives no accuracy guarantee for a room measurement.
+                            </p>
+
+                            <h3 class="font-semibold text-gray-900 mb-2">Frequency response</h3>
+                            <p>
+                                We compared the meter’s estimates with the input level plus the analytical A-weighting correction at each frequency and the 110 dB offset. The table shows absolute differences in dB. Both browsers returned the same displayed differences.
+                            </p>
+
+                            <figure class="mv2-figure">
+                                <figcaption>Absolute difference from the sine-wave reference (dB). Bars start at zero on a 0–0.3 dB scale. Each frequency shows 44.1 kHz and 48 kHz side by side. Values match the table below.</figcaption>
+                                <div class="mv2-legend">
+                                    <span><i class="mv2-swatch mv2-swatch-a" aria-hidden="true"></i>44.1 kHz (solid bar)</span>
+                                    <span><i class="mv2-swatch mv2-swatch-b" aria-hidden="true"></i>48 kHz (striped bar)</span>
+                                </div>
+                                <p class="mv2-axis">0 dB baseline on the left. Full scale 0.3 dB.</p>
+                                <div class="mv2-group" data-frequency="100">
+                                    <p class="mv2-group-title">100 Hz</p>
+                                    <div class="mv2-row"><span>44.1 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:73.67%"></div></div><span class="mv2-value">0.221 dB</span></div>
+                                    <div class="mv2-row"><span>48 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:92.67%"></div></div><span class="mv2-value">0.278 dB</span></div>
+                                </div>
+                                <div class="mv2-group" data-frequency="500">
+                                    <p class="mv2-group-title">500 Hz</p>
+                                    <div class="mv2-row"><span>44.1 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:0.33%"></div></div><span class="mv2-value">0.001 dB</span></div>
+                                    <div class="mv2-row"><span>48 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:0.67%"></div></div><span class="mv2-value">0.002 dB</span></div>
+                                </div>
+                                <div class="mv2-group" data-frequency="1000">
+                                    <p class="mv2-group-title">1,000 Hz</p>
+                                    <div class="mv2-row"><span>44.1 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:0.33%"></div></div><span class="mv2-value">0.001 dB</span></div>
+                                    <div class="mv2-row"><span>48 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:0.33%"></div></div><span class="mv2-value">0.001 dB</span></div>
+                                </div>
+                                <div class="mv2-group" data-frequency="4000">
+                                    <p class="mv2-group-title">4,000 Hz</p>
+                                    <div class="mv2-row"><span>44.1 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:0%"></div></div><span class="mv2-value">0.000 dB</span></div>
+                                    <div class="mv2-row"><span>48 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:0%"></div></div><span class="mv2-value">0.000 dB</span></div>
+                                </div>
+                                <div class="mv2-group" data-frequency="8000">
+                                    <p class="mv2-group-title">8,000 Hz</p>
+                                    <div class="mv2-row"><span>44.1 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:0%"></div></div><span class="mv2-value">0.000 dB</span></div>
+                                    <div class="mv2-row"><span>48 kHz</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:0%"></div></div><span class="mv2-value">0.000 dB</span></div>
+                                </div>
+                            </figure>
+
+                            <div class="mv2-table-wrap" tabindex="0" role="region" aria-label="Frequency response table">
+                                <table class="mv2-table" id="frequency-response-table">
+                                    <caption>Sine-wave absolute difference from the reference (dB)</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Frequency</th>
+                                            <th scope="col" class="num">44.1 kHz</th>
+                                            <th scope="col" class="num">48 kHz</th>
+                                            <th scope="col" class="num">Allowed difference</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><th scope="row">100 Hz</th><td class="num">0.221</td><td class="num">0.278</td><td class="num">1.5</td></tr>
+                                        <tr><th scope="row">500 Hz</th><td class="num">0.001</td><td class="num">0.002</td><td class="num">1.5</td></tr>
+                                        <tr><th scope="row">1,000 Hz</th><td class="num">0.001</td><td class="num">0.001</td><td class="num">0.5</td></tr>
+                                        <tr><th scope="row">4,000 Hz</th><td class="num">0.000</td><td class="num">0.000</td><td class="num">1.5</td></tr>
+                                        <tr><th scope="row">8,000 Hz</th><td class="num">0.000</td><td class="num">0.000</td><td class="num">1.5</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                The meter estimates energy in frequency bands. A pure tone can spread across several bands when analyzed in short blocks. Our software tests allow for this approximation. A displayed 0.000 means the difference rounded to zero at three decimal places.
+                            </p>
+
+                            <h3 class="font-semibold text-gray-900 mb-2">Other checks</h3>
+                            <div class="mv2-table-wrap" tabindex="0" role="region" aria-label="Other digital checks table">
+                                <table class="mv2-table" id="other-digital-checks-table">
+                                    <caption>Other digital checks in Chrome and Firefox</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Input</th>
+                                            <th scope="col">Rates in kHz</th>
+                                            <th scope="col">Check</th>
+                                            <th scope="col">Chrome</th>
+                                            <th scope="col">Firefox</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><th scope="row">Fixed-seed pink and white noise</th><td>44.1 and 48</td><td>Digital A-weighted energy within 1.0 dB of a separate reference implementation</td><td>Pass</td><td>Pass</td></tr>
+                                        <tr><th scope="row">Digital silence</th><td>44.1 and 48</td><td>Marked invalid</td><td>Pass</td><td>Pass</td></tr>
+                                        <tr><th scope="row">Near-zero startup samples</th><td>44.1 and 48</td><td>No reportable level</td><td>Pass</td><td>Pass</td></tr>
+                                        <tr><th scope="row">Startup transition</th><td>48</td><td>No minimum recorded during warmup</td><td>Pass</td><td>Pass</td></tr>
+                                        <tr><th scope="row">Two successive power levels</th><td>48</td><td>Energy average within 1.5 dB of reference</td><td>Pass</td><td>Pass</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                For each browser we ran nine checks at each sample rate and two additional checks at 48 kHz. The two-level signal had ten equal-length blocks at each of two levels. Its energy average was 76.98 dB on the meter’s scale. <a href="methodology.html#digital-reference-checks" class="text-blue-600 hover:underline font-semibold">How we calculated the references</a>.
+                            </p>
+                            <p>
+                                <a href="/data/validation/2026-12-dsp-verification.csv" class="text-blue-600 hover:underline font-semibold" download>Download all 40 digital test results (CSV)</a>
+                            </p>
+                            <p>
+                                In the CSV, result_type distinguishes digital A-weighted levels in dBFS, estimates including the offset, and status checks. Status checks use exact labels, so numerical error and tolerance are blank. The test engine calculates differences before rounding the expected and actual columns. The exported RMS and input dBFS describe the input sample block, while Leq covers the session.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 id="cross-browser-comparison" class="text-2xl font-bold text-gray-900 mb-4">Cross-browser microphone comparison</h2>
+                        <div class="space-y-3 text-sm">
+                            <p>
+                                With live audio, the readings diverged. We used the built-in Realtek microphone on one Dell computer running Windows 10 and compared it with the NIOSH Sound Level Meter app on an iPhone 12 Pro. We used the default offset of 110 and an external source for pink noise. Both browsers reported echo cancellation, automatic gain control and noise suppression disabled. These settings alone cannot establish that the signals reaching the browsers were identical.
+                            </p>
+
+                            <h3 class="font-semibold text-gray-900 mb-2">Before the startup warmup was added</h3>
+                            <p>
+                                The browsers ran separately. Each row has its own phone reading. Difference means the website average minus the phone LAeq. Positive values mean the website read higher.
+                            </p>
+
+                            <figure class="mv2-figure">
+                                <figcaption>Website average minus phone LAeq before the startup warmup (dB). Bars start at zero on a 0–15 dB scale. Each browser was recorded separately. Values match the table below.</figcaption>
+                                <div class="mv2-legend">
+                                    <span><i class="mv2-swatch mv2-swatch-a" aria-hidden="true"></i>Chrome (solid bar)</span>
+                                    <span><i class="mv2-swatch mv2-swatch-b" aria-hidden="true"></i>Firefox (striped bar)</span>
+                                </div>
+                                <p class="mv2-axis">0 dB baseline on the left. Full scale 15 dB.</p>
+                                <div class="mv2-row" data-run="A1"><span>A1 Chrome</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:69.33%"></div></div><span class="mv2-value">+10.4 dB</span></div>
+                                <div class="mv2-row" data-run="A2"><span>A2 Firefox</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:98%"></div></div><span class="mv2-value">+14.7 dB</span></div>
+                                <div class="mv2-row" data-run="B1"><span>B1 Chrome</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:32%"></div></div><span class="mv2-value">+4.8 dB</span></div>
+                                <div class="mv2-row" data-run="B2"><span>B2 Firefox</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:65.33%"></div></div><span class="mv2-value">+9.8 dB</span></div>
+                                <div class="mv2-row" data-run="C1"><span>C1 Chrome</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:21.33%"></div></div><span class="mv2-value">+3.2 dB</span></div>
+                                <div class="mv2-row" data-run="C2"><span>C2 Firefox</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:48%"></div></div><span class="mv2-value">+7.2 dB</span></div>
+                            </figure>
+
+                            <div class="mv2-table-wrap" tabindex="0" role="region" aria-label="Cross-browser microphone comparison table">
+                                <table class="mv2-table" id="cross-browser-table">
+                                    <caption>Microphone comparisons before the startup warmup</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Run</th>
+                                            <th scope="col">Browser as reported</th>
+                                            <th scope="col">Sound</th>
+                                            <th scope="col" class="num">Phone LAeq (dBA)</th>
+                                            <th scope="col" class="num">Website Avg (dBA)</th>
+                                            <th scope="col" class="num">Difference (dB)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><th scope="row">A1</th><td>Chrome 157.0.0.0</td><td>Room background</td><td class="num">47.8</td><td class="num">58.2</td><td class="num">+10.4</td></tr>
+                                        <tr><th scope="row">A2</th><td>Firefox 146.0</td><td>Room background</td><td class="num">48.1</td><td class="num">62.8</td><td class="num">+14.7</td></tr>
+                                        <tr><th scope="row">B1</th><td>Chrome 157.0.0.0</td><td>Pink noise near 60 dBA</td><td class="num">58.9</td><td class="num">63.7</td><td class="num">+4.8</td></tr>
+                                        <tr><th scope="row">B2</th><td>Firefox 146.0</td><td>Pink noise near 60 dBA</td><td class="num">58.2</td><td class="num">68.0</td><td class="num">+9.8</td></tr>
+                                        <tr><th scope="row">C1</th><td>Chrome 157.0.0.0</td><td>Pink noise near 70 dBA</td><td class="num">70.1</td><td class="num">73.3</td><td class="num">+3.2</td></tr>
+                                        <tr><th scope="row">C2</th><td>Firefox 146.0</td><td>Pink noise near 70 dBA</td><td class="num">69.8</td><td class="num">77.0</td><td class="num">+7.2</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                The largest differences were in room background measurements. On this setup, a single offset chosen to match the louder pink noise would still leave a substantial gap in the quieter room. <a href="accuracy.html" class="text-blue-600 hover:underline font-semibold">Check your own alignment</a>.
+                            </p>
+                            <p>
+                                <a href="/data/validation/2026-12-browser-comparison.csv" class="text-blue-600 hover:underline font-semibold" download>Download six microphone comparisons (CSV)</a>
+                            </p>
+
+                            <h3 id="continuous-measurement" class="font-semibold text-gray-900 mb-2">Continued capture after the warmup update</h3>
+                            <p>
+                                We kept pink noise playing near 70 dBA. In each browser we started the microphone once and reset the statistics twice without stopping capture. Each row represents a fresh average. We aimed for about 30 seconds per round. The final logs show 36.011 seconds of valid audio in Firefox and 35.200 seconds in Chrome.
+                            </p>
+
+                            <figure class="mv2-figure">
+                                <figcaption>Website average minus phone LAeq after the warmup update (dB). The Firefox group E1–E3 and the Chrome group E4–E6 were recorded separately and are not a synchronized pair. Bars start at zero on a 0–10 dB scale. Values match the table below.</figcaption>
+                                <p class="mv2-axis">0 dB baseline on the left. Full scale 10 dB.</p>
+                                <div class="mv2-groups">
+                                    <div class="mv2-group" data-group="E1-E3">
+                                        <p class="mv2-group-title">Firefox E1–E3</p>
+                                        <div class="mv2-row" data-run="E1"><span>E1 Initial</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:87%"></div></div><span class="mv2-value">8.7 dB</span></div>
+                                        <div class="mv2-row" data-run="E2"><span>E2 First reset</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:63%"></div></div><span class="mv2-value">6.3 dB</span></div>
+                                        <div class="mv2-row" data-run="E3"><span>E3 Second reset</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-b" style="width:60%"></div></div><span class="mv2-value">6.0 dB</span></div>
+                                    </div>
+                                    <div class="mv2-group" data-group="E4-E6">
+                                        <p class="mv2-group-title">Chrome E4–E6</p>
+                                        <div class="mv2-row" data-run="E4"><span>E4 Initial</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:46%"></div></div><span class="mv2-value">4.6 dB</span></div>
+                                        <div class="mv2-row" data-run="E5"><span>E5 First reset</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:46%"></div></div><span class="mv2-value">4.6 dB</span></div>
+                                        <div class="mv2-row" data-run="E6"><span>E6 Second reset</span><div class="mv2-track" aria-hidden="true"><div class="mv2-fill mv2-fill-a" style="width:47%"></div></div><span class="mv2-value">4.7 dB</span></div>
+                                    </div>
+                                </div>
+                            </figure>
+
+                            <div class="mv2-table-wrap" tabindex="0" role="region" aria-label="Continuous measurement table">
+                                <table class="mv2-table" id="continuous-measurement-table">
+                                    <caption>Continued capture after the warmup update</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Run</th>
+                                            <th scope="col">Browser</th>
+                                            <th scope="col">Round</th>
+                                            <th scope="col" class="num">Phone LAeq (dBA)</th>
+                                            <th scope="col" class="num">Website Avg (dBA)</th>
+                                            <th scope="col" class="num">Difference (dB)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><th scope="row">E1</th><td>Firefox</td><td>Initial</td><td class="num">70.1</td><td class="num">78.8</td><td class="num">8.7</td></tr>
+                                        <tr><th scope="row">E2</th><td>Firefox</td><td>First reset</td><td class="num">70.1</td><td class="num">76.4</td><td class="num">6.3</td></tr>
+                                        <tr><th scope="row">E3</th><td>Firefox</td><td>Second reset</td><td class="num">70.1</td><td class="num">76.1</td><td class="num">6.0</td></tr>
+                                        <tr><th scope="row">E4</th><td>Chrome</td><td>Initial</td><td class="num">70.5</td><td class="num">75.1</td><td class="num">4.6</td></tr>
+                                        <tr><th scope="row">E5</th><td>Chrome</td><td>First reset</td><td class="num">70.5</td><td class="num">75.1</td><td class="num">4.6</td></tr>
+                                        <tr><th scope="row">E6</th><td>Chrome</td><td>Second reset</td><td class="num">70.5</td><td class="num">75.2</td><td class="num">4.7</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                The gap between the two website readings narrowed from 3.7 to 0.9 dB. The final readings were still 6.0 dB and 4.7 dB above their respective phone readings. <strong>Agreement between browsers does not establish absolute accuracy.</strong>
+                            </p>
+                            <p>
+                                Elapsed time and resets changed together. We cannot tell whether resetting caused the change or whether the input settled over time. The later logs also report a different Firefox version (162.0, compared with 146.0 earlier). These sessions cannot isolate the effect of a software change. We have no evidence that a fixed correction for all Firefox users would work.
+                            </p>
+                            <p>
+                                <a href="/data/validation/2026-12-continuous-measurement.csv" class="text-blue-600 hover:underline font-semibold" download>Download the six continuous-capture rounds (CSV)</a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 id="startup-stability" class="text-2xl font-bold text-gray-900 mb-4">Microphone startup stability</h2>
+                        <div class="space-y-3 text-sm">
+                            <p>
+                                An early Firefox session showed a minimum of −97.6 dB even though its average was 60.4 dBA. Filtering values outside the display range still allowed an 8.2 dB transition into the minimum in a later run. We then separated microphone initialization from the measurement period.
+                            </p>
+                            <div class="mv2-table-wrap" tabindex="0" role="region" aria-label="Microphone startup stability table">
+                                <table class="mv2-table mv2-table-compact" id="startup-stability-table">
+                                    <caption>Firefox startup minimum observations</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Firefox observation</th>
+                                            <th scope="col" class="num">Displayed minimum (dB)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><th scope="row">Original session</th><td class="num">−97.6</td></tr>
+                                        <tr><th scope="row">Range filter only</th><td class="num">8.2</td></tr>
+                                        <tr><th scope="row">Warmup run 1</th><td class="num">59.5</td></tr>
+                                        <tr><th scope="row">Warmup run 2</th><td class="num">59.9</td></tr>
+                                        <tr><th scope="row">Warmup run 3</th><td class="num">60.0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                In run 1, diagnostics captured a −97.85 dB estimate during the first 341.3 ms. Three unusual blocks occurred during initialization. Formal measurement began with block nine, and the displayed minimum was 59.5 dB. The two earlier observations came from different sessions. These numbers illustrate which samples entered the minimum, not how accurately the room level was measured. A longer startup transient could still affect a reading.
+                            </p>
+                            <p>
+                                <a href="/data/validation/2026-12-startup-stability.csv" class="text-blue-600 hover:underline font-semibold" download>Download the five startup observations (CSV)</a>
+                            </p>
+
+                            <h3 class="font-semibold text-gray-900 mb-2">How to read the field data</h3>
+                            <p>
+                                We used the displayed values to calculate differences. CSV columns marked diagnostic retain extra precision when available. Blank fields mean unavailable or inapplicable. The phone was a comparison device. Microphone placement, device processing and the room can all affect the result. The field observations came from one computer and do not constitute a certification or an endorsement by NIOSH. They are separate from the repeatability protocol below.
+                            </p>
+                        </div>
+                    </section>
+                </div>
 
                 <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Protocol (SOP)</h2>

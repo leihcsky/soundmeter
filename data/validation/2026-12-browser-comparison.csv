@@ -1,0 +1,7 @@
+id,browser_reported,scene,stage,niosh_laeq_dba,website_avg_dba,difference_db,diagnostic_leq_dba,valid_audio_s,offset_db
+A1,Chrome 157.0.0.0,Room background,before_warmup,47.8,58.2,10.4,58.18,39.424,110
+A2,Firefox 146.0,Room background,before_warmup,48.1,62.8,14.7,62.80,42.283,110
+B1,Chrome 157.0.0.0,Pink noise near 60 dBA,before_warmup,58.9,63.7,4.8,63.75,43.989,110
+B2,Firefox 146.0,Pink noise near 60 dBA,before_warmup,58.2,68.0,9.8,67.99,44.288,110
+C1,Chrome 157.0.0.0,Pink noise near 70 dBA,before_warmup,70.1,73.3,3.2,73.29,41.344,110
+C2,Firefox 146.0,Pink noise near 70 dBA,before_warmup,69.8,77.0,7.2,76.99,41.984,110

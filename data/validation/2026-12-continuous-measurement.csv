@@ -1,0 +1,7 @@
+id,browser,stage,niosh_laeq_dba,website_avg_dba,difference_db,min_db,max_db,valid_audio_s,diagnostic_leq_dba
+E1,Firefox,initial,70.1,78.8,8.7,74.3,83.7,,
+E2,Firefox,reset_1,70.1,76.4,6.3,74.6,80.2,,
+E3,Firefox,reset_2,70.1,76.1,6.0,74.7,79.5,36.011,76.07
+E4,Chrome,initial,70.5,75.1,4.6,73.9,75.6,,
+E5,Chrome,reset_1,70.5,75.1,4.6,74.1,75.5,,
+E6,Chrome,reset_2,70.5,75.2,4.7,73.6,76.3,35.200,75.18
