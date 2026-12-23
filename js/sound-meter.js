@@ -299,6 +299,8 @@ const SoundMeter = {
 
     stopMeter: function() {
         this.isRunning = false;
+        // Ending capture ends the warmup phase; warmup counters stay in diagnostics.
+        this.warmupActive = false;
         this.stopDurationTicker();
         this.sessionEndedAtMs = Date.now();
         this.sessionWallEndedAt = this.nowMs();
@@ -467,6 +469,27 @@ const SoundMeter = {
 
     getSessionAWeightedDigitalDb: function() {
         return this.digitalLevelFromEnergy(this.sessionSumAPowerTime, this.validTimeSec);
+    },
+
+    // Session-level A-weighting correction from the unrounded energy sums of
+    // the same formal session: A-weighted digital Leq minus unweighted digital Leq.
+    getSessionAWeightingCorrectionDb: function() {
+        const snap = this.frozenSnapshot;
+        if (snap) {
+            if (!Number.isFinite(snap.aWeightedDigitalDb) || !Number.isFinite(snap.unweightedDigitalDb)) return null;
+            const correction = snap.aWeightedDigitalDb - snap.unweightedDigitalDb;
+            return Number.isFinite(correction) ? correction : null;
+        }
+        const aSum = this.sessionSumAPowerTime;
+        const uSum = this.sessionSumUnweightedPowerTime;
+        if (!(this.validTimeSec > 0) || !(aSum > 0) || !(uSum > 0)) return null;
+        const correction = 10 * Math.log10(aSum / uSum);
+        return Number.isFinite(correction) ? correction : null;
+    },
+
+    formatSessionAWeightingCorrection: function() {
+        const correction = this.getSessionAWeightingCorrectionDb();
+        return correction == null ? '--' : correction.toFixed(2);
     },
 
     formatDuration: function(totalSec) {
@@ -681,7 +704,11 @@ const SoundMeter = {
 
     restartRoundKeepingCapture: function() {
         this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
-        this.beginNewStatisticalSession({ measuring: this.isRunning, warmup: false });
+        this.beginNewStatisticalSession({
+            measuring: this.isRunning,
+            warmup: this.warmupActive ? 'keep' : false
+        });
+        if (this.warmupActive) this.showWarmupDisplay();
     },
 
     readStoredCalibrationVersion: function() {
@@ -800,7 +827,7 @@ const SoundMeter = {
     loadCalibrationOffsetDb: function() {
         this.calibrationLegacyUnversioned = false;
         this.calibrationNeedsRealign = false;
-        if (Number.isFinite(this.testCalibrationOffsetDb)) {
+        if (this.isDiagnosticsHost() && Number.isFinite(this.testCalibrationOffsetDb)) {
             const panelOffset = this.parseCalibrationOffsetDb(this.testCalibrationOffsetDb);
             if (panelOffset != null) {
                 this.calibrationSource = 'development-panel';
@@ -1560,9 +1587,6 @@ const SoundMeter = {
             this.updateMinMax(this.diag, 'postWarmupMinDb', 'postWarmupMaxDb', frame.displayDb);
             if (this.diag.firstMeasuredFrames.length < 10) {
                 this.diag.firstMeasuredFrames.push(this.summarizeDiagFrame(frame, this.diag.frames));
-            }
-            if (Number.isFinite(frame.weightingCorrectionDb)) {
-                this.diag.sessionAWeightingCorrectionDb = frame.weightingCorrectionDb;
             }
         }
         this.updateStatistics(frame.displayDb, frame);
@@ -2515,6 +2539,7 @@ const SoundMeter = {
         this.mediaStream = null;
         this.timeDomainData = null;
         this.aWeightPowerWeights = null;
+        this.warmupActive = false;
         this.lastAudioCallbackAt = 0;
         this.captureResourceState = this.lastCaptureSnapshot ? 'released' : 'idle';
     },
@@ -2634,7 +2659,6 @@ const SoundMeter = {
             preWarmupMaxDb: null,
             postWarmupMinDb: null,
             postWarmupMaxDb: null,
-            sessionAWeightingCorrectionDb: null,
             lastStereo: null,
             anomalyEvents: [],
             samples: []
@@ -2698,9 +2722,6 @@ const SoundMeter = {
         this.diag.measurementStartFrame = this.measurementStartFrame;
         this.diag.measurementStartTime = this.measurementStartedAtMs;
         this.diag.firstMeasuredDb = this.firstMeasuredDb;
-        this.diag.sessionAWeightingCorrectionDb = info.weightingCorrectionDb == null
-            ? this.diag.sessionAWeightingCorrectionDb
-            : info.weightingCorrectionDb;
 
         if (info.fallback) this.diag.fallbackCount += 1;
         this.diag.lastUnweightedPower = info.unweightedPower == null ? null : info.unweightedPower;
@@ -2855,6 +2876,7 @@ const SoundMeter = {
     },
 
     ensureDiagPanel: function() {
+        if (!this.isDiagnosticsHost()) return;
         if (document.getElementById('soundmeter-diag-panel')) return;
         const panel = document.createElement('aside');
         panel.id = 'soundmeter-diag-panel';
@@ -2925,6 +2947,7 @@ const SoundMeter = {
     },
 
     ensureSelfTestPanel: function() {
+        if (!this.isSelfTestRequested()) return;
         if (document.getElementById('soundmeter-selftest-panel')) return;
         const panel = document.createElement('aside');
         panel.id = 'soundmeter-selftest-panel';
@@ -3021,7 +3044,7 @@ const SoundMeter = {
             'first 10 measured frames: ' + JSON.stringify(this.diag.firstMeasuredFrames || []),
             'pre-warmup min/max: ' + this.formatDiagRange(this.diag.preWarmupMinDb, this.diag.preWarmupMaxDb),
             'post-warmup min/max: ' + this.formatDiagRange(this.diag.postWarmupMinDb, this.diag.postWarmupMaxDb),
-            'session A-weighting correction dB: ' + (this.diag.sessionAWeightingCorrectionDb == null ? '--' : Number(this.diag.sessionAWeightingCorrectionDb).toFixed(2)),
+            'session A-weighting correction dB: ' + this.formatSessionAWeightingCorrection(),
             'stereo diag: ' + (this.lastStereoDiag ? JSON.stringify(this.lastStereoDiag) : (this.isStereoDiagRequested() ? 'waiting' : 'off')),
             'zero readings: ' + this.diag.zeroReadingCount,
             'below display range: ' + this.diag.clampedLowCount,

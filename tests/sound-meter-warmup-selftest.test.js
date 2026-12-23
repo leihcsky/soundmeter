@@ -30,7 +30,7 @@ function makeEl(id) {
     };
 }
 
-function createEnv(search) {
+function createEnv(search, hostname) {
     const elements = new Map();
     [
         'startBtn', 'downloadBtn', 'resetBtn', 'statistics', 'pulseRing', 'statusText',
@@ -51,7 +51,7 @@ function createEnv(search) {
     };
     const windowObj = {
         innerWidth: 1280,
-        location: { hostname: 'localhost', search: search || '?diag=1' },
+        location: { hostname: hostname || 'localhost', search: search || '?diag=1' },
         dispatchEvent() { return true; },
         addEventListener() {}
     };
@@ -203,10 +203,90 @@ describe('Capture warmup and DSP self-test', () => {
         const { meter } = await startMeter();
         feed(meter, sine(0.02), 3);
         assert.equal(meter.warmupActive, true);
+        const context = meter.audioContext;
+        const track = meter.mediaStream.getTracks()[0];
         meter.stopMeter();
         assert.equal(meter.hasReportableSession(), false);
         assert.equal(meter.validTimeSec, 0);
         assert.equal(meter.mediaStream, null);
+        assert.equal(meter.audioContext, null);
+        assert.equal(meter.javascriptNode, null);
+        assert.equal(context.state, 'closed');
+        assert.equal(track.readyState, 'ended');
+        assert.equal(meter.warmupActive, false);
+    });
+
+    it('reports session A-weighting correction from accumulated session energy', async () => {
+        const { env, meter } = await startMeter();
+        meter.maybeInitDiagnostics();
+        assert.match(meter.buildDiagnosticsText(), /session A-weighting correction dB: --/);
+        feed(meter, sine(0.02), 8);
+        assert.equal(meter.warmupActive, false);
+        assert.match(meter.buildDiagnosticsText(), /session A-weighting correction dB: --/);
+
+        // Low-frequency-heavy frames followed by a 1 kHz-like frame.
+        const low = new Float32Array(2048);
+        for (let i = 0; i < low.length; i++) low[i] = 0.02 * Math.sin(2 * Math.PI * 100 * i / 48000);
+        const mid = new Float32Array(2048);
+        for (let i = 0; i < mid.length; i++) mid[i] = 0.02 * Math.sin(2 * Math.PI * 1000 * i / 48000);
+        feed(meter, low, 6);
+        meter.processAudioFrame(inputEvent(mid));
+
+        const expected = meter.getSessionAWeightedDigitalDb() - meter.getSessionUnweightedDigitalDb();
+        const sessionCorrection = meter.getSessionAWeightingCorrectionDb();
+        assert.ok(Math.abs(sessionCorrection - expected) < 1e-9);
+        const lastFrame = meter.diag.lastCompute.weightingCorrectionDb;
+        assert.ok(Math.abs(sessionCorrection - lastFrame) > 1, 'session correction must not be the last frame value');
+        const text = meter.buildDiagnosticsText();
+        assert.ok(text.indexOf('session A-weighting correction dB: ' + expected.toFixed(2)) >= 0);
+        assert.match(text, /A-weighting correction \(dB\): /);
+
+        meter.stopMeter();
+        assert.ok(Math.abs(meter.getSessionAWeightingCorrectionDb() - expected) < 1e-9);
+
+        meter.clearStoppedSessionToIdle();
+        assert.equal(meter.getSessionAWeightingCorrectionDb(), null);
+        assert.match(meter.buildDiagnosticsText(), /session A-weighting correction dB: --/);
+        assert.equal(env.elements.get('minValue').textContent, '--');
+    });
+
+    it('enables development diagnostics only on localhost', async () => {
+        const search = '?diag=1&selfTest=1&stereoDiag=1&offsetTest=80';
+        ['realtimesoundmeter.org', 'www.realtimesoundmeter.org', 'soundmeter.pages.dev', 'localhost.example.com'].forEach((hostname) => {
+            const env = createEnv(search, hostname);
+            env.windowObj.sessionStorage = null;
+            const store = {};
+            const ctx = loadMeter(env, {
+                localStorage: {
+                    getItem(k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+                    setItem(k, v) { store[k] = String(v); },
+                    removeItem(k) { delete store[k]; }
+                }
+            });
+            const meter = ctx.SoundMeter;
+            meter.init(meter.translations);
+            assert.equal(meter.isDiagnosticsHost(), false, hostname);
+            assert.equal(meter.isDiagnosticsRequested(), false, hostname);
+            assert.equal(meter.isSelfTestRequested(), false, hostname);
+            assert.equal(meter.isStereoDiagRequested(), false, hostname);
+            assert.equal(meter.diag, null, hostname);
+            assert.equal(meter.readDevelopmentUrlOffsetDb(), null, hostname);
+            assert.equal(meter.readDevelopmentTestOffsetDb(), null, hostname);
+            assert.equal(meter.applyDevelopmentTestOffsetDb(80), false, hostname);
+            assert.equal(meter.loadCalibrationOffsetDb(), 110, hostname);
+            assert.equal(meter.runDspSelfTest(), null, hostname);
+            assert.equal(meter.lastSelfTestResults, null, hostname);
+        });
+
+        ['localhost', '127.0.0.1', '[::1]'].forEach((hostname) => {
+            const env = createEnv(search, hostname);
+            const meter = loadMeter(env).SoundMeter;
+            assert.equal(meter.isDiagnosticsHost(), true, hostname);
+            assert.equal(meter.isDiagnosticsRequested(), true, hostname);
+            assert.equal(meter.isSelfTestRequested(), true, hostname);
+            assert.equal(meter.isStereoDiagRequested(), true, hostname);
+            assert.equal(meter.readDevelopmentUrlOffsetDb(), 80, hostname);
+        });
     });
 
     it('ignores a repeated Start while warmup is running', async () => {
@@ -225,9 +305,18 @@ describe('Capture warmup and DSP self-test', () => {
         feed(meter, sine(0.02), 12);
         assert.equal(meter.warmupActive, false);
         assert.ok(meter.validTimeSec > 0);
+        const stream = meter.mediaStream;
         meter.resetMeasurement();
         assert.equal(meter.warmupActive, false);
+        assert.equal(meter.mediaStream, stream);
         assert.equal(meter.validTimeSec, 0);
+        assert.equal(meter.minValue, Infinity);
+        assert.equal(meter.maxValue, -Infinity);
+        assert.equal(meter.sessionSumAPowerTime, 0);
+        assert.equal(meter.sessionSumUnweightedPowerTime, 0);
+        assert.equal(meter.firstMeasuredDb, null);
+        assert.equal(meter.getSessionLeqDb(), null);
+        assert.equal(meter.getSessionAWeightingCorrectionDb(), null);
         meter.processAudioFrame(inputEvent(sine(0.02)));
         assert.ok(meter.lastValidDb > 0);
         meter.stopMeter();
@@ -303,7 +392,7 @@ describe('Capture warmup and DSP self-test', () => {
         PAGES.forEach((rel) => {
             const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
             assert.match(html, /statusMicWarmup:/);
-            assert.match(html, /sound-meter\.js\?v=20261222acc2/);
+            assert.match(html, /sound-meter\.js\?v=20261223acc3/);
         });
     });
 });

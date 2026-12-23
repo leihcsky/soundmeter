@@ -458,7 +458,7 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.doesNotMatch(js, /params\.get\('cal'\)/);
         PAGES.forEach((page) => {
             const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
-            assert.match(html, /sound-meter\.js\?v=20261222acc2/);
+            assert.match(html, /sound-meter\.js\?v=20261223acc3/);
             assert.match(html, /: 110;/);
             assert.doesNotMatch(html, /: 113;/);
             assert.match(html, /id="resetBtn"/);

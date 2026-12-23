@@ -1,0 +1,5 @@
+Compute session A-weighting correction from accumulated session energy.
+
+The diagnostics field previously used the last frame. It now uses the
+unrounded session A-weighted and unweighted digital Leq. Keep development
+diagnostics localhost-only and bump the measurement JS cache version.
