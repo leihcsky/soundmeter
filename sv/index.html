@@ -409,6 +409,7 @@
                                     <span class="text-gray-500">Max: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Tid: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Medel (Leq) är den ekvivalenta kontinuerliga nivån för mätningen, inte ögonblicksvärdet.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Justering: Standard</span>
@@ -1424,7 +1425,7 @@
     </div>
 
     <script src="../js/visualizer.js"></script>
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1499,6 +1500,10 @@
                 calibrationNeedsRealign: 'En tidigare justering gäller inte längre. Standarduppskattningen används. Justera mätningen igen.',
                 calibrationNeedsRealignShort: 'Standard — ny justering rekommenderas',
                 calibrationLegacy: 'Sparad äldre justering',
+                qualityExtrema: 'Ofullständigt underlag. Min/max gäller bara visade värden.',
+                qualityShort: 'För kort mätning',
+                qualityOverload: 'Överstyrd ingång',
+                qualityConflict: 'Medelvärdet ligger utanför visat intervall',
                 reportIncomplete: 'Signalavbrott eller ofullständiga data upptäcktes.',
                 reportComplete: 'Inget saknat intervall registrerat.',
                 reportHistoryNote: 'Om en historikgraf visas representerar den bara de senaste 30 sekunderna.',
@@ -1567,7 +1572,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

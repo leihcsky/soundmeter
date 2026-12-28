@@ -392,7 +392,7 @@ describe('Capture warmup and DSP self-test', () => {
         PAGES.forEach((rel) => {
             const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
             assert.match(html, /statusMicWarmup:/);
-            assert.match(html, /sound-meter\.js\?v=20261223acc3/);
+            assert.match(html, /sound-meter\.js\?v=20261228q5a/);
         });
     });
 });

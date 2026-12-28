@@ -410,6 +410,7 @@
                                     <span class="text-gray-500">الأقصى: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">المدة: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">المتوسط (Leq) هو المستوى المستمر المكافئ لهذا القياس وليس القراءة اللحظية.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">الضبط: افتراضي</span>
@@ -1430,7 +1431,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1506,6 +1507,10 @@
                 calibrationNeedsRealign: 'المحاذاة السابقة لم تعد صالحة. تُستخدم القيمة التقديرية الافتراضية. يرجى محاذاة القراءة مرة أخرى.',
                 calibrationNeedsRealignShort: 'افتراضي — يُنصح بإعادة المحاذاة',
                 calibrationLegacy: 'محاذاة قديمة محفوظة',
+                qualityExtrema: 'عينة غير مكتملة. الحدّان للقراءات المعروضة فقط.',
+                qualityShort: 'العينة قصيرة جدًا',
+                qualityOverload: 'إشارة الإدخال قوية جدًا',
+                qualityConflict: 'المتوسط خارج النطاق المعروض',
                 reportIncomplete: 'تم اكتشاف انقطاع في الإشارة أو بيانات غير مكتملة.',
                 reportComplete: 'لم يُسجَّل أي فاصل مفقود.',
                 reportHistoryNote: 'إذا ظهر مخطط السجل فهو يمثل آخر 30 ثانية فقط.',
@@ -1574,7 +1579,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

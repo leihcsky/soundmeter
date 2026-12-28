@@ -409,6 +409,7 @@
                                     <span class="text-gray-500">Μέγ: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Διάρκεια: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Ο μέσος όρος (Leq) είναι η ισοδύναμη συνεχής στάθμη της μέτρησης, όχι η στιγμιαία ένδειξη.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Ευθυγράμμιση: Προεπιλογή</span>
@@ -1391,7 +1392,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/visualizer.js?v=20261221p2"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1466,6 +1467,10 @@
                 calibrationNeedsRealign: 'Η προηγούμενη ευθυγράμμιση δεν ισχύει πλέον. Χρησιμοποιείται η προεπιλεγμένη εκτίμηση. Ευθυγραμμίστε ξανά την ένδειξη.',
                 calibrationNeedsRealignShort: 'Προεπιλογή — συνιστάται νέα ευθυγράμμιση',
                 calibrationLegacy: 'Αποθηκευμένη παλιά ευθυγράμμιση',
+                qualityExtrema: 'Ελλιπές δείγμα. Ελάχιστο και μέγιστο μόνο για τις εμφανιζόμενες τιμές.',
+                qualityShort: 'Πολύ σύντομη μέτρηση',
+                qualityOverload: 'Υπερφόρτωση εισόδου',
+                qualityConflict: 'Μέσος όρος εκτός του εμφανιζόμενου εύρους',
                 reportIncomplete: 'Εντοπίστηκε διακοπή σήματος ή ελλιπή δεδομένα.',
                 reportComplete: 'Δεν καταγράφηκε κενό διάστημα.',
                 reportHistoryNote: 'Αν εμφανίζεται γράφημα ιστορικού, αφορά μόνο τα τελευταία 30 δευτερόλεπτα.',
@@ -1534,7 +1539,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

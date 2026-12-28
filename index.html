@@ -427,6 +427,7 @@
                                     <span class="text-gray-500">Max: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Duration: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Avg (Leq) is the equivalent continuous level for this measurement, not the instant reading.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Alignment: Default</span>
@@ -1564,7 +1565,7 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/sound-meter.js?v=20261223acc3"></script>
+    <script src="js/sound-meter.js?v=20261228q5a"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -1806,6 +1807,10 @@
                 calibrationNeedsRealign: 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.',
                 calibrationNeedsRealignShort: 'Default — realign recommended',
                 calibrationLegacy: 'Saved legacy alignment',
+                qualityExtrema: 'Incomplete sample. Min/Max cover displayed readings only.',
+                qualityShort: 'Sample too short',
+                qualityOverload: 'Input overload',
+                qualityConflict: 'Average and displayed range disagree',
                 reportIncomplete: 'Signal interruption or incomplete data was detected.',
                 reportComplete: 'No missing interval recorded.',
                 reportHistoryNote: 'If a history chart is shown, it represents only the last 30 seconds.',
@@ -1917,7 +1922,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

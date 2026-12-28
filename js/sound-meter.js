@@ -1,3 +1,162 @@
+// Engineering hypotheses. No UA, DOM or calibration dependencies.
+const QUALITY = Object.freeze({
+    window: 5, minimum: 3, unavailable: .2, limited: .8, limitedFor: 2,
+    recovery: .9, recoveryFor: 3, complete: .95, overloadFor: .5,
+    patternWindow: 15, low: -110, lowFor: .5, high: -85, highFor: .2, cycles: 2
+});
+const EPS_SEC = 1e-9;
+
+function signalState(previous, elapsed, coverage, good, bad, limitedFor) {
+    if (elapsed + EPS_SEC < QUALITY.minimum) return 'collecting';
+    if (coverage < QUALITY.unavailable || bad + EPS_SEC >= QUALITY.minimum) return 'unavailable';
+    if (previous === 'collecting' && coverage >= QUALITY.limited) return 'stable';
+    if (good + EPS_SEC >= QUALITY.recoveryFor && coverage >= QUALITY.recovery) return 'stable';
+    if (limitedFor + EPS_SEC >= QUALITY.limitedFor) return 'limited';
+    return previous;
+}
+
+// Strip sub-nanodecibel integration noise before rounding all statistics alike.
+function displayStatistic(value) {
+    return (Math.round(Number(value.toFixed(10)) * 10) / 10).toFixed(1);
+}
+
+function qualityTotals() {
+    return { blocks: 0, digitalSec: 0, displaySec: 0, belowSec: 0, aboveSec: 0,
+        invalidSec: 0, clippedSec: 0, digital: 0, display: 0, below: 0, above: 0,
+        invalid: 0, clipped: 0, instantLow: 0, instantHigh: 0, smoothLow: 0, smoothHigh: 0 };
+}
+
+function addQualityBlock(t, b, dt, count = 1) {
+    t.blocks += count;
+    t[b.kind] += count;
+    t[b.kind + 'Sec'] += dt;
+    if (b.kind !== 'invalid') {
+        t.digital += count;
+        t.digitalSec += dt;
+        if (b.instant) t[b.instant] += count;
+        if (b.smooth) t[b.smooth] += count;
+    }
+    if (b.clipped) {
+        t.clipped += count;
+        t.clippedSec += dt;
+    }
+}
+
+function coverageRatio(sec, duration) {
+    return duration > 0 ? Math.min(1, Math.round(sec / duration * 1e10) / 1e10) : null;
+}
+
+function summarizeQuality(t, elapsed) {
+    return Object.freeze({ ...t, elapsed, missingSec: Math.max(0, elapsed - t.digitalSec),
+        digitalCoverage: coverageRatio(t.digitalSec, elapsed),
+        displayCoverage: coverageRatio(t.displaySec, elapsed),
+        belowRatio: coverageRatio(t.belowSec, t.digitalSec) });
+}
+
+// Only scalar block descriptors survive the callback. Window edges split duration,
+// not block counts. Empty intervals already belong to the wall-clock denominator.
+class MeasurementQuality {
+    constructor() {
+        this.total = qualityTotals();
+        this.blocks = [];
+        this.end = 0;
+        this.state = 'collecting';
+        this.transitions = [];
+        this.limitedSince = null;
+        this.clipRun = 0;
+        this.overload = false;
+        this.everDegraded = false;
+        this.hadFilteringCandidate = false;
+    }
+
+    push(f, dt, wall, min, max) {
+        if (!(dt > 0)) return;
+        const range = (v, prefix) => v < min ? prefix + 'Low' : v > max ? prefix + 'High' : null;
+        const kind = !f.digitalValid ? 'invalid' : f.reportable ? 'display'
+            : f.dbBeforeClamp > max ? 'above' : 'below';
+        // Absorb scheduling jitter up to one callback without inventing gaps.
+        const start = wall - this.end > 2 * dt + EPS_SEC ? wall - dt : this.end;
+        if (start > this.end + EPS_SEC) this.clipRun = 0;
+        this.end = start + dt;
+        const b = { start, end: this.end, kind, clipped: !!f.clipped,
+            instant: range(f.unsmoothedDbA, 'instant'), smooth: range(f.displayDb, 'smooth'),
+            low: f.reason === 'all_zero' || (f.digitalValid && f.rawDbFs < QUALITY.low),
+            high: f.reportable && f.rawDbFs > QUALITY.high };
+        this.clipRun = b.clipped ? this.clipRun + dt : 0;
+        if (this.clipRun + EPS_SEC >= QUALITY.overloadFor) this.overload = true;
+        addQualityBlock(this.total, b, dt);
+        // Run-length encoding keeps steady and silent streams constant-cost.
+        // Equal block durations let us recover counts at fractional window edges.
+        const last = this.blocks[this.blocks.length - 1];
+        if (last && last.end === start && last.dt === dt && last.kind === kind &&
+            last.clipped === b.clipped && last.instant === b.instant && last.smooth === b.smooth &&
+            last.low === b.low && last.high === b.high) {
+            last.end = b.end;
+        } else {
+            this.blocks.push({ ...b, dt });
+        }
+        while (this.blocks[0].end <= this.end - QUALITY.patternWindow) this.blocks.shift();
+    }
+
+    read(wall, stopped, advance) {
+        const now = Math.max(wall, this.end);
+        const recent = qualityTotals();
+        let good = 0, bad = 0, low = 0, high = 0, cycles = 0, shown = 0;
+        let cursor = Math.max(0, now - QUALITY.patternWindow);
+        let armed = false;
+        for (const b of this.blocks) {
+            if (b.end <= cursor) continue;
+            const gap = Math.max(0, b.start - cursor);
+            if (gap > EPS_SEC) {
+                good = low = high = 0;
+                armed = false;
+                bad += gap;
+            }
+            const dt = b.end - Math.max(cursor, b.start);
+            cursor = b.end;
+            if (b.kind === 'display') {
+                good += dt;
+                shown += dt;
+                bad = 0;
+            } else {
+                bad += dt;
+                good = 0;
+            }
+            low = b.low ? low + dt : 0;
+            if (low + EPS_SEC >= QUALITY.lowFor) armed = true;
+            high = armed && b.high ? high + dt : 0;
+            if (high + EPS_SEC >= QUALITY.highFor) {
+                cycles++;
+                armed = false;
+            }
+            const overlap = b.end - Math.max(b.start, now - QUALITY.window);
+            if (overlap > EPS_SEC) {
+                addQualityBlock(recent, b, overlap, Math.ceil((overlap - EPS_SEC) / b.dt));
+            }
+        }
+        bad += now - cursor;
+        const window = summarizeQuality(recent, Math.min(now, QUALITY.window));
+        const coverage = window.displayCoverage;
+        if (advance && coverage >= QUALITY.unavailable && coverage < QUALITY.limited) {
+            if (this.limitedSince == null) this.limitedSince = now;
+        } else if (advance) this.limitedSince = null;
+        const next = stopped && wall + EPS_SEC < QUALITY.minimum ? 'short'
+            : signalState(this.state, wall, coverage, good, bad,
+                this.limitedSince == null ? 0 : now - this.limitedSince);
+        if (advance && next !== this.state) {
+            this.transitions.push(Object.freeze({ at: now, state: next }));
+            if (this.transitions.length > 32) this.transitions.shift();
+            this.state = next;
+            if (next === 'limited' || next === 'unavailable') this.everDegraded = true;
+        }
+        const patternCoverage = coverageRatio(shown, Math.min(now, QUALITY.patternWindow));
+        const filteringCandidate = next !== 'short' && cycles >= QUALITY.cycles && patternCoverage < QUALITY.limited;
+        if (advance && filteringCandidate) this.hadFilteringCandidate = true;
+        return { state: next, window, total: summarizeQuality(this.total, wall),
+            overload: this.overload, everDegraded: this.everDegraded, cycles, patternCoverage,
+            filteringCandidate, hadFilteringCandidate: next !== 'short' && this.hadFilteringCandidate };
+    }
+}
 
 const SoundMeter = {
     audioContext: null,
@@ -269,10 +428,7 @@ const SoundMeter = {
             this.showWarmupDisplay();
             this.startDurationTicker();
 
-            this.javascriptNode.onaudioprocess = (event) => {
-                if (!this.isRunning || !this.isCurrentSession(sid)) return;
-                this.processAudioFrame(event);
-            };
+            this.bindAudioRound(sid);
 
             this.isRunning = true;
             this.pendingCapture = null;
@@ -298,6 +454,13 @@ const SoundMeter = {
     },
 
     stopMeter: function() {
+        if (this.isStarting && !this.isRunning) {
+            this.releaseCaptureResources();
+            this.syncTransportUi();
+            return;
+        }
+        if (!this.isRunning && this.frozenSnapshot) return;
+        if (this.warmupActive) this.sessionWallStartedAt = null;
         this.isRunning = false;
         // Ending capture ends the warmup phase; warmup counters stay in diagnostics.
         this.warmupActive = false;
@@ -333,6 +496,9 @@ const SoundMeter = {
     },
 
     resetSessionMeasurement: function() {
+        this.quality = new MeasurementQuality();
+        this.interruptionReason = null;
+        this.lastAudioCallbackAt = this.nowMs();
         this.minValue = Infinity;
         this.maxValue = -Infinity;
         this.sessionSumAPowerTime = 0;
@@ -349,12 +515,21 @@ const SoundMeter = {
         this.renderSessionStatistics();
     },
 
+    bindAudioRound: function(sid) {
+        const round = this.roundId;
+        this.javascriptNode.onaudioprocess = event => {
+            if (!this.isRunning || !this.isCurrentSession(sid) || this.roundId !== round) return;
+            this.processAudioFrame(event);
+        };
+    },
+
     beginNewStatisticalSession: function(options) {
         options = options || {};
         this.roundId += 1;
+        if (this.isRunning && this.javascriptNode) this.bindAudioRound(this.sessionId);
         this.sessionStartedAtMs = Date.now();
         this.sessionEndedAtMs = null;
-        this.sessionWallStartedAt = this.nowMs();
+        this.sessionWallStartedAt = options.measuring === false ? null : this.nowMs();
         this.sessionWallEndedAt = null;
         this.reportExported = false;
         this.awaitingFirstValidFrame = true;
@@ -381,8 +556,10 @@ const SoundMeter = {
     requestResetMeasurement: async function() {
         if (this.isStarting || this.dialogOpen) return false;
         const canReset = (this.isRunning && this.sessionHasMeasurementData()) ||
-            (!this.isRunning && this.hasReportableSession());
+            (!this.isRunning && this.hasClearableSession());
         if (!canReset) return false;
+        const round = this.roundId;
+        const sid = this.sessionId;
         const confirmed = await this.askConfirm({
             title: this.t('resetMeasurementsTitle', 'Reset measurements?'),
             description: this.t('resetMeasurementsBody', 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.'),
@@ -391,7 +568,7 @@ const SoundMeter = {
             fallbackMessage: this.t('resetMeasurementsBody', 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.'),
             trigger: document.getElementById('resetBtn')
         });
-        if (!confirmed) return false;
+        if (!confirmed || round !== this.roundId || !this.isCurrentSession(sid)) return false;
         return this.resetMeasurement();
     },
 
@@ -509,10 +686,11 @@ const SoundMeter = {
     hasReportableSession: function() {
         if (this.isRunning || this.isStarting) return false;
         const snap = this.frozenSnapshot;
-        return !!(snap && snap.validTimeSec > 0 && snap.leqDb != null);
+        return !!(snap && snap.quality && snap.quality.exportable && snap.validTimeSec > 0 && snap.leqDb != null);
     },
 
     getWallClockSec: function() {
+        if (this.warmupActive) return 0;
         if (this.frozenSnapshot && Number.isFinite(this.frozenSnapshot.wallClockSec)) {
             return this.frozenSnapshot.wallClockSec;
         }
@@ -579,7 +757,9 @@ const SoundMeter = {
         const wallClockSec = Number.isFinite(this.sessionWallStartedAt)
             ? Math.max(0, (wallEnd - this.sessionWallStartedAt) / 1000)
             : 0;
+        const quality = this.measurementQuality(true);
         this.frozenSnapshot = Object.freeze({
+            quality: Object.freeze({ ...quality, transitions: Object.freeze(this.quality.transitions.slice()) }),
             minValue: Number.isFinite(this.minValue) && this.minValue !== Infinity ? this.minValue : null,
             maxValue: Number.isFinite(this.maxValue) && this.maxValue !== -Infinity ? this.maxValue : null,
             leqDb: this.getSessionLeqDb(),
@@ -596,13 +776,52 @@ const SoundMeter = {
             currentDb: this.lastValidDb,
             statsIncomplete: this.statsIncomplete,
             hadOutOfRange: this.hadOutOfRange,
-            belowRangeCount: this.diag ? this.diag.belowRangeCount : 0,
-            aboveRangeCount: this.diag ? this.diag.aboveRangeCount : 0,
+            belowRangeCount: quality.total.below,
+            aboveRangeCount: quality.total.above,
             inputPeakAbs: this.sessionPeakAbs,
             clippedSamples: this.sessionClippedSamples,
             sampleCount: this.sessionSampleCount
         });
         return this.frozenSnapshot;
+    },
+
+    measurementQuality: function(stopped = false, advance = false) {
+        if (this.frozenSnapshot) return this.frozenSnapshot.quality;
+        if (!this.quality) this.quality = new MeasurementQuality();
+        const wall = this.sessionWallStartedAt == null ? this.quality.end : this.getWallClockSec();
+        const q = this.quality.read(wall, stopped, advance || stopped);
+        q.extremaBasis = 'reportable smoothed blocks';
+        q.leqBasis = 'all digitally valid unsmoothed energy';
+        const avg = this.getSessionLeqDb();
+        const coverage = q.total.displayCoverage;
+        // Compare at presentation precision. Leq integrates unsmoothed energy,
+        // while extrema describe only the displayed, smoothed blocks.
+        const outside = value => value < this.minValue || value > this.maxValue;
+        q.rawConflict = avg != null && q.total.display > 0 && outside(avg);
+        q.displayConflict = q.rawConflict && (+displayStatistic(avg) < +displayStatistic(this.minValue)
+            || +displayStatistic(avg) > +displayStatistic(this.maxValue));
+        q.reason = q.overload ? 'overload' : q.state === 'short' ? 'short'
+            : !q.total.display ? 'noDisplay' : coverage < QUALITY.limited ? 'coverage'
+            : !this.isReportableDb(avg) ? 'range' : q.displayConflict ? 'conflict'
+            : this.statsIncomplete ? 'incomplete' : null;
+        q.hideExtrema = q.overload || coverage < QUALITY.limited || q.displayConflict || q.reason === 'range';
+        q.interruption = this.interruptionReason || null;
+        q.partial = coverage != null && (coverage < QUALITY.complete || q.everDegraded);
+        q.exportable = !q.reason && q.state === 'stable';
+        q.canAlign = q.exportable && !q.partial && !q.window.invalid && !q.window.below && !q.window.above;
+        return q;
+    },
+
+    qualityMessage: function(q) {
+        if (q.overload) return this.t('qualityOverload', 'Input overload');
+        if (q.reason === 'short') return this.t('qualityShort', 'Sample too short');
+        if (q.reason === 'conflict') return this.t('qualityConflict', 'Inconsistent statistics');
+        if (q.reason === 'noDisplay' && (q.total.above || q.total.below)) {
+            return this.t('statusOutOfRange', 'Outside estimated display range');
+        }
+        if (q.reason === 'incomplete' && !q.hideExtrema) return this.t('qualityExtrema', 'Min/Max cover displayed readings only');
+        if (q.partial || q.reason || q.state !== 'stable') return this.t('reportIncomplete', 'Incomplete signal');
+        return '';
     },
 
     renderSessionStatistics: function() {
@@ -616,16 +835,26 @@ const SoundMeter = {
         const avgEl = document.getElementById('avgValue');
         const maxEl = document.getElementById('maxValue');
         const durationEl = document.getElementById('durationValue');
-        if (minEl) minEl.textContent = minValue == null ? '--' : minValue.toFixed(1);
-        if (avgEl) avgEl.textContent = leqDb == null ? '--' : leqDb.toFixed(1);
-        if (maxEl) maxEl.textContent = maxValue == null ? '--' : maxValue.toFixed(1);
-        if (durationEl) durationEl.textContent = this.formatDuration(durationSec);
+        const q = this.measurementQuality(false, true);
+        const note = document.getElementById('qualityNotice');
+        const collecting = q.state === 'collecting' && q.total.elapsed < QUALITY.minimum;
+        const quiet = this.warmupActive || (!snap && (!this.isRunning || (collecting && !q.overload)));
+        const message = quiet ? '' : this.qualityMessage(q);
+        const update = (el, value) => {
+            if (el && el.textContent !== value) el.textContent = value;
+        };
+        update(note, message);
+        update(minEl, q.hideExtrema || minValue == null ? '--' : displayStatistic(minValue));
+        update(avgEl, q.reason || leqDb == null ? '--' : displayStatistic(leqDb));
+        update(maxEl, q.hideExtrema || maxValue == null ? '--' : displayStatistic(maxValue));
+        update(durationEl, this.formatDuration(durationSec));
     },
 
     startDurationTicker: function() {
         this.stopDurationTicker();
+        const sid = this.sessionId;
         this.durationTimer = setInterval(() => {
-            if (this.isRunning) this.renderSessionStatistics();
+            if (this.isCurrentSession(sid) && this.isRunning) this.renderSessionStatistics();
         }, 500);
     },
 
@@ -655,6 +884,10 @@ const SoundMeter = {
         const includeInMinMax = this.isReportableDb(db) && !(frame && frame.status === 'out_of_range');
         const includeInLeq = !frame || frame.includeInLeq !== false;
         if (includeInMinMax) {
+            if (!this.quality) this.quality = new MeasurementQuality();
+            const block = frame && frame.reportable ? frame : { ...frame, reportable: true, digitalValid: true };
+            this.quality.push(block,
+                this.getFrameDurationSec(), this.getWallClockSec(), this.displayMinDb, this.displayMaxDb);
             if (db < this.minValue) this.minValue = db;
             if (db > this.maxValue) this.maxValue = db;
         }
@@ -676,7 +909,7 @@ const SoundMeter = {
     },
 
     sessionHasMeasurementData: function() {
-        return this.validTimeSec > 0;
+        return this.validTimeSec > 0 || !!(this.quality && this.quality.total.blocks) || this.statsIncomplete;
     },
 
     confirmCalibrationRoundRestart: function(kind) {
@@ -914,13 +1147,23 @@ const SoundMeter = {
     saveCalibrationOffsetDb: function(offsetDb) {
         offsetDb = this.parseCalibrationOffsetDb(offsetDb);
         if (offsetDb == null) return false;
+        const round = this.roundId;
+        const sid = this.sessionId;
+        const allowed = () => round === this.roundId && this.isCurrentSession(sid) && (!this.isRunning && !this.frozenSnapshot
+            || this.measurementQuality().canAlign);
+        if (!allowed()) {
+            this.showToast(this.t('reportIncomplete', 'Incomplete signal'));
+            return false;
+        }
         return this.finishConfirmableAction(
             this.confirmCalibrationRoundRestart('save-calibration'),
-            () => this.applySavedCalibration(offsetDb)
+            () => allowed() && this.applySavedCalibration(offsetDb)
         );
     },
 
     resetCalibrationOffsetDb: function() {
+        const round = this.roundId;
+        const sid = this.sessionId;
         const needsConfirm = this.isRunning && this.sessionHasMeasurementData();
         const decision = needsConfirm
             ? this.confirmCalibrationRoundRestart('reset-calibration')
@@ -932,7 +1175,8 @@ const SoundMeter = {
                 fallbackMessage: this.t('resetCalibrationBody', 'This will remove your custom calibration and restore the default microphone calibration.'),
                 trigger: typeof document !== 'undefined' ? document.getElementById('calibrationResetBtn') : null
             });
-        return this.finishConfirmableAction(decision, () => this.applyResetCalibration());
+        return this.finishConfirmableAction(decision, () =>
+            round === this.roundId && this.isCurrentSession(sid) && this.applyResetCalibration());
     },
 
     getDefaultCalibrationOffsetDb: function() {
@@ -1455,6 +1699,7 @@ const SoundMeter = {
         this.warmupActive = false;
         this.warmupComplete = true;
         this.invalidateSmoothing();
+        this.sessionWallStartedAt = this.nowMs();
         this.resetSessionMeasurement();
         this.statsIncomplete = false;
         this.hadOutOfRange = false;
@@ -1464,7 +1709,6 @@ const SoundMeter = {
         this.firstMeasuredDb = null;
         this.clearVisualizerHistory();
         this.sessionStartedAtMs = Date.now();
-        this.sessionWallStartedAt = this.nowMs();
         this.measurementStartedAtMs = this.sessionStartedAtMs;
         this.measurementStartFrame = this.diag ? (this.diag.frames + 1) : (this.warmupFrameCount + 1);
         const waiting = this.t('statusWaitingFirstReading', 'Waiting for a valid microphone signal…');
@@ -1501,14 +1745,20 @@ const SoundMeter = {
 
     handleCaptureInterruption: function(reason) {
         if (!this.isRunning) return;
-        if (!this.warmupActive) this.statsIncomplete = true;
+        if (!this.warmupActive) {
+            this.statsIncomplete = true;
+            this.interruptionReason = reason;
+        }
         const origin = (reason === 'callback_timeout' && this.lastAudioCallbackAt)
             ? this.lastAudioCallbackAt
             : this.nowMs();
+        this.lastValidDb = null;
         this.markInterruptClock(origin);
         this.invalidateSmoothing();
         this.consecutiveInvalidFrames += 1;
         this.showInvalidReading({ status: 'interrupted', reason: reason, valid: false });
+        this.renderSessionStatistics();
+        this.syncControlButtons();
         window.dispatchEvent(new CustomEvent('sound-meter-update', {
             detail: { db: null, valid: false, gap: true, reason: reason }
         }));
@@ -1537,6 +1787,12 @@ const SoundMeter = {
             return;
         }
 
+        if (!this.quality) this.quality = new MeasurementQuality();
+        if (!frame.reportable) {
+            this.lastValidDb = null;
+            if (!frame.valid) this.interruptionReason = frame.reason || frame.status;
+            this.quality.push(frame, this.getFrameDurationSec(), this.getWallClockSec(), this.displayMinDb, this.displayMaxDb);
+        }
         if (!frame.valid) {
             if (frame.status !== 'not_ready') this.statsIncomplete = true;
             this.markInterruptClock(this.nowMs());
@@ -1548,6 +1804,7 @@ const SoundMeter = {
             }
             this.showInvalidReading(frame);
             this.renderSessionStatistics();
+            this.syncControlButtons();
             window.dispatchEvent(new CustomEvent('sound-meter-update', {
                 detail: { db: null, valid: false, gap: true, reason: frame.reason }
             }));
@@ -1590,7 +1847,15 @@ const SoundMeter = {
             }
         }
         this.updateStatistics(frame.displayDb, frame);
-        this.updateDisplay(frame.displayDb);
+        if (this.quality.state === 'unavailable' && this.quality.clipRun + EPS_SEC < QUALITY.overloadFor) {
+            this.showDisconnectedDisplay(this.t('reportIncomplete', 'Incomplete signal'));
+            const current = document.getElementById('decibelValue');
+            if (current) current.textContent = frame.displayDb.toFixed(1);
+        } else if (this.quality.clipRun + EPS_SEC >= QUALITY.overloadFor) {
+            this.showDisconnectedDisplay(this.qualityMessage({ overload: true }));
+        } else {
+            this.updateDisplay(frame.displayDb);
+        }
         this.syncControlButtons();
     },
 
@@ -1638,7 +1903,7 @@ const SoundMeter = {
         if (exposureWarning) {
             exposureWarning.className = 'mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl';
             const strong = typeof exposureWarning.querySelector === 'function' ? exposureWarning.querySelector('strong') : null;
-            if (strong) strong.textContent = this.t('labelStatus', 'Status:');
+            if (strong) strong.textContent = this.t('labelStatus', 'Status:').replace('✅', '').trim();
         }
         if (exposureTime) {
             exposureTime.textContent = message || this.t('statusSignalInterrupted', 'Microphone signal interrupted');
@@ -1794,6 +2059,22 @@ const SoundMeter = {
 
     fillReportFromSnapshot: function(snap) {
         if (this.reportExportLock && snap && snap.roundId !== this.reportExportLock.roundId) return;
+        const quality = snap && snap.quality;
+        if (quality && !quality.exportable) {
+            for (const id of ['reportAvg', 'reportAvgLabelValue', 'reportStatus', 'reportWarning', 'reportMin', 'reportMax']) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '--';
+            }
+            if (!quality.hideExtrema) {
+                for (const [id, value] of [['reportMin', snap.minValue], ['reportMax', snap.maxValue]]) {
+                    const el = document.getElementById(id);
+                    if (el && Number.isFinite(value)) el.textContent = displayStatistic(value);
+                }
+            }
+            const integrity = document.getElementById('reportIntegrity');
+            if (integrity) integrity.textContent = this.qualityMessage(quality);
+            return;
+        }
         const avgVal = snap && snap.leqDb != null ? snap.leqDb : NaN;
         const minVal = snap && snap.minValue != null ? snap.minValue : NaN;
         const maxVal = snap && snap.maxValue != null ? snap.maxValue : NaN;
@@ -1808,14 +2089,14 @@ const SoundMeter = {
         setText('reportStart', this.formatReportClock(snap && snap.startedAtMs));
         setText('reportEnd', this.formatReportClock(snap && snap.endedAtMs));
         setText('reportDuration', this.formatDuration(snap && snap.validTimeSec));
-        setText('reportAvg', Number.isFinite(avgVal) ? avgVal.toFixed(1) : '--');
-        setText('reportAvgLabelValue', Number.isFinite(avgVal) ? avgVal.toFixed(1) : '--');
-        setText('reportMin', Number.isFinite(minVal) ? minVal.toFixed(1) : '--');
-        setText('reportMax', Number.isFinite(maxVal) ? maxVal.toFixed(1) : '--');
+        setText('reportAvg', Number.isFinite(avgVal) ? displayStatistic(avgVal) : '--');
+        setText('reportAvgLabelValue', Number.isFinite(avgVal) ? displayStatistic(avgVal) : '--');
+        setText('reportMin', Number.isFinite(minVal) ? displayStatistic(minVal) : '--');
+        setText('reportMax', Number.isFinite(maxVal) ? displayStatistic(maxVal) : '--');
         setText('reportMetricLabel', this.t('reportMetricLabel', 'Equivalent Sound Level (LAeq)'));
         setText('reportEstimateNote', this.t('reportEstimateNote', 'Estimated LAeq for this measurement. Reference only.'));
         setText('reportCalibration', (snap && snap.calibrationStatus) || this.calibrationStatusLabel(snap && snap.calibrationOffsetDb));
-        const incomplete = !!(snap && (snap.statsIncomplete || snap.hadOutOfRange || (snap.missingDurationSec > 0.5)));
+        const incomplete = !!(snap && ((quality && quality.partial) || snap.statsIncomplete || snap.hadOutOfRange || (snap.missingDurationSec > 0.5)));
         setText('reportIntegrity', incomplete
             ? this.t('reportIncomplete', 'Signal interruption or incomplete data was detected.')
             : this.t('reportComplete', 'No missing interval recorded.'));
@@ -1825,7 +2106,10 @@ const SoundMeter = {
             historyNote.classList.add('hidden');
         }
 
-        if (Number.isFinite(avgVal)) {
+        if (quality && quality.partial) {
+            setText('reportWarning', this.qualityMessage(quality));
+            setText('reportStatus', '--');
+        } else if (Number.isFinite(avgVal)) {
             const warningData = this.getExposureWarning(avgVal);
             const warningEl = document.getElementById('reportWarning');
             if (warningEl) warningEl.innerHTML = warningData.warning;
@@ -2118,6 +2402,7 @@ const SoundMeter = {
 
         this.trackEndedHandler = () => {
             if (!this.isCurrentSession(sid) || !this.isRunning) return;
+            this.handleCaptureInterruption('track_ended');
             this.stopMeter();
             this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
         };
@@ -2178,7 +2463,7 @@ const SoundMeter = {
         this.watchdogTimer = setInterval(() => {
             if (!this.isCurrentSession(sid) || !this.isRunning) return;
             if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-            if (!this.lastAudioCallbackAt) return;
+            if (this.lastAudioCallbackAt == null) return;
             if (this.nowMs() - this.lastAudioCallbackAt < 800) return;
             this.handleCaptureInterruption('callback_timeout');
         }, 250);
@@ -2243,7 +2528,7 @@ const SoundMeter = {
         if (startBtn && busy) startBtn.disabled = true;
         const canReset = !busy && (
             (this.isRunning && this.sessionHasMeasurementData()) ||
-            (!this.isRunning && this.hasReportableSession())
+            (!this.isRunning && this.hasClearableSession())
         );
         if (resetBtn) resetBtn.disabled = !canReset;
         const exporting = !!this.reportExportLock;
@@ -2563,6 +2848,9 @@ const SoundMeter = {
         if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && this.isRunning) {
+                if (this.lastAudioCallbackAt != null && this.nowMs() - this.lastAudioCallbackAt >= 800) {
+                    this.handleCaptureInterruption('background_gap');
+                }
                 this.lastAudioCallbackAt = this.nowMs();
                 if (this.interruptStartedAt != null) this.interruptStartedAt = this.nowMs();
             }
@@ -3030,6 +3318,8 @@ const SoundMeter = {
             'include Min/Max: ' + (!!compute.includeInMinMax) + ' include Leq: ' + (!!compute.includeInLeq),
             'first valid frame: ' + (this.diag.firstValidFrame == null ? '--' : this.diag.firstValidFrame),
             'first reportable frame: ' + (this.diag.firstReportableFrame == null ? '--' : this.diag.firstReportableFrame),
+            'quality (seconds, ratios): ' + JSON.stringify(this.measurementQuality()),
+            'quality transitions: ' + JSON.stringify(this.frozenSnapshot ? this.frozenSnapshot.quality.transitions : this.quality.transitions),
             'below range count: ' + this.diag.belowRangeCount,
             'above range count: ' + this.diag.aboveRangeCount,
             'startup abnormal frame count: ' + this.diag.startupAbnormalFrameCount,

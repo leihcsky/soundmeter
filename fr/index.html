@@ -408,6 +408,7 @@
                                     <span class="text-gray-500">Max: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Durée: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Moy. (Leq) est le niveau continu équivalent de cette mesure, pas la lecture instantanée.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Alignement : par défaut</span>
@@ -1486,7 +1487,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1562,6 +1563,10 @@
                 calibrationNeedsRealign: 'Un ancien ajustement n’est plus valide. L’estimation par défaut est utilisée. Veuillez réaligner la mesure.',
                 calibrationNeedsRealignShort: 'Défaut — réalignement recommandé',
                 calibrationLegacy: 'Alignement ancien enregistré',
+                qualityExtrema: 'Échantillon incomplet. Min/max des seules valeurs affichées.',
+                qualityShort: 'Mesure trop courte',
+                qualityOverload: 'Entrée saturée',
+                qualityConflict: 'Moyenne hors de la plage affichée',
                 reportIncomplete: 'Une interruption du signal ou des données incomplètes ont été détectées.',
                 reportComplete: 'Aucun intervalle manquant enregistré.',
                 reportHistoryNote: 'Si un historique est affiché, il ne représente que les 30 dernières secondes.',
@@ -1630,7 +1635,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

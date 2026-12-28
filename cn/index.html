@@ -411,6 +411,7 @@
                                     <span class="text-gray-500">最大值: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">时长: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">平均值 (Leq) 是本轮等效连续声级，不是瞬时读数。</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">对齐：默认</span>
@@ -1413,7 +1414,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/visualizer.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1474,6 +1475,10 @@
                 calibrationNeedsRealign: '旧版对齐已失效，当前使用默认估算。请重新对齐读数。',
                 calibrationNeedsRealignShort: '默认 — 建议重新对齐',
                 calibrationLegacy: '已保存的旧版对齐',
+                qualityExtrema: '样本不完整，最小值和最大值仅反映可显示的读数。',
+                qualityShort: '测量时间太短',
+                qualityOverload: '输入过载',
+                qualityConflict: '平均值与显示范围不一致',
                 reportIncomplete: '检测到信号中断或数据不完整。',
                 reportComplete: '未记录到缺失区间。',
                 reportHistoryNote: '如展示历史曲线，仅代表最近 30 秒。',
@@ -1543,7 +1548,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

@@ -409,6 +409,7 @@
                                     <span class="text-gray-500">Макс: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Длит.: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Среднее (Leq) — эквивалентный уровень этой сессии, а не мгновенное значение.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Коррекция: по умолчанию</span>
@@ -1412,7 +1413,7 @@
     </div>
 
     <script src="../js/visualizer.js"></script>
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Mobile Language Switcher Toggle
@@ -1486,6 +1487,10 @@
                 calibrationNeedsRealign: 'Прежняя калибровка больше не действительна. Используется оценка по умолчанию. Сверьте показания снова.',
                 calibrationNeedsRealignShort: 'По умолчанию — рекомендуется повторная сверка',
                 calibrationLegacy: 'Сохранённая старая калибровка',
+                qualityExtrema: 'Неполная выборка. Мин. и макс. только по отображённым значениям.',
+                qualityShort: 'Слишком короткий замер',
+                qualityOverload: 'Перегрузка входа',
+                qualityConflict: 'Среднее вне отображаемого диапазона',
                 reportIncomplete: 'Обнаружен обрыв сигнала или неполные данные.',
                 reportComplete: 'Пропущенных интервалов не зафиксировано.',
                 reportHistoryNote: 'Если показан график истории, он отражает только последние 30 секунд.',
@@ -1554,7 +1559,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

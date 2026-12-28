@@ -414,6 +414,7 @@
                                     <span class="text-gray-500">Máx: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Süre: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
+                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Ort. (Leq) bu ölçümün eşdeğer sürekli seviyesidir, anlık okuma değildir.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                     <span id="calibrationStatus">Kalibrasyon: varsayılan</span>
@@ -1435,7 +1436,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/sound-meter.js?v=20261228q5a"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1510,6 +1511,10 @@
                 calibrationNeedsRealign: 'Önceki hizalama artık geçerli değil. Varsayılan tahmin kullanılıyor. Lütfen okumayı yeniden kalibre edin.',
                 calibrationNeedsRealignShort: 'Varsayılan — yeniden kalibrasyon önerilir',
                 calibrationLegacy: 'Kayıtlı eski hizalama',
+                qualityExtrema: 'Örnek eksik. Min/maks yalnızca gösterilen değerler içindir.',
+                qualityShort: 'Ölçüm çok kısa',
+                qualityOverload: 'Giriş aşırı yüklü',
+                qualityConflict: 'Ortalama gösterilen aralığın dışında',
                 reportIncomplete: 'Sinyal kesintisi veya eksik veri algılandı.',
                 reportComplete: 'Eksik aralık kaydedilmedi.',
                 reportHistoryNote: 'Geçmiş grafiği gösterilirse yalnızca son 30 saniyeyi temsil eder.',
@@ -1578,7 +1583,7 @@
                 if (!calibrationSaveBtn) return;
                 const hasAvg = getCurrentAvg() !== null;
                 const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
+                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
             const updateCalibrationStatus = () => {

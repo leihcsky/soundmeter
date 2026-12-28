@@ -309,7 +309,7 @@ describe('Phase 4A default calibration, compatibility, and disconnect display', 
         meter.levelAnalyser = { fftSize: 2048 };
         meter.measurementBlockLength = 2048;
         meter.isRunning = true;
-        meter.updateStatistics(32.4, frame);
+        for (let i = 0; i < 94; i++) meter.updateStatistics(32.4, frame);
         meter.updateDisplay(32.4);
         assert.equal(env.elements.get('decibelValue').textContent, '32.4');
         assert.equal(env.elements.get('decibelValue').classList.contains('text-green-600'), true);
