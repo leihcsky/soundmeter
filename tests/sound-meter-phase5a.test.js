@@ -256,3 +256,114 @@ test('Reset replaces the capture callback without letting its old round publish'
     m.javascriptNode.onaudioprocess();
     assert.equal(calls, 1);
 });
+
+for (const [db, kind] of [[NaN, 'invalid'], [-4, 'below']]) {
+    test('isolated ' + kind + ' recovers with a marked report', () => {
+        const { m, elements, feed } = setup();
+        feed(40, 700);
+        feed(db);
+        assert.equal(m.measurementQuality().canAlign, false);
+        feed(40, 700);
+        m.stopMeter();
+        const snap = m.frozenSnapshot;
+        const q = snap.quality;
+        assert.ok(q.total.displayCoverage > .999);
+        assert.equal(q.total[kind], 1);
+        assert.equal(q.total[kind + 'Sec'], 2048 / 48000);
+        assert.equal(snap.statsIncomplete, true);
+        assert.equal(q.total.digital, kind === 'below' ? 1401 : 1400);
+        assert.equal(q.reason, null);
+        assert.equal(elements.avgValue.textContent, '40.0');
+        assert.equal(q.exportable, true);
+        assert.equal(q.partial, true);
+        elements.reportStatus = { className: 'bg-green-100' };
+        elements.reportWarning = {};
+        m.fillReportFromSnapshot(snap);
+        assert.equal(elements.reportStatus.textContent, '--');
+        assert.doesNotMatch(elements.reportStatus.className, /green/);
+        assert.match(elements.reportWarning.textContent, /incomplete/i);
+        assert.match(elements.reportIntegrity.textContent, /incomplete/i);
+    });
+}
+
+test('650 ms gap blocks alignment through recovery, not ordinary jitter', () => {
+    const { m, feed, wait } = setup();
+    feed(40, 700);
+    wait(.015);
+    feed(40);
+    assert.equal(m.measurementQuality().canAlign, true);
+    wait(.65);
+    feed(40);
+    const q = m.measurementQuality();
+    assert.equal(q.canAlign, false);
+    assert.equal(q.partial, true);
+    assert.ok(q.window.displayCoverage < .88);
+    feed(40, 75);
+    assert.equal(m.measurementQuality().canAlign, false);
+    feed(40, 55);
+    assert.equal(m.measurementQuality().canAlign, true);
+    assert.equal(m.measurementQuality().partial, true);
+});
+
+test('unavailable needs continuous recovery, not a stale downgrade timer', () => {
+    const { m, feed } = setup();
+    feed(40, 100, .1);
+    feed(-5, 30, .1);
+    for (let i = 0; i < 8; i++) {
+        feed(40, 1, .1);
+        assert.equal(m.measurementQuality().state, 'unavailable');
+        feed(-5, 1, .1);
+    }
+    feed(40, 20, .1);
+    assert.equal(m.measurementQuality().state, 'limited');
+    feed(40, 30, .1);
+    assert.equal(m.measurementQuality().state, 'stable');
+});
+
+test('serious gap or above-range energy remains blocked even with high total coverage', () => {
+    for (const gap of [true, false]) {
+        const { m, feed, wait } = setup();
+        feed(40, 800, .1);
+        if (gap) wait(3);
+        else feed(145);
+        feed(40, 100, .1);
+        const q = m.measurementQuality();
+        assert.ok(q.total.displayCoverage > .95);
+        assert.equal(q.exportable, false);
+        assert.equal(q.canAlign, false);
+    }
+});
+
+test('device interruption and repeated low blocks cannot be diluted by a long round', () => {
+    for (const device of [true, false]) {
+        const { m, feed } = setup();
+        feed(40, 700);
+        if (device) feed(NaN, 1, .04, { reason: 'track_muted' });
+        else feed(-4, 13);
+        feed(40, 700);
+        const q = m.measurementQuality();
+        assert.equal(q.exportable, false);
+        assert.equal(q.canAlign, false);
+        if (device) assert.equal(q.invalidReasons.track_muted.seconds, .04);
+    }
+});
+
+test('direct recovery takes priority and threshold chatter cannot downgrade stable input', () => {
+    const transition = vm.runInNewContext(source + '\nsignalState');
+    assert.equal(transition('unavailable', 12, .9, 3, 0, 5), 'stable');
+    assert.equal(transition('unavailable', 12, .4, 1.99, 0, 5), 'unavailable');
+    assert.equal(transition('unavailable', 12, .4, 2, 0, 5), 'limited');
+    const { m, feed } = setup();
+    feed(40, 60, .1);
+    for (let i = 0; i < 4; i++) {
+        feed(-5, 10, .1);
+        feed(40, 30, .1);
+        feed(-5, 1, .1);
+        assert.equal(m.measurementQuality().window.displayCoverage, .78);
+        feed(40, 10, .1);
+        assert.equal(m.measurementQuality().window.displayCoverage, .8);
+        feed(40, 40, .1);
+        assert.equal(m.measurementQuality().state, 'stable');
+    }
+    assert.equal(m.measurementQuality().everDegraded, false);
+});

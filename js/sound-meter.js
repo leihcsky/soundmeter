@@ -1,5 +1,6 @@
 // Engineering hypotheses. No UA, DOM or calibration dependencies.
 const QUALITY = Object.freeze({
+    recoverLimited: 2, transientBudget: .5, alignGap: .25, severeGap: 3,
     window: 5, minimum: 3, unavailable: .2, limited: .8, limitedFor: 2,
     recovery: .9, recoveryFor: 3, complete: .95, overloadFor: .5,
     patternWindow: 15, low: -110, lowFor: .5, high: -85, highFor: .2, cycles: 2
@@ -11,6 +12,9 @@ function signalState(previous, elapsed, coverage, good, bad, limitedFor) {
     if (coverage < QUALITY.unavailable || bad + EPS_SEC >= QUALITY.minimum) return 'unavailable';
     if (previous === 'collecting' && coverage >= QUALITY.limited) return 'stable';
     if (good + EPS_SEC >= QUALITY.recoveryFor && coverage >= QUALITY.recovery) return 'stable';
+    if (previous === 'unavailable') {
+        return good + EPS_SEC >= QUALITY.recoverLimited ? 'limited' : previous;
+    }
     if (limitedFor + EPS_SEC >= QUALITY.limitedFor) return 'limited';
     return previous;
 }
@@ -63,6 +67,12 @@ class MeasurementQuality {
         this.state = 'collecting';
         this.transitions = [];
         this.limitedSince = null;
+        this.gaps = 0;
+        this.gapSec = 0;
+        this.maxGap = 0;
+        this.lastDt = 0;
+        this.interruptions = {};
+        this.invalidReasons = {};
         this.clipRun = 0;
         this.overload = false;
         this.everDegraded = false;
@@ -76,7 +86,20 @@ class MeasurementQuality {
             : f.dbBeforeClamp > max ? 'above' : 'below';
         // Absorb scheduling jitter up to one callback without inventing gaps.
         const start = wall - this.end > 2 * dt + EPS_SEC ? wall - dt : this.end;
-        if (start > this.end + EPS_SEC) this.clipRun = 0;
+        this.lastDt = dt;
+        if (start > this.end + EPS_SEC) {
+            const gap = start - this.end;
+            this.clipRun = 0;
+            this.gaps++;
+            this.gapSec += gap;
+            this.maxGap = Math.max(this.maxGap, gap);
+        }
+        if (kind === 'invalid') {
+            const reason = f.reason || f.status || 'invalid';
+            const entry = this.invalidReasons[reason] ||= { count: 0, seconds: 0 };
+            entry.count++;
+            entry.seconds += dt;
+        }
         this.end = start + dt;
         const b = { start, end: this.end, kind, clipped: !!f.clipped,
             instant: range(f.unsmoothedDbA, 'instant'), smooth: range(f.displayDb, 'smooth'),
@@ -134,10 +157,14 @@ class MeasurementQuality {
                 addQualityBlock(recent, b, overlap, Math.ceil((overlap - EPS_SEC) / b.dt));
             }
         }
-        bad += now - cursor;
+        const tail = now - cursor;
+        bad += tail;
+        // A pending callback is not missing until the normal block plus jitter allowance expires.
+        const pendingGap = tail > 2 * this.lastDt + EPS_SEC ? tail : 0;
+        if (pendingGap) good = 0;
         const window = summarizeQuality(recent, Math.min(now, QUALITY.window));
         const coverage = window.displayCoverage;
-        if (advance && coverage >= QUALITY.unavailable && coverage < QUALITY.limited) {
+        if (advance && this.state !== 'unavailable' && coverage >= QUALITY.unavailable && coverage < QUALITY.limited) {
             if (this.limitedSince == null) this.limitedSince = now;
         } else if (advance) this.limitedSince = null;
         const next = stopped && wall + EPS_SEC < QUALITY.minimum ? 'short'
@@ -146,13 +173,20 @@ class MeasurementQuality {
         if (advance && next !== this.state) {
             this.transitions.push(Object.freeze({ at: now, state: next }));
             if (this.transitions.length > 32) this.transitions.shift();
+            if (next === 'unavailable') this.limitedSince = null;
             this.state = next;
             if (next === 'limited' || next === 'unavailable') this.everDegraded = true;
         }
         const patternCoverage = coverageRatio(shown, Math.min(now, QUALITY.patternWindow));
         const filteringCandidate = next !== 'short' && cycles >= QUALITY.cycles && patternCoverage < QUALITY.limited;
         if (advance && filteringCandidate) this.hadFilteringCandidate = true;
-        return { state: next, window, total: summarizeQuality(this.total, wall),
+        const recentGap = Math.max(0, window.missingSec - window.invalidSec);
+        return { state: next, window, good, recentGap, gaps: this.gaps + Number(pendingGap > 0),
+            gapSec: this.gapSec + pendingGap, maxGap: Math.max(this.maxGap, pendingGap),
+            interruptions: Object.freeze({ ...this.interruptions }),
+            invalidReasons: Object.freeze(Object.fromEntries(Object.entries(this.invalidReasons)
+                .map(([key, entry]) => [key, Object.freeze({ ...entry })]))),
+            total: summarizeQuality(this.total, wall),
             overload: this.overload, everDegraded: this.everDegraded, cycles, patternCoverage,
             filteringCandidate, hadFilteringCandidate: next !== 'short' && this.hadFilteringCandidate };
     }
@@ -800,15 +834,29 @@ const SoundMeter = {
         q.rawConflict = avg != null && q.total.display > 0 && outside(avg);
         q.displayConflict = q.rawConflict && (+displayStatistic(avg) < +displayStatistic(this.minValue)
             || +displayStatistic(avg) > +displayStatistic(this.maxValue));
+        // Historical integrity flags survive recovery. Only small, recovered losses
+        // can rejoin a usable round. High energy and capture failures stay blocked.
+        const transientSec = q.total.invalidSec + q.total.belowSec;
+        const recovered = q.good + EPS_SEC >= QUALITY.recoveryFor;
+        const captureFailure = ['track_muted', 'track_ended', 'context_suspended', 'callback_timeout', 'background_gap']
+            .some(reason => q.invalidReasons[reason]);
+        const serious = captureFailure || Object.keys(q.interruptions).length > 0 ||
+            q.maxGap + EPS_SEC >= QUALITY.severeGap;
+        const unsafeLoss = transientSec > 0 && (!recovered || coverage < QUALITY.complete ||
+            transientSec > QUALITY.transientBudget + EPS_SEC || q.everDegraded);
         q.reason = q.overload ? 'overload' : q.state === 'short' ? 'short'
             : !q.total.display ? 'noDisplay' : coverage < QUALITY.limited ? 'coverage'
             : !this.isReportableDb(avg) ? 'range' : q.displayConflict ? 'conflict'
-            : this.statsIncomplete ? 'incomplete' : null;
+            : q.total.above ? 'above' : serious ? 'interruption'
+            : unsafeLoss || (this.statsIncomplete && !transientSec) ? 'incomplete' : null;
         q.hideExtrema = q.overload || coverage < QUALITY.limited || q.displayConflict || q.reason === 'range';
         q.interruption = this.interruptionReason || null;
-        q.partial = coverage != null && (coverage < QUALITY.complete || q.everDegraded);
+        q.partial = coverage != null && (coverage < QUALITY.complete || q.everDegraded ||
+            this.statsIncomplete || transientSec > 0 || q.total.above > 0 || q.gaps > 0);
         q.exportable = !q.reason && q.state === 'stable';
-        q.canAlign = q.exportable && !q.partial && !q.window.invalid && !q.window.below && !q.window.above;
+        q.canAlign = q.exportable && recovered && !q.everDegraded && !q.hadFilteringCandidate &&
+            coverage >= QUALITY.complete && q.window.displayCoverage >= QUALITY.complete &&
+            q.recentGap <= QUALITY.alignGap + EPS_SEC && !q.window.invalid && !q.window.below && !q.window.above;
         return q;
     },
 
@@ -1748,6 +1796,9 @@ const SoundMeter = {
         if (!this.warmupActive) {
             this.statsIncomplete = true;
             this.interruptionReason = reason;
+            if (!this.quality) this.quality = new MeasurementQuality();
+            const history = this.quality.interruptions;
+            history[reason] = (history[reason] || 0) + 1;
         }
         const origin = (reason === 'callback_timeout' && this.lastAudioCallbackAt)
             ? this.lastAudioCallbackAt
@@ -2061,6 +2112,8 @@ const SoundMeter = {
         if (this.reportExportLock && snap && snap.roundId !== this.reportExportLock.roundId) return;
         const quality = snap && snap.quality;
         if (quality && !quality.exportable) {
+            const status = document.getElementById('reportStatus');
+            if (status) status.className = 'text-sm font-semibold text-red-800';
             for (const id of ['reportAvg', 'reportAvgLabelValue', 'reportStatus', 'reportWarning', 'reportMin', 'reportMax']) {
                 const el = document.getElementById(id);
                 if (el) el.textContent = '--';
@@ -2096,7 +2149,7 @@ const SoundMeter = {
         setText('reportMetricLabel', this.t('reportMetricLabel', 'Equivalent Sound Level (LAeq)'));
         setText('reportEstimateNote', this.t('reportEstimateNote', 'Estimated LAeq for this measurement. Reference only.'));
         setText('reportCalibration', (snap && snap.calibrationStatus) || this.calibrationStatusLabel(snap && snap.calibrationOffsetDb));
-        const incomplete = !!(snap && ((quality && quality.partial) || snap.statsIncomplete || snap.hadOutOfRange || (snap.missingDurationSec > 0.5)));
+        const incomplete = quality ? quality.partial : !!(snap && (snap.statsIncomplete || snap.hadOutOfRange || snap.missingDurationSec > 0.5));
         setText('reportIntegrity', incomplete
             ? this.t('reportIncomplete', 'Signal interruption or incomplete data was detected.')
             : this.t('reportComplete', 'No missing interval recorded.'));
@@ -2106,8 +2159,10 @@ const SoundMeter = {
             historyNote.classList.add('hidden');
         }
 
-        if (quality && quality.partial) {
-            setText('reportWarning', this.qualityMessage(quality));
+        if (incomplete) {
+            const status = document.getElementById('reportStatus');
+            if (status) status.className = 'text-sm font-semibold text-red-800';
+            setText('reportWarning', this.t('reportIncomplete', 'Incomplete signal'));
             setText('reportStatus', '--');
         } else if (Number.isFinite(avgVal)) {
             const warningData = this.getExposureWarning(avgVal);
