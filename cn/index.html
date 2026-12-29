@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1401,6 +1401,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>完成</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>对齐会做什么：</strong>用一个常量偏移量，让你的平均读数更接近参考设备。</p>
@@ -1416,9 +1417,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1528,6 +1529,9 @@
                 start: "参考对齐 · 30 秒",
                 verify: "验证另一声级 · 30 秒",
                 wait: "请先开始测量，等待信号稳定。",
+                keep: "请保持此标签页可见，声源稳定持续 30 秒。",
+                complete: "验证完成，对齐设置未更改。",
+                failures: {"background_interruption":"标签页已隐藏。请重试并保持页面可见 30 秒。","unstable_level":"声级波动过大，请使用稳定声源重试。","excessive_gap":"音频中断，请检查麦克风后重试。","input_changed":"麦克风已更换，请重新开始测量。","capture_interruption":"音频中断，请检查麦克风后重试。"},
                 retry: "请检查设置，确保信号稳定且不中断后重试。",
                 scope: "仅适用于此声级和设置，目标 ±3 dB。",
                 unknown: "无法识别麦克风，仅本次采集有效。",

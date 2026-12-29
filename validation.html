@@ -174,6 +174,24 @@
 
                 <section>
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Published field comparisons</h2>
+                    <div id="default-comparison" class="space-y-3 text-sm mb-4">
+                        <h3 class="font-semibold text-gray-900">Default estimate on one Windows 11 laptop</h3>
+                        <p>Chrome used the built-in microphone with Windows input volume 54 and audio enhancements on. The local test used offset 120, requested browser processing off and had no user alignment. Differences are website Avg minus the NIOSH app LAeq in dB.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead><tr><th>Sound</th><th>Time</th><th>NIOSH</th><th>Avg</th><th>Difference</th></tr></thead>
+                                <tbody class="text-center">
+                                    <tr><td>N1 Quiet room</td><td>60 s</td><td>39.3</td><td>34.7</td><td>−4.6</td></tr>
+                                    <tr><td>N2 Speech</td><td>30 s</td><td>48.5</td><td>50.9</td><td>+2.4</td></tr>
+                                    <tr><td>N3 External music</td><td>30 s</td><td>65.6</td><td>61.1</td><td>−4.5</td></tr>
+                                    <tr><td>N5 External pink noise</td><td>30 s</td><td>65.0</td><td>63.4</td><td>−1.6</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>Across these four comparisons the mean absolute difference was 3.275 dB, the largest absolute difference 4.6 dB and the signed mean −2.075 dB. These observations informed the default. No independent device holdout was used. Other microphones may read substantially higher, including the older Dell below. Earlier results retain their original settings.</p>
+                        <h3 class="font-semibold text-gray-900">Separate reference alignment example</h3>
+                        <p>M1 adjusted 54.24 to 65.30 dB using a reference. At another level M2 read 72.35 against 70.10 dB (+2.25 dB). This check applies only to that setup and level.</p>
+                    </div>
                     <div class="space-y-4 text-sm">
                         <div>
                             <h3 class="font-semibold text-gray-900 mb-2">December 22, 2026 · One computer and one phone</h3>
@@ -503,7 +521,7 @@
                                 <li>Repeat baseline 3 times to measure repeatability.</li>
                                 <li>Change one variable (distance or door open) and repeat 60 seconds.</li>
                                 <li>If a reference meter is available: record its average in parallel.</li>
-                                <li>If you use Align reading: record the offset value and the reference used.</li>
+                                <li>If you use Improve accuracy: record the offset value and the reference used.</li>
                             </ol>
                         </div>
                     </div>

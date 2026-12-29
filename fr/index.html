@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1474,6 +1474,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Terminé</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Ce que ça fait :</strong> applique un décalage constant pour rapprocher la moyenne de votre référence.</p>
@@ -1489,9 +1490,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1616,6 +1617,9 @@
                 start: "Aligner · 30 s",
                 verify: "Vérifier un autre niveau · 30 s",
                 wait: "Démarrez la mesure et attendez un signal stable.",
+                keep: "Gardez cet onglet visible et le son constant pendant 30 s.",
+                complete: "Vérification terminée. Alignement inchangé.",
+                failures: {"background_interruption":"Onglet masqué. Réessayez en le gardant visible pendant 30 s.","unstable_level":"Le niveau varie trop. Réessayez avec un son constant.","excessive_gap":"Son interrompu. Vérifiez le micro et réessayez.","input_changed":"Micro changé. Relancez la mesure.","capture_interruption":"Son interrompu. Vérifiez le micro et réessayez."},
                 retry: "Vérifiez les réglages et réessayez avec un signal stable et continu.",
                 scope: "Pour ce niveau et ces réglages uniquement. Objectif ±3 dB.",
                 unknown: "Micro non identifié. Uniquement pour cette capture.",

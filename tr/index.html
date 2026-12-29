@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1423,6 +1423,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Bitti</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Ne yapar:</strong> ortalamanın referansınıza uyması için sabit ofset uygular.</p>
@@ -1438,9 +1439,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1564,6 +1565,9 @@
                 start: "Ayarla · 30 sn",
                 verify: "Başka düzeyi kontrol et · 30 sn",
                 wait: "Ölçümü başlatıp sinyalin sabitlenmesini bekleyin.",
+                keep: "Sekmeyi görünür ve sesi 30 saniye sabit tutun.",
+                complete: "Kontrol tamamlandı. Ayar değişmedi.",
+                failures: {"background_interruption":"Sekme gizlendi. 30 saniye görünür tutarak tekrar deneyin.","unstable_level":"Düzey çok değişti. Sabit sesle tekrar deneyin.","excessive_gap":"Ses kesildi. Mikrofonu kontrol edip tekrar deneyin.","input_changed":"Mikrofon değişti. Yeni ölçüm başlatın.","capture_interruption":"Ses kesildi. Mikrofonu kontrol edip tekrar deneyin."},
                 retry: "Ayarları kontrol edip kesintisiz, sabit bir sinyalle tekrar deneyin.",
                 scope: "Yalnızca bu düzey ve ayarlar için. Hedef ±3 dB.",
                 unknown: "Mikrofon tanınmadı. Yalnızca bu oturum için.",

@@ -13,7 +13,7 @@ const path = require('node:path');
         page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()); });
         page.on('pageerror', e => errors.push(e.message));
         await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.fulfill({status:204}));
-        for (const url of ['microphone-test/','js/signal-ui.js?v=5c2','js/reference-alignment.js?v=5c2','js/sound-meter.js?v=5c2','css/style.css','css/meter-ui.css?v=5c2','docs/phase-5/PRD.md','tests/signal-browser.cjs']) {
+        for (const url of ['microphone-test/','js/signal-ui.js?v=5d1','js/reference-alignment.js?v=5d1','js/sound-meter.js?v=5d1','css/style.css','css/meter-ui.css?v=5d1','docs/phase-5/PRD.md','tests/signal-browser.cjs']) {
             const response = await page.request.get(base + url);
             assert.equal(response.status(), /^(docs|tests)/.test(url) ? 404 : 200, url);
         }
@@ -35,7 +35,7 @@ const path = require('node:path');
                 function feed(db, count, clipped=false) {
                     const power = 10 ** ((db - m.sessionCalibrationOffsetDb) / 10);
                     m.analyzeFrame = () => ({ valid:true, displayDb:db, dbBeforeClamp:db,
-                        unsmoothedDbA:db, rawDbFs:db-110, weightedPower:power, unweightedPower:power, clipped });
+                        unsmoothedDbA:db, rawDbFs:db-m.sessionCalibrationOffsetDb, weightedPower:power, unweightedPower:power, clipped });
                     for(let i=0;i<count;i++){time+=dt*1000; m.processAudioFrame();}
                 }
                 window.feedReference = feed;
@@ -214,6 +214,14 @@ const path = require('node:path');
             assert.ok(await page.isVisible('#referenceDevice'));
             await page.click('#referenceCheck');
             await page.click('#referenceStart');
+            assert.ok(await page.evaluate(()=>calibrationMsg.textContent===SoundMeter.referenceUI.copy.keep));
+            await page.evaluate(()=>{
+                Object.defineProperty(document,'hidden',{configurable:true,value:true});
+                document.dispatchEvent(new Event('visibilitychange'));
+                delete document.hidden;
+            });
+            assert.ok(await page.evaluate(()=>calibrationMsg.textContent===SoundMeter.referenceUI.copy.failures.background_interruption));
+            await page.click('#referenceStart');
             if (!lang) {
                 await page.evaluate(()=>{ feedReference(50,150); feedReference(58,150); });
                 assert.equal(await page.isVisible('#calibrationReferenceDb'),false);
@@ -232,7 +240,7 @@ const path = require('node:path');
                 await page.click('#openCalibrationBtn');
                 await page.click('#referenceStart');
             }
-            await page.evaluate(()=>feedReference(56.26,300));
+            await page.evaluate(()=>feedReference(66.26,300));
             for (const raw of ['','19','no','131']) {
                 await page.fill('#calibrationReferenceDb',raw);
                 assert.equal(await page.isEnabled('#calibrationSaveBtn'),false);
@@ -240,7 +248,7 @@ const path = require('node:path');
             await page.fill('#calibrationReferenceDb',lang==='ar'?'٦٤٫٦':'64,6');
             assert.equal(await page.isEnabled('#calibrationSaveBtn'),true,lang);
             const preview = await page.textContent('#calibrationMsg');
-            assert.match(preview,/56.26.*64.60/);
+            assert.match(preview,/66.26.*64.60/);
             await page.evaluate(()=>feedReference(70,30));
             assert.equal(await page.textContent('#calibrationMsg'),preview);
             for (const width of [360,390,768,1024,1440]) {
@@ -267,13 +275,18 @@ const path = require('node:path');
             await page.fill('#calibrationReferenceDb','70');
             assert.match(await page.textContent('#calibrationMsg'),/4.60/);
             assert.equal(await page.isVisible('#calibrationSaveBtn'),false);
-            assert.ok(await page.evaluate(()=>Math.abs(SoundMeter.referenceUI.validation.defaultDb-66.26)<1e-6 &&
+            assert.ok(await page.evaluate(()=>Math.abs(SoundMeter.referenceUI.validation.defaultDb-76.26)<1e-6 &&
                 Math.abs(SoundMeter.calibrationOffsetDb-118.34)<1e-6));
+            assert.ok((await page.textContent('#calibrationMsg')).includes(await page.evaluate(()=>SoundMeter.referenceUI.copy.complete)));
             if (!lang) await shot('en-verify');
+            await page.click('#referenceDone');
+            assert.equal(await page.isVisible('#calibrationModal'),false);
+            assert.ok(await page.evaluate(()=>Math.abs(SoundMeter.calibrationOffsetDb-118.34)<1e-6));
+            await page.click('#openCalibrationBtn');
             await page.click('#calibrationResetBtn');
             await page.click('#soundmeterConfirmOk');
             await page.waitForSelector('#calibrationModal',{state:'hidden'});
-            assert.equal(await page.evaluate(()=>SoundMeter.sessionCalibrationOffsetDb),110);
+            assert.equal(await page.evaluate(()=>SoundMeter.sessionCalibrationOffsetDb),120);
             console.log(lang||'en','OK');
         }
         // Synthetic L2 and L4-B, with a known input and a real quality ledger.
@@ -283,14 +296,14 @@ const path = require('node:path');
         await page.click('#openCalibrationBtn');
         await page.click('#referenceStart');
         await page.evaluate(()=>{
-            feedReference(57.00437617236,400);
+            feedReference(67.00437617236,400);
             waitReference(44);
-            feedReference(57.00437617236,349);
+            feedReference(67.00437617236,349);
         });
         assert.equal(await page.evaluate(()=>SoundMeter.referenceUI.lock?.gaps),1);
         await page.fill('#calibrationReferenceDb','65.9');
         const locked = await page.textContent('#calibrationMsg');
-        assert.match(locked,/57.00.*65.90/);
+        assert.match(locked,/67.00.*65.90/);
         await page.evaluate(()=>{ waitReference(76); feedReference(-5,100); });
         assert.equal(await page.textContent('#calibrationMsg'),locked);
         assert.equal(await page.evaluate(()=>SoundMeter.measurementQuality().canAlign),false);
@@ -301,7 +314,7 @@ const path = require('node:path');
         assert.match(await page.textContent('#qualityNotice'),/Reference aligned/);
         assert.doesNotMatch(await page.textContent('#qualityNotice'),/118/);
         await page.click('#openCalibrationBtn');
-        assert.match(await page.textContent('#referenceStatus'),/\+8.9/);
+        assert.match(await page.textContent('#referenceStatus'),/-1.1/);
         await page.click('#referenceVerify');
         await page.evaluate(()=>{ feedReference(69.43,750); waitReference(64); feedReference(45,1); });
         await page.fill('#calibrationReferenceDb','71.2');
@@ -316,7 +329,7 @@ const path = require('node:path');
         await page.click('#soundmeterConfirmOk');
         await page.waitForSelector('#calibrationModal',{state:'hidden'});
         assert.equal(await page.evaluate(()=>JSON.stringify(SoundMeter.frozenSnapshot)),frozen);
-        assert.equal(await page.evaluate(()=>SoundMeter.loadCalibrationOffsetDb()),110);
+        assert.equal(await page.evaluate(()=>SoundMeter.loadCalibrationOffsetDb()),120);
         assert.match(await page.textContent('#qualityNotice'),/Previous measurement · Reference aligned/);
         await shot('L6-reset');
         await page.evaluate(()=>{ SoundMeter.sessionCalibrationOffsetDb = SoundMeter.calibrationOffsetDb; });

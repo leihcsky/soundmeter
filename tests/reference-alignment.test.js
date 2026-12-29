@@ -33,7 +33,7 @@ test('H1 arithmetic uses a locked, independent digital Leq and is idempotent', (
         m.nowMs = () => 30000;
         const lock = sample.read(m,q);
         assert.ok(Object.isFrozen(lock));
-        assert.ok(Math.abs(lock.defaultDb-56.26)<1e-8);
+        assert.ok(Math.abs(lock.defaultDb-66.26)<1e-8);
         assert.ok(Math.abs(64.6-lock.digital-118.34)<1e-8);
         assert.ok(Math.abs(offset+64.6-lock.displayed-118.34)<1e-8);
         assert.ok(Math.abs(lock.duration-30)<1e-8);
@@ -67,7 +67,7 @@ test('capture gates and identity changes invalidate a pending sample', () => {
         assert.equal(sample.read(m,q),null);
         assert.ok(sample.read(m,{...q,...change}).error);
     }
-    for (const change of [{isRunning:false},{sessionId:888},{roundId:888},{warmupActive:true},{sessionCalibrationOffsetDb:120}]) {
+    for (const change of [{isRunning:false},{sessionId:888},{roundId:888},{warmupActive:true},{sessionCalibrationOffsetDb:121}]) {
         const {m,q,sample} = setup();
         assert.ok(sample.read(Object.assign(m,change),q).error);
     }
@@ -85,7 +85,7 @@ test('reload, input switch and return keep v3 settings intact until explicit res
     assert.equal(next.m.loadCalibrationOffsetDb(),118.34);
     for (const id of ['test-input-b','default','']) {
         next.switchTo(id);
-        assert.equal(next.m.loadCalibrationOffsetDb(),110);
+        assert.equal(next.m.loadCalibrationOffsetDb(),120);
         assert.ok(next.m.calibrationNeedsRealign);
         assert.deepEqual([...storage],before);
     }
@@ -95,7 +95,7 @@ test('reload, input switch and return keep v3 settings intact until explicit res
     next.m.showToast = ()=>{};
     next.m.applyResetCalibration();
     assert.equal(storage.has(m.calibrationInputKey),false);
-    assert.equal(next.m.loadCalibrationOffsetDb(),110);
+    assert.equal(next.m.loadCalibrationOffsetDb(),120);
 });
 
 test('unknown input cannot silently transfer to another capture', () => {
@@ -105,7 +105,7 @@ test('unknown input cannot silently transfer to another capture', () => {
     m.applySavedCalibration(115);
     const next = setup(storage);
     next.switchTo('default');
-    assert.equal(next.m.loadCalibrationOffsetDb(),110);
+    assert.equal(next.m.loadCalibrationOffsetDb(),120);
     assert.equal(storage.size,0);
     assert.equal(next.m.calibrationSource,'default');
 });
@@ -117,7 +117,7 @@ test('unbound legacy settings remain unmodified across a known input switch', ()
         storage.set(m.calibrationVersionKey,version);
         assert.equal(m.loadCalibrationOffsetDb(),105);
         switchTo('test-input-b');
-        assert.equal(m.loadCalibrationOffsetDb(),110);
+        assert.equal(m.loadCalibrationOffsetDb(),120);
         assert.equal(storage.size,2);
         assert.equal(storage.get(m.calibrationVersionKey),version);
     }
@@ -134,11 +134,11 @@ test('denied or partial writes retain the old record and use the new setting in 
     assert.deepEqual([...storage],before);
     assert.equal(m.loadCalibrationOffsetDb(),122);
     switchTo('test-input-b');
-    assert.equal(m.loadCalibrationOffsetDb(),110);
+    assert.equal(m.loadCalibrationOffsetDb(),120);
     localStorage.getItem = ()=>{throw Error('denied');};
     m.showToast = ()=>{};
     m.applyResetCalibration();
-    assert.equal(m.loadCalibrationOffsetDb(),110);
+    assert.equal(m.loadCalibrationOffsetDb(),120);
 });
 
 test('device switch during asynchronous save confirmation cannot commit', async () => {
@@ -170,7 +170,7 @@ test('restoring defaults after Stop never changes frozen alignment or average', 
     assert.equal(m.sessionCalibrationOffsetDb,117.5);
     assert.equal(m.frozenSnapshot.calibrationOffsetDb,117.5);
     assert.equal(m.frozenSnapshot.leqDb,65.1);
-    assert.equal(m.loadCalibrationOffsetDb(),110);
+    assert.equal(m.loadCalibrationOffsetDb(),120);
 });
 
 for (const [gaps,accepted] of [
@@ -226,7 +226,7 @@ test('unknown aliases preserve every known input storage key across Reset and re
         assert.deepEqual([...storage],before);
         m.mediaStream=null;
         m.releaseCaptureResources();
-        assert.equal(m.calibrationOffsetDb,110);
+        assert.equal(m.calibrationOffsetDb,120);
         assert.deepEqual([...storage],before);
         assert.equal(setup(storage).m.loadCalibrationOffsetDb(),118.34);
     }
@@ -247,4 +247,33 @@ test('locked save rechecks identity across confirmation without requiring live c
         else if (key!=='none') m[key]=key==='isRunning'?false:999;
         assert.equal(await pending,key==='none',key);
     }
+});
+
+test('120 default retains absolute reference settings and restores 120 only on explicit reset',()=>{
+    for(const value of [118.8956,121.056]) {
+        const {m,storage}=setup();
+        assert.equal(m.loadCalibrationOffsetDb(),120);
+        storage.set(m.calibrationStorageKey,String(value));
+        storage.set(m.calibrationVersionKey,'3');
+        m.calibrationOffsetDb=m.sessionCalibrationOffsetDb=m.loadCalibrationOffsetDb();
+        m.beginNewStatisticalSession=()=>{};
+        m.showToast=()=>{};
+        m.resetMeasurement();
+        assert.equal(m.sessionCalibrationOffsetDb,value);
+        m.isRunning=false;
+        m.applyResetCalibration();
+        assert.equal(m.loadCalibrationOffsetDb(),120);
+    }
+});
+
+test('unchanged power gives a constant 10 dB shift, including the older device overestimate risk',()=>{
+    const {m}=setup();
+    m.validTimeSec=1;
+    const readings=offset=>[-75,-25].map(db=>{
+        m.sessionCalibrationOffsetDb=offset;
+        m.sessionSumAPowerTime=10**(db/10);
+        return m.getSessionLeqDb();
+    });
+    assert.deepEqual(readings(110),[35,85]);
+    assert.deepEqual(readings(m.getDefaultCalibrationOffsetDb()),[45,95]);
 });

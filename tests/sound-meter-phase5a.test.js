@@ -19,11 +19,11 @@ function setup() {
     m.beginNewStatisticalSession({ measuring: true });
     m.showToast = () => {};
     function feed(db, count = 1, dt = 2048 / 48000, extra = {}) {
-        const power = 10 ** ((db - 110) / 10);
+        const power = 10 ** ((db - 120) / 10);
         m.getFrameDurationSec = () => dt;
         m.analyzeFrame = () => ({
             valid: Number.isFinite(db), displayDb: db, dbBeforeClamp: db, unsmoothedDbA: db,
-            rawDbFs: db - 110, weightedPower: power, unweightedPower: power, ...extra
+            rawDbFs: db - 120, weightedPower: power, unweightedPower: power, ...extra
         });
         for (let i = 0; i < count; i++) {
             now += dt * 1000;
@@ -83,7 +83,7 @@ for (const [name,db] of [['quiet',4],['E3-B',49.91],['F1-B',51.56],['H1',56.26],
             const { quality, leqDb, calibrationOffsetDb } = m.frozenSnapshot;
             assert.equal(quality.state, 'stable');
             assert.equal(quality.filteringCandidate, false);
-            assert.equal(calibrationOffsetDb, 110);
+            assert.equal(calibrationOffsetDb, 120);
             assert.ok(Math.abs(leqDb - db) < 1e-8);
             assert.equal(m.hasReportableSession(), true);
         }
@@ -218,7 +218,7 @@ test('late confirmations cannot reset or align a newer round', async () => {
         feed(60, 40, .1);
         resolve(true);
         assert.equal(await pending, false);
-        assert.equal(m.calibrationOffsetDb, 110);
+        assert.equal(m.calibrationOffsetDb, 120);
         assert.equal(m.quality.total.blocks, 40);
     }
 });

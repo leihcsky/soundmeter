@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1383,6 +1383,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>完了</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>できること：</strong>一定のオフセットを適用して、平均値を基準機器に近づけます。</p>
@@ -1398,9 +1399,9 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js?v=20261221p2"></script>
     <script src="../js/floating-start-cta.js?v=20260208"></script>
     <script>
@@ -1527,6 +1528,9 @@
                 start: "基準に合わせる · 30 秒",
                 verify: "別の音量で確認 · 30 秒",
                 wait: "先に測定を開始し、信号が安定するまでお待ちください。",
+                keep: "30 秒間このタブを表示し、音量を一定に保ってください。",
+                complete: "確認が完了しました。調整値は変更されていません。",
+                failures: {"background_interruption":"タブが非表示になりました。30 秒間表示したまま再試行してください。","unstable_level":"音量の変動が大きすぎます。一定の音で再試行してください。","excessive_gap":"音声が途切れました。マイクを確認して再試行してください。","input_changed":"マイクが変わりました。新しい測定を開始してください。","capture_interruption":"音声が途切れました。マイクを確認して再試行してください。"},
                 retry: "設定を確認し、途切れのない安定した音で再試行してください。",
                 scope: "この音量と設定のみ。目標 ±3 dB。",
                 unknown: "マイクを識別できないため、今回の測定中のみ有効です。",

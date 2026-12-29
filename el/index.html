@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1379,6 +1379,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Τέλος</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Τι κάνει:</strong> εφαρμόζει μια σταθερή μετατόπιση ώστε ο μέσος όρος να ταιριάζει με την αναφορά.</p>
@@ -1394,9 +1395,9 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js?v=20261221p2"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1520,6 +1521,9 @@
                 start: "Ευθυγράμμιση · 30 δευτ.",
                 verify: "Έλεγχος άλλης στάθμης · 30 δευτ.",
                 wait: "Ξεκινήστε τη μέτρηση και περιμένετε σταθερό σήμα.",
+                keep: "Κρατήστε την καρτέλα ορατή και τον ήχο σταθερό για 30 δευτ.",
+                complete: "Ο έλεγχος ολοκληρώθηκε χωρίς αλλαγή ευθυγράμμισης.",
+                failures: {"background_interruption":"Η καρτέλα κρύφτηκε. Δοκιμάστε ξανά με ορατή καρτέλα για 30 δευτ.","unstable_level":"Μεγάλη διακύμανση. Επαναλάβετε με σταθερό ήχο.","excessive_gap":"Διακοπή ήχου. Ελέγξτε το μικρόφωνο και δοκιμάστε ξανά.","input_changed":"Άλλαξε το μικρόφωνο. Ξεκινήστε νέα μέτρηση.","capture_interruption":"Διακοπή ήχου. Ελέγξτε το μικρόφωνο και δοκιμάστε ξανά."},
                 retry: "Ελέγξτε τις ρυθμίσεις και δοκιμάστε ξανά με σταθερό, συνεχές σήμα.",
                 scope: "Μόνο για αυτή τη στάθμη και ρύθμιση. Στόχος ±3 dB.",
                 unknown: "Άγνωστο μικρόφωνο. Μόνο για αυτή τη λήψη.",

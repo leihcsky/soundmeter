@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS (Optimized) -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     
     <style>
         @keyframes pulse-ring {
@@ -1550,6 +1550,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Done</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>What this does:</strong> It shifts your readings by a constant offset so the average matches your reference device.</p>
@@ -1567,9 +1568,9 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/signal-ui.js?v=5c2"></script>
-    <script src="js/reference-alignment.js?v=5c2"></script>
-    <script src="js/sound-meter.js?v=5c2"></script>
+    <script src="js/signal-ui.js?v=5d1"></script>
+    <script src="js/reference-alignment.js?v=5d1"></script>
+    <script src="js/sound-meter.js?v=5d1"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -1914,6 +1915,9 @@
                 start: "Align · 30 s",
                 verify: "Check another level · 30 s",
                 wait: "Start measuring first and wait for a stable signal.",
+                keep: "Keep this tab visible and the sound steady for 30 seconds.",
+                complete: "Check complete. Your alignment has not changed.",
+                failures: {"background_interruption":"Tab hidden. Retry with this tab visible for all 30 seconds.","unstable_level":"Level varied too much. Retry with a steady sound.","excessive_gap":"Audio interrupted. Check your microphone and retry.","input_changed":"Microphone changed. Start a new measurement.","capture_interruption":"Audio interrupted. Check your microphone and retry."},
                 retry: "Check your settings and retry with a steady, uninterrupted signal.",
                 scope: "Only for this level and setup. Target ±3 dB.",
                 unknown: "Microphone not identifiable. This capture only.",

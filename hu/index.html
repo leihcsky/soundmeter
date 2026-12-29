@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1383,6 +1383,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Kész</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Mit csinál:</strong> konstans eltolást alkalmaz, hogy az átlag kövesse a referencia mérőt.</p>
@@ -1398,9 +1399,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1524,6 +1525,9 @@
                 start: "Igazítás · 30 mp",
                 verify: "Másik szint ellenőrzése · 30 mp",
                 wait: "Indítsa el a mérést és várjon stabil jelre.",
+                keep: "A lap maradjon látható, a hang egyenletes 30 másodpercig.",
+                complete: "Ellenőrzés kész. Az igazítás nem változott.",
+                failures: {"background_interruption":"A lap rejtve volt. Ismételje meg 30 másodpercig látható lappal.","unstable_level":"Túl nagy ingadozás. Ismételje meg egyenletes hanggal.","excessive_gap":"A hang megszakadt. Ellenőrizze a mikrofont és próbálja újra.","input_changed":"A mikrofon megváltozott. Indítson új mérést.","capture_interruption":"A hang megszakadt. Ellenőrizze a mikrofont és próbálja újra."},
                 retry: "Ellenőrizze a beállításokat és próbálja újra stabil, folyamatos jellel.",
                 scope: "Csak erre a szintre és beállításra. Cél ±3 dB.",
                 unknown: "Ismeretlen mikrofon. Csak erre a mérésre.",

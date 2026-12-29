@@ -192,6 +192,7 @@ class MeasurementQuality {
     }
 }
 
+const DEFAULT_OFFSET_DB = 120;
 const SoundMeter = {
     audioContext: null,
     analyser: null,
@@ -204,7 +205,7 @@ const SoundMeter = {
     sessionSumAPowerTime: 0,
     sessionSumUnweightedPowerTime: 0,
     validTimeSec: 0,
-    sessionCalibrationOffsetDb: 110,
+    sessionCalibrationOffsetDb: DEFAULT_OFFSET_DB,
     frozenSnapshot: null,
     reportExported: false,
     reportExportLock: null,
@@ -220,7 +221,7 @@ const SoundMeter = {
     noticeTimer: null,
     durationTimer: null,
     translations: {},
-    defaultCalibrationOffsetDb: 110,
+    defaultCalibrationOffsetDb: DEFAULT_OFFSET_DB,
     displayMinDb: 0,
     displayMaxDb: 130,
     lastCaptureSnapshot: null,
@@ -238,7 +239,7 @@ const SoundMeter = {
     lastStereoDiag: null,
     lastSelfTestResults: null,
     selfTestRunning: false,
-    calibrationOffsetDb: 110,
+    calibrationOffsetDb: DEFAULT_OFFSET_DB,
     calibrationMinDb: 60,
     calibrationMaxDb: 200,
     calibrationSource: 'default',

@@ -139,6 +139,7 @@ class ReferenceAlignment {
         this.entry = el('referenceEntry');
         this.start = el('referenceStart');
         this.verify = el('referenceVerify');
+        this.done = el('referenceDone');
         this.save = el('calibrationSaveBtn');
         this.reset = el('calibrationResetBtn');
         this.message = el('calibrationMsg');
@@ -166,6 +167,7 @@ class ReferenceAlignment {
             this.modal.classList.remove('hidden');
             this.tick(m.measurementQuality());
         };
+        this.done.onclick = closeCalibrationModal;
         el('calibrationCloseBtn').onclick = closeCalibrationModal;
         this.modal.onclick = e => {
             if (e.target === this.modal.firstElementChild) closeCalibrationModal();
@@ -184,7 +186,7 @@ class ReferenceAlignment {
         this.lastFailure = reason;
         this.lastMetrics = this.window?.metrics();
         this.state = 'failed';
-        this.clear(this.copy.retry);
+        this.clear(this.copy.failures[reason] || this.copy.retry);
     }
 
     diagnostics() {
@@ -200,7 +202,7 @@ class ReferenceAlignment {
         if (!message) this.state = 'waiting';
         this.window = this.sample = this.lock = null;
         this.input.value = '';
-        this.entry.hidden = this.save.hidden = true;
+        this.done.hidden = this.entry.hidden = this.save.hidden = true;
         this.progress.textContent = '';
         this.message.textContent = message;
     }
@@ -210,6 +212,7 @@ class ReferenceAlignment {
         if (!this.m.isRunning || !q.canAlign) return;
         this.clear();
         this.validation = null;
+        this.message.textContent = this.copy.keep;
         this.state = 'collecting';
         this.mode = verify ? 'verify' : 'align';
         this.lastDigital = this.lastDisplayed = null;
@@ -246,6 +249,7 @@ class ReferenceAlignment {
                 this.lastMetrics = this.sample.metrics();
                 this.lastDigital = result.digital;
                 this.lastDisplayed = result.displayed;
+                this.message.textContent = '';
                 this.lock = result;
                 this.sample = null;
                 this.entry.hidden = false;
@@ -256,6 +260,7 @@ class ReferenceAlignment {
             }
         }
         if (!this.lock) {
+            if (this.state === 'failed') return;
             if (m.isRunning && !ready && (q.everDegraded || q.hadFilteringCandidate || q.reason === 'interruption')) {
                 write(this.message, m.qualityMessage(q) + ' · ' + m.translations.signalUI.restart);
             } else if (!ready && !this.message.textContent) write(this.message, this.copy.wait);
@@ -266,11 +271,14 @@ class ReferenceAlignment {
         const offset = ref == null ? null : m.parseCalibrationOffsetDb(ref - this.lock.digital);
         const blocked = offset == null || this.lock.verify;
         if (this.save.disabled !== blocked) this.save.disabled = blocked;
+        const complete = this.lock.verify && ref != null;
+        if (this.done.hidden === complete) this.done.hidden = !complete;
+        this.state = complete ? 'complete' : 'locked';
         let text = '';
         if (ref == null) text = this.input.value ? this.copy.range : '';
         else if (this.lock.verify) {
             const diff = this.lock.displayed - ref;
-            text = '\u2066' + this.lock.displayed.toFixed(2) + ' − ' + ref.toFixed(2) + ' = ' + (diff > 0 ? '+' : '') + diff.toFixed(2) + ' dB\u2069 · ' + this.copy.scope;
+            text = '\u2066' + this.lock.displayed.toFixed(2) + ' − ' + ref.toFixed(2) + ' = ' + (diff > 0 ? '+' : '') + diff.toFixed(2) + ' dB\u2069 · ' + this.copy.complete + ' ' + this.copy.scope;
             if (Math.abs(diff) > REFERENCE.target) text += ' ' + this.copy.retry;
             if (this.validation?.ref !== ref || this.validation?.displayed !== this.lock.displayed)
                 this.validation = Object.freeze({defaultDb:this.lock.defaultDb, displayed:this.lock.displayed, ref, diff});

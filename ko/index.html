@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1418,6 +1418,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>완료</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>무엇을 하나요:</strong> 일정한 오프셋을 적용해 평균값이 기준 기기와 비슷해지도록 합니다.</p>
@@ -1433,9 +1434,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1559,6 +1560,9 @@
                 start: "기준 맞춤 · 30초",
                 verify: "다른 음량 확인 · 30초",
                 wait: "측정을 시작하고 신호가 안정될 때까지 기다리세요.",
+                keep: "30초 동안 이 탭을 열어 두고 소리를 일정하게 유지하세요.",
+                complete: "확인 완료. 보정값은 그대로입니다.",
+                failures: {"background_interruption":"탭이 가려졌습니다. 30초 동안 탭을 표시한 채 다시 시도하세요.","unstable_level":"음량 변화가 큽니다. 일정한 소리로 다시 시도하세요.","excessive_gap":"오디오가 끊겼습니다. 마이크를 확인하고 다시 시도하세요.","input_changed":"마이크가 변경되었습니다. 새 측정을 시작하세요.","capture_interruption":"오디오가 끊겼습니다. 마이크를 확인하고 다시 시도하세요."},
                 retry: "설정을 확인하고 끊김 없이 일정한 소리로 다시 시도하세요.",
                 scope: "이 음량과 설정에만 적용됩니다. 목표 ±3 dB.",
                 unknown: "마이크를 식별할 수 없어 이번 측정에만 적용됩니다.",

@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1423,6 +1423,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Concluir</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Qué hace:</strong> aplica un offset constante para que el promedio coincida con tu referencia.</p>
@@ -1438,9 +1439,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1564,6 +1565,9 @@
                 start: "Alinhar · 30 s",
                 verify: "Verificar outro nível · 30 s",
                 wait: "Inicie a medição e aguarde um sinal estável.",
+                keep: "Mantenha o separador visível e o som constante durante 30 s.",
+                complete: "Verificação concluída. Alinhamento inalterado.",
+                failures: {"background_interruption":"Separador oculto. Repita mantendo-o visível durante 30 s.","unstable_level":"O nível variou demasiado. Repita com som constante.","excessive_gap":"Áudio interrompido. Verifique o microfone e repita.","input_changed":"O microfone mudou. Inicie nova medição.","capture_interruption":"Áudio interrompido. Verifique o microfone e repita."},
                 retry: "Verifique as definições e repita com um sinal estável e contínuo.",
                 scope: "Apenas para este nível e configuração. Meta ±3 dB.",
                 unknown: "Microfone não identificado. Apenas para esta captura.",

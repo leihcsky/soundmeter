@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1442,6 +1442,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Fine</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Cosa fa:</strong> applica un offset costante affinché la media coincida con il tuo riferimento.</p>
@@ -1457,9 +1458,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1584,6 +1585,9 @@
                 start: "Allinea · 30 s",
                 verify: "Verifica un altro livello · 30 s",
                 wait: "Avvia la misura e attendi un segnale stabile.",
+                keep: "Mantieni visibile la scheda e costante il suono per 30 s.",
+                complete: "Verifica completata. Allineamento invariato.",
+                failures: {"background_interruption":"Scheda nascosta. Riprova tenendola visibile per 30 s.","unstable_level":"Livello troppo variabile. Riprova con un suono costante.","excessive_gap":"Audio interrotto. Controlla il microfono e riprova.","input_changed":"Microfono cambiato. Avvia una nuova misura.","capture_interruption":"Audio interrotto. Controlla il microfono e riprova."},
                 retry: "Controlla le impostazioni e riprova con un segnale stabile e continuo.",
                 scope: "Solo per questo livello e configurazione. Obiettivo ±3 dB.",
                 unknown: "Microfono non identificato. Solo per questa acquisizione.",

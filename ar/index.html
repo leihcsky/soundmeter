@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1418,6 +1418,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm text-left">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>تم</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>ما الذي يفعله:</strong> يطبق إزاحة ثابتة ليطابق المتوسط جهازك المرجعي.</p>
@@ -1433,9 +1434,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1560,6 +1561,9 @@
                 start: "محاذاة · 30 ثانية",
                 verify: "تحقق بمستوى آخر · 30 ثانية",
                 wait: "ابدأ القياس وانتظر استقرار الإشارة.",
+                keep: "أبقِ علامة التبويب ظاهرة والصوت ثابتًا لمدة 30 ثانية.",
+                complete: "اكتمل التحقق دون تغيير المحاذاة.",
+                failures: {"background_interruption":"تم إخفاء الصفحة. أعد المحاولة مع إبقائها ظاهرة 30 ثانية.","unstable_level":"تغير المستوى كثيرًا. أعد المحاولة بصوت ثابت.","excessive_gap":"انقطع الصوت. تحقق من الميكروفون وحاول مجددًا.","input_changed":"تغير الميكروفون. ابدأ قياسًا جديدًا.","capture_interruption":"انقطع الصوت. تحقق من الميكروفون وحاول مجددًا."},
                 retry: "راجع الإعدادات وأعد المحاولة بإشارة ثابتة ومتصلة.",
                 scope: "لهذا المستوى والإعداد فقط. الهدف ±3 dB.",
                 unknown: "تعذّر تحديد الميكروفون. لهذا التسجيل فقط.",

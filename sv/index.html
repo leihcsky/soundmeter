@@ -71,7 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
-    <link href="/css/meter-ui.css?v=5c2" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -1412,6 +1412,7 @@
                         <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
                     <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Klar</button>
                 </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Det här gör den:</strong> lägger till en konstant offset så att medelvärdet matchar din referens.</p>
@@ -1427,9 +1428,9 @@
     </div>
 
     <script src="../js/visualizer.js"></script>
-    <script src="../js/signal-ui.js?v=5c2"></script>
-    <script src="../js/reference-alignment.js?v=5c2"></script>
-    <script src="../js/sound-meter.js?v=5c2"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1553,6 +1554,9 @@
                 start: "Justera · 30 s",
                 verify: "Kontrollera en annan nivå · 30 s",
                 wait: "Starta mätningen och vänta på en stabil signal.",
+                keep: "Håll fliken synlig och ljudet jämnt i 30 s.",
+                complete: "Kontrollen är klar. Justeringen är oförändrad.",
+                failures: {"background_interruption":"Fliken doldes. Försök igen med fliken synlig i 30 s.","unstable_level":"Nivån varierade för mycket. Försök igen med jämnt ljud.","excessive_gap":"Ljudet avbröts. Kontrollera mikrofonen och försök igen.","input_changed":"Mikrofonen ändrades. Starta en ny mätning.","capture_interruption":"Ljudet avbröts. Kontrollera mikrofonen och försök igen."},
                 retry: "Kontrollera inställningarna och försök igen med en jämn, oavbruten signal.",
                 scope: "Endast för denna nivå och inställning. Mål ±3 dB.",
                 unknown: "Okänd mikrofon. Endast under denna mätning.",

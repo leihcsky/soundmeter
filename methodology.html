@@ -147,7 +147,7 @@
                                 Estimated LAeq = 10 log₁₀[Σ(Pᵢ × Δtᵢ) / ΣΔtᵢ] + C
                             </p>
                             <p>
-                                Pᵢ is the estimated A-weighted digital power of a valid block. Δtᵢ is its duration in seconds. C converts the digital level to an estimated sound level using the default or user alignment. The default offset of 110 dB was selected empirically. It is not a microphone sensitivity specification. <a href="accuracy.html" class="text-blue-600 hover:underline font-semibold">How to check alignment</a>.
+                                Pᵢ is the estimated A-weighted digital power of a valid block. Δtᵢ is its duration in seconds. C converts the digital level to an estimated sound level using the default or user alignment. The empirical default changed from 110 to 120 dB based on a <a class="text-blue-600 underline" href="validation.html#default-comparison">single laptop comparison</a>. Saved reference offsets remain absolute. Improve accuracy subtracts the digital A-weighted average from the reference LAeq over the same 30 seconds. A separate check at another level reports the difference without changing the offset. It is not a microphone sensitivity specification. <a href="accuracy.html" class="text-blue-600 hover:underline font-semibold">How to check alignment</a>.
                             </p>
                         </div>
                         <div>
@@ -171,7 +171,7 @@
                         <div>
                             <h3 id="digital-reference-checks" class="font-semibold text-gray-900 mb-2">How we verify the calculations</h3>
                             <p class="mb-3">
-                                We feed repeatable digital samples directly into the calculation, bypassing the microphone. Each regular test uses 12 blocks of 2,048 samples at either 44.1 or 48 kHz. For sine waves, the nominal RMS amplitude is 0.01 of full scale. We add the analytical A-weighting correction at the tone frequency and the 110 dB test offset to the input level in dBFS.
+                                We feed repeatable digital samples directly into the calculation, bypassing the microphone. Each regular test uses 12 blocks of 2,048 samples at either 44.1 or 48 kHz. For sine waves, the nominal RMS amplitude is 0.01 of full scale. We add the analytical A-weighting correction at the tone frequency and the historical 110 dB test offset to the input level in dBFS.
                             </p>
                             <p class="mb-3">
                                 For pink and white noise we use a fixed seed (123456789). A separate calculation in the same project uses a Blackman window and a Fourier transform to estimate A-weighted energy. These internal checks cannot establish the microphone’s sensitivity.
