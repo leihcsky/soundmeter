@@ -395,7 +395,7 @@ describe('Phase 3 reset, display, report, and layout', () => {
         meter.audioContext = { sampleRate: 48000 };
         meter.levelAnalyser = { fftSize: 2048 };
         meter.sessionStartedAtMs = Date.now() - 5000;
-        meter.updateStatistics(61, frameFor(61, 80));
+        for (let i = 0; i < 117; i++) meter.updateStatistics(61, frameFor(61, 80));
         meter.isRunning = false;
         meter.freezeSessionSnapshot();
         const frozenLeq = meter.frozenSnapshot.leqDb.toFixed(1);
@@ -462,7 +462,9 @@ describe('Phase 3 reset, display, report, and layout', () => {
         ctx.window.AudioContext = FakeContext;
         vm.runInContext('window.AudioContext = AudioContext;', ctx);
         await ctx.SoundMeter.startMeter();
-        ctx.SoundMeter.updateStatistics(66, frameFor(66, ctx.SoundMeter.sessionCalibrationOffsetDb));
+        ctx.SoundMeter.nowMs = () => ctx.SoundMeter.validTimeSec * 1000;
+        ctx.SoundMeter.completeCaptureWarmup();
+        for (let i = 0; i < 94; i++) ctx.SoundMeter.updateStatistics(66, frameFor(66, ctx.SoundMeter.sessionCalibrationOffsetDb));
         ctx.SoundMeter.stopMeter();
         const frozen = ctx.SoundMeter.frozenSnapshot;
         const leq = frozen.leqDb;

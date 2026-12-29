@@ -142,9 +142,11 @@ function completeRound(meter, db) {
     meter.sessionCalibrationOffsetDb = 80;
     meter.audioContext = { sampleRate: 48000 };
     meter.levelAnalyser = { fftSize: 2048 };
+    meter.nowMs = () => meter.validTimeSec * 1000;
     meter.beginNewStatisticalSession({ measuring: true });
+    meter.sessionWallStartedAt = 0;
     meter.sessionStartedAtMs = Date.now() - 4000;
-    meter.updateStatistics(db, frameFor(db, 80));
+    for (let i = 0; i < 94; i++) meter.updateStatistics(db, frameFor(db, 80));
     meter.isRunning = false;
     meter.sessionEndedAtMs = Date.now();
     meter.freezeSessionSnapshot();

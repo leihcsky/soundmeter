@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/Article">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Does Microphone Volume Affect Decibel Readings? Our Test</title>
+    <meta name="title" content="Does Microphone Volume Affect Decibel Readings? Our Test">
+    <meta name="description" content="We changed Windows microphone input volume while keeping the sound source steady. Our browser readings shifted by 29.7 dB. See the measurements and what they mean.">
+    <meta name="author" content="RealTimeSoundMeter team">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://realtimesoundmeter.org/blog/microphone-input-volume-decibel-readings">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+    <script defer src="https://www.googletagmanager.com/gtag/js?id=G-VBFVZM0MP6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-VBFVZM0MP6');
+    </script>
+
+    <meta property="og:image" content="https://realtimesoundmeter.org/blog/images/microphone-input-volume-test.png">
+    <meta name="twitter:image" content="https://realtimesoundmeter.org/blog/images/microphone-input-volume-test.png">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://realtimesoundmeter.org/blog/microphone-input-volume-decibel-readings">
+    <meta property="og:title" content="Does Microphone Volume Affect Decibel Readings? Our Test">
+    <meta property="og:description" content="We changed Windows microphone input volume while keeping the sound source steady. Our browser readings shifted by 29.7 dB. See the measurements and what they mean.">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3293976111230987"
+     crossorigin="anonymous"></script>
+    <meta name="twitter:url" content="https://realtimesoundmeter.org/blog/microphone-input-volume-decibel-readings">
+    <meta name="twitter:title" content="Does Microphone Volume Affect Decibel Readings? Our Test">
+    <meta name="twitter:description" content="We changed Windows microphone input volume while keeping the sound source steady. Our browser readings shifted by 29.7 dB. See the measurements and what they mean.">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "How Microphone Input Volume Affects Decibel Readings: A 29.7 dB Difference in Our Test",
+      "description": "We changed Windows microphone input volume while keeping the sound source steady. Our browser readings shifted by 29.7 dB. See the measurements and what they mean.",
+      "image": "https://realtimesoundmeter.org/blog/images/microphone-input-volume-test.png",
+      "dateCreated": "2026-12-29",
+      "datePublished": "2026-12-29",
+      "dateModified": "2026-12-29",
+      "author": {
+        "@type": "Organization",
+        "name": "RealTimeSoundMeter team"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "RealtimeSoundMeter.org",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://realtimesoundmeter.org/logo.svg"
+        }
+      },
+      "mainEntityOfPage": "https://realtimesoundmeter.org/blog/microphone-input-volume-decibel-readings"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://realtimesoundmeter.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://realtimesoundmeter.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Microphone input volume",
+          "item": "https://realtimesoundmeter.org/blog/microphone-input-volume-decibel-readings"
+        }
+      ]
+    }
+    </script>
+
+    <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <style>
+        #nav-hearing-panel, #nav-audio-panel { min-width: 17rem; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.14s ease, visibility 0.14s ease; }
+        #nav-hearing-wrap:focus-within #nav-hearing-panel, #nav-audio-wrap:focus-within #nav-audio-panel { opacity: 1; visibility: visible; pointer-events: auto; }
+        #nav-hearing-wrap:focus-within #nav-hearing-btn, #nav-audio-wrap:focus-within #nav-audio-btn { color: #2563eb; background-color: #eff6ff; }
+        #nav-hearing-wrap:focus-within #nav-hearing-chevron, #nav-audio-wrap:focus-within #nav-audio-chevron { transform: rotate(180deg); }
+        @media (hover: hover) {
+            #nav-hearing-wrap:hover #nav-hearing-panel, #nav-audio-wrap:hover #nav-audio-panel { opacity: 1; visibility: visible; pointer-events: auto; }
+            #nav-hearing-wrap:hover #nav-hearing-btn, #nav-audio-wrap:hover #nav-audio-btn { color: #2563eb; background-color: #eff6ff; }
+            #nav-hearing-wrap:hover #nav-hearing-chevron, #nav-audio-wrap:hover #nav-audio-chevron { transform: rotate(180deg); }
+        }
+        a:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .field-results { margin: 2rem 0; }
+        .field-limitations {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 1rem;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1.25rem;
+        }
+        .field-limitations h3 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 700; color: #111827; }
+        .field-limitations ul { margin: 0; padding-left: 1.15rem; color: #374151; font-size: 0.9rem; }
+        .field-limitations li { margin: 0.35rem 0; }
+        .field-chart {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1rem 1rem 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        .field-chart-title { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 700; color: #111827; }
+        .field-chart-note { margin: 0 0 0.9rem; font-size: 0.8rem; color: #6b7280; }
+        .field-legend { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 0.9rem; font-size: 0.8rem; color: #374151; }
+        .field-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+        .swatch { width: 0.85rem; height: 0.85rem; border-radius: 0.2rem; display: inline-block; }
+        .swatch-niosh { background: #1d4ed8; }
+        .swatch-site { background: repeating-linear-gradient(-45deg, #0f766e, #0f766e 3px, #99f6e4 3px, #99f6e4 6px); border: 1px solid #0f766e; }
+        .field-scenario { margin-bottom: 0.95rem; }
+        .field-scenario h4 { margin: 0 0 0.4rem; font-size: 0.9rem; font-weight: 650; color: #111827; }
+        .bar-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 2.6rem; gap: 0.45rem; align-items: center; margin-bottom: 0.28rem; }
+        .bar-series { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; }
+        .bar-series-niosh { color: #1d4ed8; }
+        .bar-series-site { color: #0f766e; }
+        .bar-track { background: #f3f4f6; border-radius: 999px; height: 0.85rem; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .bar-fill-niosh { background: #1d4ed8; }
+        .bar-fill-site { background: repeating-linear-gradient(-45deg, #0f766e, #0f766e 4px, #5eead4 4px, #5eead4 8px); }
+        .bar-value { font-size: 0.78rem; font-weight: 700; color: #111827; text-align: right; font-variant-numeric: tabular-nums; }
+        .axis-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 2.6rem; gap: 0.45rem; margin-top: 0.4rem; }
+        .axis-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: #6b7280; }
+        .field-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .field-table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: 0.88rem; }
+        .field-table th, .field-table td { border: 1px solid #e5e7eb; padding: 0.65rem 0.7rem; text-align: left; vertical-align: top; }
+        .field-table th { background: #f3f4f6; color: #111827; font-weight: 700; }
+        .field-table td.num, .field-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .field-downloads { margin: 0.9rem 0 0; font-size: 0.95rem; }
+        @media (max-width: 640px) {
+            .bar-row, .axis-row { grid-template-columns: 3.7rem minmax(0, 1fr) 2.4rem; }
+            .field-table { min-width: 0; }
+            .field-table, .field-table tbody, .field-table tr, .field-table td { display: block; width: 100%; }
+            .field-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+            .field-table tr { border: 1px solid #e5e7eb; border-radius: 0.85rem; margin-bottom: 0.75rem; background: #fff; overflow: hidden; }
+            .field-table td { display: flex; justify-content: space-between; gap: 0.75rem; border: 0; border-bottom: 1px solid #f3f4f6; text-align: right; }
+            .field-table td:last-child { border-bottom: 0; }
+            .field-table td::before { content: attr(data-label); font-weight: 700; color: #111827; text-align: left; }
+            .field-table td[data-label="Sound"] { background: #f9fafb; font-weight: 700; color: #111827; }
+        }
+            .field {line-height:1.75;color:#334155;overflow-wrap:anywhere}
+        .field a {color:#1d4ed8;text-decoration:underline;text-underline-offset:3px}
+        .field nav {background:#eff6ff;border-radius:16px;padding:20px;margin:24px 0}
+        .field nav a {display:block;padding:4px 0}
+        .field h3 {font-size:1.15rem;font-weight:700;margin:22px 0 6px;color:#172554}
+        .field h2 {scroll-margin-top:90px}
+        .field figure {margin:24px auto}
+        .field figure div {overflow:auto}
+        .field img {width:100%;height:auto}
+        .field img[height="895"] {max-width:490px;margin:auto}
+        .field figcaption {font-size:.9rem;color:#475569;margin-top:8px}
+        .field table {width:100%;table-layout:fixed;font-size:.95rem;margin:22px 0;font-variant-numeric:tabular-nums}
+        .field th,.field td {padding:10px 6px;border-bottom:1px solid #cbd5e1;text-align:left;line-height:1.45}
+        .field th {background:#eff6ff;color:#172554}
+        @media(max-width:520px){.field table {font-size:13px} .field th,.field td {padding:8px 3px;hyphens:auto}}
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow-md border-b border-gray-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/" class="flex items-center gap-2">
+                    <img src="../logo.svg" alt="Sound Meter" class="h-10 w-auto sm:h-12">
+                    <span class="sr-only">RealtimeSoundMeter.org</span>
+                </a>
+                <nav aria-label="Primary" class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        Home
+                    </a>
+                    <div class="relative" id="nav-hearing-wrap">
+                        <button type="button" id="nav-hearing-btn" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-hearing-panel">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                            Hearing
+                            <svg id="nav-hearing-chevron" class="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-hearing-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-hearing-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/online-hearing-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online hearing test</a>
+                                <a href="/hearing-age-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Hearing age test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative" id="nav-audio-wrap">
+                        <button type="button" id="nav-audio-btn" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-1 whitespace-nowrap" aria-expanded="false" aria-haspopup="true" aria-controls="nav-audio-panel">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                            Audio Tools
+                            <svg id="nav-audio-chevron" class="w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="nav-audio-panel" class="absolute left-0 top-full z-50 pt-1" role="menu" aria-labelledby="nav-audio-btn">
+                            <div class="rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                <a href="/tone-generator/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Online Tone Generator</a>
+                                <a href="/microphone-test/" role="menuitem" class="block whitespace-nowrap px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600">Microphone Test</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="/speaker-test-tones/" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        Speaker Test
+                    </a>
+                    <a href="/blog/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                        Blog
+                    </a>
+                </nav>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-500 hover:text-gray-900 focus:outline-none p-2" aria-label="Open menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+        <div class="px-2 pt-2 pb-3 space-y-1">
+            <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">Home</a>
+            <details class="group mobile-nav-hearing">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 marker:content-none">Hearing</summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/online-hearing-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online hearing test</a>
+                    <a href="/hearing-age-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Hearing age test</a>
+                </div>
+            </details>
+            <details class="group mobile-nav-audio" id="mobile-nav-audio-wrap">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 marker:content-none">Audio Tools</summary>
+                <div class="mt-1 space-y-0 border-l-2 border-gray-100 ml-4 pl-3 py-1">
+                    <a href="/tone-generator/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Online Tone Generator</a>
+                    <a href="/microphone-test/" class="block py-2 text-sm font-medium text-gray-600 hover:text-blue-600">Microphone Test</a>
+                </div>
+            </details>
+            <a href="/speaker-test-tones/" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50">Speaker Test</a>
+            <a href="/blog/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">Blog</a>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const hearingWrap = document.getElementById('nav-hearing-wrap');
+        const hearingBtn = document.getElementById('nav-hearing-btn');
+        const hearingPanel = document.getElementById('nav-hearing-panel');
+        const navAudioWrap = document.getElementById('nav-audio-wrap');
+        const navAudioBtn = document.getElementById('nav-audio-btn');
+        const navAudioPanel = document.getElementById('nav-audio-panel');
+
+        const setExpanded = (buttonEl, expanded) => { if (!buttonEl) return; buttonEl.setAttribute('aria-expanded', expanded ? 'true' : 'false'); };
+        const closeMenu = () => { if (!btn || !menu) return; menu.classList.add('hidden'); setExpanded(btn, false); };
+        const setHearingExpanded = (open) => { if (!hearingBtn) return; hearingBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+        const setAudioExpanded = (open) => { if (!navAudioBtn) return; navAudioBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+
+        if (hearingWrap && hearingBtn && hearingPanel) { hearingWrap.addEventListener('mouseenter', () => setHearingExpanded(true)); hearingWrap.addEventListener('mouseleave', () => setHearingExpanded(false)); hearingWrap.addEventListener('focusin', () => setHearingExpanded(true)); hearingWrap.addEventListener('focusout', (e) => { if (!hearingWrap.contains(e.relatedTarget)) setHearingExpanded(false); }); }
+        if (navAudioWrap && navAudioBtn && navAudioPanel) { navAudioWrap.addEventListener('mouseenter', () => setAudioExpanded(true)); navAudioWrap.addEventListener('mouseleave', () => setAudioExpanded(false)); navAudioWrap.addEventListener('focusin', () => setAudioExpanded(true)); navAudioWrap.addEventListener('focusout', (e) => { if (!navAudioWrap.contains(e.relatedTarget)) setAudioExpanded(false); }); }
+        if (btn && menu) { btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); setExpanded(btn, !menu.classList.contains('hidden')); }); document.addEventListener('click', (e) => { if (!btn.contains(e.target) && !menu.contains(e.target)) closeMenu(); }); }
+    </script>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <nav class="flex text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="/" class="inline-flex items-center hover:text-blue-600 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                        <a href="/blog/" class="ml-1 md:ml-2 hover:text-blue-600 transition-colors">Blog</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                        <span class="ml-1 md:ml-2 text-gray-400 truncate max-w-[150px] sm:max-w-xs">Microphone input volume</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <article class="field">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">How Microphone Input Volume Affects Decibel Readings: A 29.7 dB Difference in Our Test</h1>
+            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 29, 2026</p>
+            <p class="mb-4 leading-relaxed">Yes. On one Windows 11 laptop, moving the microphone input volume from 54 to 100 took our browser sound meter from 51.8 to 81.5 dB. The iPhone reference stayed between 64.5 and 65.0 dBA across all six settings. That’s a 29.7 dB swing on the laptop while the phone moved through a range of just half a decibel.</p>
+                <p class="mb-4 leading-relaxed">If you’re measuring a classroom fan before and after a repair, a change in input volume could easily overwhelm the difference you’re trying to measure. There’s a simple precaution you can take before the first reading. Write down the microphone setting alongside the result.</p>
+                <nav aria-label="In this article"><strong>In this article</strong><a href="#why">Why we changed the input volume</a>
+<a href="#setup">How we tested six Windows settings</a>
+<a href="#results">The results: a 29.7 dB difference</a>
+<a href="#gain">What happens between air pressure and a browser reading?</a>
+<a href="#setting">Should you set microphone volume to 85?</a>
+<a href="#repeat">How to make a useful before-and-after comparison</a>
+<a href="#limits">What the experiment leaves open</a>
+<a href="#faq">Common questions about microphone volume</a></nav>
+                <h2 id="why" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Why we changed the input volume</h2>
+                <p class="mb-4 leading-relaxed">In our <a href="/blog/online-decibel-meter-accuracy-test">earlier comparison on a Dell computer</a>, the browser read 6.6 dB higher than the phone for room background. On another computer we saw large differences in the opposite direction. Repeating the same measurement for longer could give us a more stable average, but it wouldn’t explain why the two instruments disagreed.</p>
+                <p class="mb-4 leading-relaxed">We wanted to see how much the recording controls alone could move the estimate. We chose a steady external source so we could adjust the laptop’s microphone without touching the playback volume. A phone listening separately gave us a way to check whether the sound itself was drifting during the series.</p>
+                <h2 id="setup" class="text-2xl font-bold text-gray-900 mt-10 mb-4">How we tested six Windows settings</h2>
+                <p class="mb-4 leading-relaxed">We used the built-in microphone array on a Windows 11 laptop with Intel Smart Sound Technology. We ran the <a href="/">online sound meter</a> in Firefox 162.0 with Windows Audio enhancements off. The browser capture request asked for echo cancellation, automatic gain control and noise suppression to be off. We didn’t have direct access to every processing stage inside the microphone array.</p>
+                <p class="mb-4 leading-relaxed">An external device played pink noise. You can think of it as a continuous rush containing a broad mix of frequencies. Unlike a song with quiet verses and loud choruses, it lets you take successive averages without trying to match the start of a musical passage.</p>
+                <p class="mb-4 leading-relaxed">An iPhone running the <a href="https://www.cdc.gov/niosh/noise/about/app.html">NIOSH Sound Level Meter app</a> provided the comparison LAeq, an A-weighted average over time. Both devices used their built-in microphones. We had no laboratory reference microphone to establish the exact sound pressure at either position.</p>
+                <p class="mb-4 leading-relaxed">Each slider setting had its own measurement. In ascending order, the browser logged 42.368, 37.803, 36.608, 32.811, 45.269 and 34.731 seconds of valid audio. We can’t verify exact synchronization with the phone for every interval. That matters when interpreting small differences, especially the tenth of a decibel at setting 85.</p>
+                <h2 id="results" class="text-2xl font-bold text-gray-900 mt-10 mb-4">The results: a 29.7 dB difference</h2>
+                <p class="mb-4 leading-relaxed">These are the original averages from the historical version with a fixed offset of 110 dB. The current default is 120 dB. We kept the recorded values so you can see exactly what the two devices showed during the experiment.</p>
+                <figure><div tabindex="0" role="region" aria-label="Input volume chart"><img width="720" height="600" src="images/microphone-input-volume-test.svg" alt="Browser Avg rises from 51.8 to 81.5 dB while the NIOSH app stays between 64.5 and 65.0 dBA."></div><figcaption>Both series use the same scale. Lines connect measured points only. The markers nearly coincide at 85.</figcaption></figure>
+                <table><thead><tr><th scope="col">Windows input volume</th><th scope="col">NIOSH LAeq (dBA)</th><th scope="col">Browser Avg (dB)</th><th scope="col">Difference (dB)</th></tr></thead><tbody><tr><td>54</td><td>64.8</td><td>51.8</td><td>-13.0</td></tr>
+<tr><td>75</td><td>65.0</td><td>59.6</td><td>-5.4</td></tr>
+<tr><td>85</td><td>64.5</td><td>64.6</td><td>+0.1</td></tr>
+<tr><td>90</td><td>65.0</td><td>69.9</td><td>+4.9</td></tr>
+<tr><td>95</td><td>64.8</td><td>73.3</td><td>+8.5</td></tr>
+<tr><td>100</td><td>64.6</td><td>81.5</td><td>+16.9</td></tr></tbody></table>
+                <p class="mb-4 leading-relaxed">The difference column subtracts the phone’s LAeq from the browser’s Avg. At 54 the browser read 13.0 dB lower. At 100 it read 16.9 dB higher. Subtract the first browser average from the last and you get 81.5 − 51.8 = 29.7 dB. The phone’s highest and lowest values were 65.0 and 64.5 dBA.</p>
+                <p class="mb-4 leading-relaxed">Look closely at the last two steps. From 90 to 95 the browser rose by 3.4 dB. From 95 to 100 it rose by 8.2 dB. Each move covered five slider units. Treating each unit as a fixed number of decibels would miss much of the change near the top.</p>
+                <p class="mb-4 leading-relaxed">Changing only the fixed offset would shift both endpoints by the same amount for identical digital audio within the display range. The subtraction would still give 29.7 dB. That calculation explains why the result remains useful after a software update. We haven’t repeated all six measurements with the new default.</p>
+                <h2 id="gain" class="text-2xl font-bold text-gray-900 mt-10 mb-4">What happens between air pressure and a browser reading?</h2>
+                <p class="mb-4 leading-relaxed">Sound causes tiny pressure changes at the microphone. Its sensitivity determines how much electrical signal it produces for a given pressure. A preamplifier can boost that signal before conversion to numbers. Software can also scale the numbers afterward. Both kinds of gain can affect the samples available to a web page.</p>
+                <p class="mb-4 leading-relaxed">Imagine recording the same ticking clock twice. If you turn up the recording gain for the second take, the ticks can look larger in a recording editor even though the clock stayed put. A browser receives those larger samples. It has no separate sensor measuring the pressure in the air to tell it why they got larger.</p>
+                <p class="mb-4 leading-relaxed">For a simple digital amplitude comparison, one useful equation is <strong>digital level = 20 × log10(RMS / reference amplitude)</strong>. RMS summarizes the size of a changing signal. Doubling it while holding the reference fixed adds roughly 6 dB. A digital reference such as full scale describes the recording system’s range. A physical sound pressure measurement uses a different reference.</p>
+                <p class="mb-4 leading-relaxed">The equation illustrates the effect of gain. Our <a href="/methodology">measurement method</a> also accounts for frequency and time. A-weighting gives less weight to some frequencies, particularly deep bass. The meter accumulates weighted energy over valid audio time before converting the average power to decibels. A fixed offset maps the result to an estimated environmental level.</p>
+                <p class="mb-4 leading-relaxed">Windows presents a convenient volume control. The sound card, microphone electronics and driver determine how a given position affects the signal. A slider position alone gives you no reliable way to work backward to the pressure at the microphone.</p>
+                <h2 id="setting" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Should you set microphone volume to 85?</h2>
+                <p class="mb-4 leading-relaxed">No universal setting emerged. At 85 our historical estimate of 64.6 dB happened to come close to 64.5 dBA on the phone. We tried one source level at that setting. We don’t know how the same pair would have compared with a quiet refrigerator or a high-pitched whistle.</p>
+                <p class="mb-4 leading-relaxed">Moving the slider until a room “looks quiet enough” makes future comparisons hard to interpret. Pick a setting that gives a usable signal without overload. Keep it fixed. If you have a suitable reference, use <a href="/accuracy">Improve accuracy</a> to align a simultaneous average and check it again at a different level.</p>
+                <h2 id="repeat" class="text-2xl font-bold text-gray-900 mt-10 mb-4">How to make a useful before-and-after comparison</h2>
+                <p class="mb-4 leading-relaxed">Start by recording the microphone name, Windows input volume and any optional enhancement settings. Use the same browser and microphone for both runs. After connecting a headset, double-check which input the browser selected.</p>
+                <p class="mb-4 leading-relaxed">Mark the positions of the microphone and sound source. If you use a phone as a reference, put its microphone close to the laptop’s without covering either opening. Use a steady external sound and start the two averages together. Keep both devices still until the interval ends.</p>
+                <p class="mb-4 leading-relaxed">Repeat once without changing anything. That second run gives you a sense of how much variation to expect from the setup itself. Then change only the item you’re investigating. If you change microphones, gain or processing settings, repeat the reference alignment before comparing absolute levels.</p>
+                <h2 id="limits" class="text-2xl font-bold text-gray-900 mt-10 mb-4">What the experiment leaves open</h2>
+                <p class="mb-4 leading-relaxed">Six positions on one slider give us one response pattern for one array, browser and driver configuration. We have no independent device validation of that pattern. The phone was a comparison reference and the experiment cannot establish certified accuracy. Our <a href="/validation">other field comparisons</a> show why the equipment and test conditions belong beside the numbers.</p>
+                <h2 id="faq" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Common questions about microphone volume</h2>
+                <h3>Does microphone volume change the actual room noise?</h3>
+                <p class="mb-4 leading-relaxed">With an independent speaker and no microphone monitoring, adjusting recording volume leaves the speaker output alone. If you hear yourself through speakers, turn off monitoring before comparing.</p>
+                <h3>Is 100% more accurate?</h3>
+                <p class="mb-4 leading-relaxed">A high setting can overload the input on loud peaks. Once the recording clips, lowering the displayed estimate cannot recover those peaks.</p>
+                <h3>Why do two computers disagree?</h3>
+                <p class="mb-4 leading-relaxed">Even matching slider numbers can produce different digital signals. The <a href="/blog/why-sound-meter-readings-differ">seven-step troubleshooting guide</a> helps separate gain differences from filtering and placement.</p>
+                <h3>Can a browser see my Windows input volume?</h3>
+                <p class="mb-4 leading-relaxed">This meter cannot reliably read the Windows slider. Check it in system settings. The microphone permission prompt only tells you about access.</p>
+                <h3>Should I recalibrate after changing gain?</h3>
+                <p class="mb-4 leading-relaxed">Yes, if you rely on an absolute comparison. Without a reference, start a new series and compare changes within that series.</p>
+            <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Related reading</h2>
+            <p><a href="/blog/why-sound-meter-readings-differ">Why Your Online Decibel Meter Shows Different Readings: 7 Causes and Fixes</a></p>
+            <p><a href="/blog/online-decibel-meter-accuracy-test">Six comparisons with the NIOSH app</a></p>
+        </article>
+    </main>
+
+    <footer class="bg-gray-900 text-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Tools</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="/" class="hover:text-blue-400 transition">Sound Meter</a>
+                        <a href="/online-hearing-test/" class="hover:text-blue-400 transition">Hearing Test</a>
+                        <a href="/hearing-age-test/" class="hover:text-blue-400 transition">Hearing Age Test</a>
+                        <a href="/tone-generator/" class="hover:text-blue-400 transition">Tone Generator</a>
+                        <a href="/microphone-test/" class="hover:text-blue-400 transition">Microphone Test</a>
+                        <a href="/speaker-test-tones/" class="hover:text-blue-400 transition">Speaker Test</a>
+                        <a href="/blog/" class="hover:text-blue-400 transition">Blog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Trust &amp; Quality</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="../about.html" class="hover:text-blue-400 transition">About</a>
+                        <a href="../editorial-policy.html" class="hover:text-blue-400 transition">Editorial Policy</a>
+                        <a href="../methodology.html" class="hover:text-blue-400 transition">Methodology</a>
+                        <a href="../accuracy.html" class="hover:text-blue-400 transition">Accuracy &amp; Calibration</a>
+                        <a href="../validation.html" class="hover:text-blue-400 transition">Validation Protocol</a>
+                        <a href="../changelog.html" class="hover:text-blue-400 transition">Changelog</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold tracking-wide text-gray-400 uppercase mb-2">Legal &amp; Contact</p>
+                    <div class="flex flex-col items-start space-y-1">
+                        <a href="../terms.html" class="hover:text-blue-400 transition">Terms of Use</a>
+                        <a href="../privacy.html" class="hover:text-blue-400 transition">Privacy Policy</a>
+                        <a href="../disclaimer.html" class="hover:text-blue-400 transition">Disclaimer</a>
+                        <a href="../contact.html" class="hover:text-blue-400 transition">Contact</a>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-500 mt-6">© 2026 RealtimeSoundMeter.org</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -38,7 +38,7 @@
       "headline": "How close were our online decibel meter readings to the NIOSH app?",
       "description": "See how our browser meter compared with the NIOSH app in six sound tests, where the readings differed most and how to check your own microphone.",
       "datePublished": "2026-12-22",
-      "dateModified": "2026-12-24",
+      "dateModified": "2026-12-29",
       "author": {
         "@type": "Organization",
         "name": "RealTimeSoundMeter team"
@@ -276,7 +276,7 @@
 
         <article>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">How close were our online decibel meter readings to the NIOSH app?</h1>
-            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 22, 2026 · Updated December 24, 2026 · Tested December 22, 2026</p>
+            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 22, 2026 · Updated December 29, 2026 · Tested December 22, 2026</p>
 
             <div class="prose prose-blue max-w-none text-gray-700">
                 <p class="mb-6 leading-relaxed">
@@ -478,6 +478,11 @@
                     <a href="/" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all" onclick="if(typeof gtag==='function'){gtag('event','accuracy_test_to_meter',{event_category:'Engagement',event_label:'article_inline'});}">Open the sound meter</a> · <a href="../contact.html" class="text-blue-600 hover:text-blue-800 font-semibold underline decoration-blue-200 hover:decoration-blue-800 transition-all">Share a comparison</a>
                 </p>
 
+                <h2 id="later" class="text-2xl font-bold text-gray-900 mt-10 mb-4">What we learned from a second Windows laptop</h2>
+                <p class="mb-4 leading-relaxed">On the Dell, our room background average was higher than the phone’s. On a Windows 11 laptop we also saw the opposite problem. In a later quiet-room comparison using the proposed 120 dB offset, the browser read 34.7 dB against 39.3 dBA on the phone. The rooms and settings differed, so those two observations can’t tell us how much of the gap came from the microphones alone.</p>
+                <p class="mb-4 leading-relaxed">One control made a striking difference on the second laptop. In a separate <a class="text-blue-600 underline" href="/blog/microphone-input-volume-decibel-readings">six-setting input volume test</a> using the older 110 dB offset, the browser reading shifted by 29.7 dB while the phone readings spanned only 0.5 dB. We also saw steady background sound drop out of the usable range with Windows audio enhancements enabled. Our <a class="text-blue-600 underline" href="/blog/why-sound-meter-readings-differ#filter">troubleshooting guide</a> explains how to check that behavior on your own computer.</p>
+                <p class="mb-4 leading-relaxed">The meter now offers a simultaneous 30-second reference alignment and a separate check at another sound level. We changed the empirical default from 110 to 120 dB based on limited observations on the newer laptop. That shift could increase overestimates on older equipment. No independent set of devices was used to validate it. The <a class="text-blue-600 underline" href="/validation#default-comparison">later comparisons</a> are separate from the original six results above, which remain as recorded.</p>
+
                 <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Follow-up in December 2026</h2>
                 <p class="mb-6 leading-relaxed">
                     We tested what happens when the same computer measures sound in different browsers. Chrome and Firefox agreed on identical digital inputs at the precision we recorded. With the microphone active, both browsers read high in our quiet-room comparison. The size of the difference varied with the sound level.
@@ -539,7 +544,7 @@
             <div class="text-sm text-gray-600 space-y-1">
                 <p><strong class="text-gray-900">Author:</strong> RealTimeSoundMeter team</p>
                 <p><strong class="text-gray-900">Published:</strong> December 22, 2026</p>
-                <p><strong class="text-gray-900">Updated:</strong> December 24, 2026</p>
+                <p><strong class="text-gray-900">Updated:</strong> December 29, 2026</p>
                 <p><strong class="text-gray-900">Tested:</strong> December 22, 2026</p>
             </div>
         </section>

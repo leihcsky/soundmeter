@@ -1,0 +1,31 @@
+/* Keep the complete localized primary menu together at tablet widths. */
+.meter-desktop-nav { display: none; }
+@media (min-width: 80rem) {
+    .meter-desktop-nav { display: flex; }
+    .meter-mobile-nav { display: none; }
+}
+
+#signalCheck, #signalRestart { color: #475569; font-weight: 500; }
+#signalHelp, #signalRestart { overflow-wrap: anywhere; }
+[data-restart-first] #signalHelp { color: #475569; font-weight: 500; }
+[data-restart-first] #signalRestart, #signalHelp {
+    color: #1d4ed8;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+[data-restart-first] #signalHelp:not(:hover) { text-decoration: none; }
+
+/* Keep the optional workflow scrollable on phones and at high zoom. */
+#calibrationModal { overflow-y:auto; overscroll-behavior:contain; overflow-wrap:anywhere }
+#calibrationModal > .relative { margin-block:min(6vh,4rem) }
+#calibrationModal [hidden], #referenceVerify[hidden] + .reference-help { display:none }
+.reference-panel { background:#f1f5f9; color:#334155; padding:1rem; border-radius:.8rem; font-size:.875rem; line-height:1.5 }
+.reference-panel > * + *:not(:empty) { margin-block-start:.6rem }
+.reference-panel button { padding:.5rem .75rem; border-radius:.6rem; background:white; color:#1d4ed8; border:1px solid #93c5fd; font-weight:600 }
+#referenceStart { background:#1d4ed8; color:white }
+.reference-panel button:disabled { opacity:.6; cursor:not-allowed }
+.reference-help { font-size:.8rem }
+#referenceProgress, #calibrationMsg { font-weight:600; font-variant-numeric:tabular-nums }
+#calibrationMsg { color:#1e40af }
+#referenceCheck { display:block; padding:0; border:none; background:transparent; text-decoration:underline }

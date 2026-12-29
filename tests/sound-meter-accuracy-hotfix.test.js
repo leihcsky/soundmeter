@@ -183,6 +183,7 @@ function attachLiveMeter(meter, offset) {
     meter.mediaStream = { getAudioTracks: () => [{ readyState: 'live', muted: false }] };
     meter.levelAnalyser = { fftSize: 2048, frequencyBinCount: 1024 };
     meter.sessionWallStartedAt = 0;
+    meter.nowMs = () => meter.validTimeSec * 1000;
     meter.renderSessionStatistics();
 }
 

@@ -209,7 +209,7 @@ function toIsoDate(visible) {
     return `${match[3]}-${String(month).padStart(2, '0')}-${String(match[2]).padStart(2, '0')}`;
 }
 
-test('article keeps its publication date and updated pages share one release date', () => {
+test('article keeps publication date and sitemap tracks editorial changes separately from releases', () => {
     const article = read('blog/online-decibel-meter-accuracy-test.html');
     assert.match(article, /"datePublished": "2026-12-22"/);
     assert.match(article, /Published December 22, 2026/);
@@ -220,28 +220,30 @@ test('article keeps its publication date and updated pages share one release dat
 
     const modified = article.match(/"dateModified": "(\d{4}-\d{2}-\d{2})"/);
     assert.ok(modified, 'article dateModified is missing');
-    const releaseDate = modified[1];
-    assert.ok(releaseDate >= '2026-12-22', 'dateModified must not precede datePublished');
+    const editorialDate = modified[1];
+    assert.ok(editorialDate >= '2026-12-22', 'dateModified must not precede datePublished');
 
     const visible = article.match(/Published December 22, 2026 · Updated ([A-Z][a-z]+ \d{1,2}, \d{4}) · Tested December 22, 2026/);
     assert.ok(visible, 'visible Updated date is missing');
-    assert.equal(toIsoDate(visible[1]), releaseDate);
+    assert.equal(toIsoDate(visible[1]), editorialDate);
 
     const about = article.match(/<strong class="text-gray-900">Updated:<\/strong> ([A-Z][a-z]+ \d{1,2}, \d{4})/);
     assert.ok(about, 'About This Guide Updated date is missing');
-    assert.equal(toIsoDate(about[1]), releaseDate);
+    assert.equal(toIsoDate(about[1]), editorialDate);
 
     const changelog = read('changelog.html');
     const latest = changelog.match(/<h2 class="text-xl font-bold text-gray-900">(\d{4}-\d{2}-\d{2})<\/h2>/);
     assert.ok(latest, 'latest changelog date is missing');
-    assert.equal(latest[1], releaseDate);
+    assert.equal(latest[1], '2026-12-29');
+    assert.match(changelog, /<h2 class="text-xl font-bold text-gray-900">2026-12-24<\/h2>/);
     assert.match(changelog, /<h2 class="text-xl font-bold text-gray-900">2026-12-22<\/h2>/);
 
     const sitemap = read('sitemap.xml');
-    for (const loc of ['methodology', 'changelog', 'accuracy', 'validation', 'blog/online-decibel-meter-accuracy-test']) {
+    for (const loc of ['methodology', 'changelog', 'accuracy', 'validation', 'blog/online-decibel-meter-accuracy-test',
+        'blog/', 'blog/microphone-input-volume-decibel-readings', 'blog/why-sound-meter-readings-differ']) {
         const entry = sitemap.match(new RegExp(`https://realtimesoundmeter\\.org/${loc}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`));
         assert.ok(entry, `sitemap lastmod missing for ${loc}`);
-        assert.equal(entry[1], releaseDate, `${loc} lastmod`);
+        assert.equal(entry[1], loc === 'methodology' ? '2026-12-24' : loc === 'changelog' ? latest[1] : editorialDate, `${loc} lastmod`);
     }
     assert.doesNotMatch(sitemap, /2026-12-dsp-verification|measurement-validation-v2/);
 });

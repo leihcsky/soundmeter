@@ -71,6 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5d1" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -187,7 +188,7 @@
                 </div>
 
                 <!-- Navigation -->
-                <nav class="hidden md:flex items-center space-x-8">
+                <nav class="meter-desktop-nav items-center space-x-8">
                     <a href="/it/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         Home
@@ -293,7 +294,7 @@
                 </nav>
 
                 <!-- Mobile Menu Button -->
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 meter-mobile-nav">
                     <!-- Mobile Language Switcher -->
                     <div class="relative inline-block text-left">
                         <button id="mobileLangBtn" type="button" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm p-2 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
@@ -334,7 +335,7 @@
     </header>
 
     <!-- Mobile Menu (Hidden by default) -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+    <div id="mobile-menu" class="hidden meter-mobile-nav bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
         <div class="px-2 pt-2 pb-3 space-y-1">
             <a href="/it/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">Home</a>
             <details class="group mobile-nav-hearing">
@@ -416,8 +417,8 @@
                                 </div>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Media (Leq) è il livello continuo equivalente di questa misura, non la lettura istantanea.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus">Calibrazione: predefinita</span>
-                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Calibra lettura</button>
+                                    <span id="qualityNotice" role="status" aria-atomic="true"></span>
+                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Migliora precisione</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Come funziona</a>
                                     <a href="../blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Confronta sei misurazioni sonore (in inglese)</a>
                                 </div>
@@ -435,7 +436,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">Suggerimento:</strong> Per una lettura più affidabile, misura per almeno 30–60 secondi per attenuare i picchi momentanei.</p>
                             </div>
                             <p class="text-xs text-gray-400 italic">
-                                <strong>Nota:</strong> Estimación de referencia. Los micrófonos varían; si el valor base no parece correcto, usa “Calibra lettura”. Habitación tranquila ≈ 30–40 dB, conversación ≈ 60 dB, tráfico ≈ 80 dB.
+                                <strong>Nota:</strong> Stima indicativa. Se i valori sembrano troppo alti o bassi, seleziona “Migliora precisione”. Stanza silenziosa ≈ 30–40 dB, conversazione ≈ 60 dB, traffico ≈ 80 dB.
                             </p>
                         </div>
                     </div>
@@ -1421,32 +1422,35 @@
                 <div class="flex items-start justify-between gap-3 mb-3">
                     <div>
                         <h3 id="calibrationTitle" class="text-lg sm:text-xl font-extrabold text-gray-900">Calibra questo dispositivo (opzionale)</h3>
-                        <p class="text-xs sm:text-sm text-gray-600 mt-1">Usa un misuratore di riferimento nella stessa posizione. La regolazione resta salvata in questo browser (solo su questo dispositivo).</p>
+                        <p class="text-xs sm:text-sm text-gray-600 mt-1">Puoi misurare senza riferimento. Controlla microfono, volume di ingresso e miglioramenti audio. Ripeti l’allineamento dopo ogni modifica.</p>
                     </div>
                     <button id="calibrationCloseBtn" type="button" class="text-gray-500 hover:text-gray-900 p-1" aria-label="Chiudi">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
-
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
-                        <span class="whitespace-nowrap">Media attuale: <b id="calibrationCurrentAvg" class="text-gray-900">--</b> dB</span>
-                    </div>
-                    <div class="mt-3">
+                <section class="reference-panel">
+                    <strong id="referenceStatus"></strong>
+                    <button id="referenceCheck" type="button" aria-expanded="false" aria-controls="referenceDevice">Controlla microfono</button>
+                    <p id="referenceDevice" hidden></p>
+                    <p>Avvicina i microfoni. Con un suono costante avvia insieme le due misure di 30 s. Poi inserisci la media di riferimento LAeq.</p>
+                    <button id="referenceStart" type="button">Allinea · 30 s</button>
+                    <button id="referenceVerify" type="button" hidden>Verifica un altro livello · 30 s</button>
+                    <p class="reference-help">Cambia il volume della sorgente mantenendo fisso l’ingresso. La verifica non modifica l’allineamento.</p>
+                    <p id="referenceProgress"></p>
+                    <div id="referenceEntry" hidden>
                         <label for="calibrationReferenceDb" class="block text-xs font-semibold text-gray-700 mb-1">Media di riferimento (dB)</label>
-                        <input id="calibrationReferenceDb" type="number" inputmode="decimal" step="0.1" min="20" max="130" placeholder="es.: 38,5" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
-                        <p class="text-xs text-gray-500 mt-2">Consiglio: misura 30–60 s e allinea le medie, non i picchi.</p>
+                        <input id="calibrationReferenceDb" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm">
                     </div>
-                </div>
-
-                <p id="calibrationMsg" class="text-xs text-gray-600 mt-3"></p>
+                    <p id="calibrationMsg" role="status"></p>
+                    <button id="referenceDone" type="button" hidden>Fine</button>
+                </section>
                 <div class="mt-2 text-xs text-gray-500 space-y-1">
                     <p><strong>Cosa fa:</strong> applica un offset costante affinché la media coincida con il tuo riferimento.</p>
                     <p><strong>Cosa non fa:</strong> non certifica misurazioni per uso legale o di conformità.</p>
                 </div>
 
                 <div class="mt-4 flex flex-col sm:flex-row gap-2">
-                    <button id="calibrationSaveBtn" type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">Salva calibrazione</button>
+                    <button id="calibrationSaveBtn" hidden type="button" disabled class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">Salva calibrazione</button>
                     <button id="calibrationResetBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-xl shadow-sm border border-gray-300">Reimposta calibrazione</button>
                 </div>
             </div>
@@ -1454,7 +1458,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261223acc3"></script>
+    <script src="../js/signal-ui.js?v=5d1"></script>
+    <script src="../js/reference-alignment.js?v=5d1"></script>
+    <script src="../js/sound-meter.js?v=5d1"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1520,16 +1526,41 @@
                 resetCalibrationConfirm: 'Reimposta calibrazione',
                 resetCalibrationClearsStats: 'Anche le statistiche correnti verranno cancellate, così i valori di calibrazione vecchi e nuovi non si mescolano.',
                 toastMeasurementsReset: 'Misure reimpostate.',
+                previousMeasurement: 'Misura precedente',
+                nextDefault: 'Impostazioni ripristinate. La prossima misura userà la stima predefinita.',
                 toastCalibrationRestored: 'Calibrazione ripristinata al valore predefinito.',
                 statusReady: 'Tocca Avvia per misurare',
                 statusReadyMeasure: 'Pronto per misurare',
                 statusWaitingFirstReading: 'In attesa di una nuova lettura…',
                 statusMicWarmup: 'Inizializzazione del microfono…',
                 calibrationDefault: 'Predefinita',
-                calibrationCustom: 'Allineata',
-                calibrationNeedsRealign: 'Un allineamento precedente non è più valido. Viene usata la stima predefinita. Riallinea di nuovo la lettura.',
+                calibrationCustom: 'Allineato al riferimento',
+                calibrationNeedsRealign: 'Un allineamento precedente non è più valido. Viene usata la stima predefinita. Seleziona “Migliora precisione” per ricalibrare.',
                 calibrationNeedsRealignShort: 'Predefinito — riallineamento consigliato',
                 calibrationLegacy: 'Allineamento precedente salvato',
+                signalUI: {
+                    current: "Lettura attuale",
+                    mic: "Test del microfono",
+                    collecting: "Controllo segnale…",
+                    stable: "Segnale stabile",
+                    estimate: "Stima predefinita",
+                    improve: "Migliora precisione",
+                    limited: "Segnale intermittente",
+                    unavailable: "Audio insufficiente per una media affidabile",
+                    recovered: "Segnale ripristinato · Le interruzioni incidono sui risultati",
+                    help: "Controlla microfono",
+                    check: "Ricontrolla",
+                    restart: "Nuova misurazione",
+                    device: "Verifica microfono selezionato, volume di ingresso e permessi del sistema e del browser. Prova un altro microfono o browser (Chrome / Edge).",
+                    gain: "In caso di saturazione, riduci il guadagno o aumenta la distanza, poi ricalibra.",
+                    filter: "Se i valori ricompaiono quando parli, il dispositivo o il browser potrebbe filtrare i rumori di fondo continui.",
+                    path: "Impostazioni → Sistema → Audio → Input → Seleziona microfono → Miglioramenti audio → Disattivato",
+                    restore: "Annota prima il valore originale. Se disponibile, disattiva l’opzione e riavvia il browser per riprovare. Puoi ripristinarla.",
+                },
+                qualityExtrema: 'Campione incompleto. Min/max solo dei valori visualizzati.',
+                qualityShort: 'Misurazione troppo breve',
+                qualityOverload: 'Ingresso saturo',
+                qualityConflict: 'Media fuori dall’intervallo visualizzato',
                 reportIncomplete: 'Rilevata interruzione del segnale o dati incompleti.',
                 reportComplete: 'Nessun intervallo mancante registrato.',
                 reportHistoryNote: 'Se è mostrato lo storico, rappresenta solo gli ultimi 30 secondi.',
@@ -1550,198 +1581,20 @@
             };
             
             SoundMeter.init(itTranslations);
-
-            const calibrationI18n = {
-                statusRealign: 'Allineamento: predefinito — riallineamento consigliato',
-                statusDefault: 'Calibrazione: predefinita',
-                statusOffset: (delta) => `Calibrazione: ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} dB`,
-                msgEnterNumber: 'Inserisci una media di riferimento (dB).',
-                msgEnterRange: 'Inserisci una media realistica (20–130 dB).',
-                msgStartFirst: 'Avvia la misurazione e attendi che la media si stabilizzi (30–60 s).',
-                msgWaitAvg: 'Attendi qualche secondo che compaia la media e riprova.',
-                msgSaveFailed: 'Impossibile salvare. Riprova.',
+            SoundMeter.referenceUI = new ReferenceAlignment(SoundMeter, {
+                start: "Allinea · 30 s",
+                verify: "Verifica un altro livello · 30 s",
+                wait: "Avvia la misura e attendi un segnale stabile.",
+                keep: "Mantieni visibile la scheda e costante il suono per 30 s.",
+                complete: "Verifica completata. Allineamento invariato.",
+                failures: {"background_interruption":"Scheda nascosta. Riprova tenendola visibile per 30 s.","unstable_level":"Livello troppo variabile. Riprova con un suono costante.","excessive_gap":"Audio interrotto. Controlla il microfono e riprova.","input_changed":"Microfono cambiato. Avvia una nuova misura.","capture_interruption":"Audio interrotto. Controlla il microfono e riprova."},
+                retry: "Controlla le impostazioni e riprova con un segnale stabile e continuo.",
+                scope: "Solo per questo livello e configurazione. Obiettivo ±3 dB.",
+                unknown: "Microfono non identificato. Solo per questa acquisizione.",
+                memory: "Salvataggio non disponibile. Solo in questa scheda.",
+                range: 'Inserisci una media realistica (20–130 dB).',
                 msgOffsetOutOfRange: 'La calibrazione calcolata è fuori dall’intervallo supportato. Controlla la lettura di riferimento e riprova.'
-            };
-
-            const openCalibrationBtn = document.getElementById('openCalibrationBtn');
-            const calibrationStatus = document.getElementById('calibrationStatus');
-            const calibrationModal = document.getElementById('calibrationModal');
-            const calibrationCloseBtn = document.getElementById('calibrationCloseBtn');
-            const calibrationSaveBtn = document.getElementById('calibrationSaveBtn');
-            const calibrationResetBtn = document.getElementById('calibrationResetBtn');
-            const calibrationReferenceDb = document.getElementById('calibrationReferenceDb');
-            const calibrationCurrentAvg = document.getElementById('calibrationCurrentAvg');
-            const calibrationMsg = document.getElementById('calibrationMsg');
-
-            const parseNumber = (raw) => {
-                const textValue = String(raw).trim();
-                if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(textValue)) return null;
-                const n = Number(textValue);
-                return Number.isFinite(n) ? n : null;
-            };
-
-            const getCurrentAvg = () => {
-                const avgEl = document.getElementById('avgValue');
-                const avg = avgEl ? parseNumber(avgEl.textContent) : null;
-                return avg !== null && avg > 0 ? avg : null;
-            };
-
-            const getCurrentEstimate = () => {
-                const avg = getCurrentAvg();
-                if (avg !== null) return avg;
-                const valueEl = document.getElementById('decibelValue');
-                const v = valueEl ? parseNumber(valueEl.textContent) : null;
-                return v;
-            };
-
-            const updateCalibrationSaveEnabled = () => {
-                if (!calibrationSaveBtn) return;
-                const hasAvg = getCurrentAvg() !== null;
-                const isMeasuring = !!(SoundMeter && SoundMeter.isRunning);
-                calibrationSaveBtn.disabled = !(isMeasuring && hasAvg);
-            };
-
-            const updateCalibrationStatus = () => {
-                if (!calibrationStatus) return;
-                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
-                    calibrationStatus.textContent = calibrationI18n.statusRealign;
-                    return;
-                }
-                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getCalibrationOffsetDb()
-                    : null;
-                if (offset === null) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 110;
-                const delta = offset - baseOffset;
-                if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                calibrationStatus.textContent = calibrationI18n.statusOffset(delta);
-            };
-
-            const closeCalibrationModal = () => {
-                if (!calibrationModal) return;
-                calibrationModal.classList.add('hidden');
-            };
-
-            const refreshCalibrationModalReadings = () => {
-                if (!calibrationModal || calibrationModal.classList.contains('hidden')) return;
-                const avg = getCurrentAvg();
-                if (calibrationCurrentAvg) calibrationCurrentAvg.textContent = avg === null ? '--' : avg.toFixed(1);
-            };
-
-            const openCalibrationModal = () => {
-                if (!calibrationModal) return;
-                if (calibrationReferenceDb) calibrationReferenceDb.value = '';
-                if (calibrationMsg) {
-                    calibrationMsg.textContent = !SoundMeter || !SoundMeter.isRunning ? calibrationI18n.msgStartFirst : '';
-                }
-                updateCalibrationSaveEnabled();
-                calibrationModal.classList.remove('hidden');
-                refreshCalibrationModalReadings();
-            };
-
-            if (openCalibrationBtn) openCalibrationBtn.addEventListener('click', () => openCalibrationModal());
-            if (calibrationCloseBtn) calibrationCloseBtn.addEventListener('click', () => closeCalibrationModal());
-            if (calibrationModal) {
-                calibrationModal.addEventListener('click', (e) => {
-                    if (e.target === calibrationModal.firstElementChild) closeCalibrationModal();
-                });
-            }
-
-            if (calibrationSaveBtn && calibrationReferenceDb) {
-                calibrationSaveBtn.addEventListener('click', async () => {
-                    const reference = parseNumber(calibrationReferenceDb.value);
-                    if (reference === null) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterNumber;
-                        return;
-                    }
-                    if (reference < 20 || reference > 130) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgEnterRange;
-                        return;
-                    }
-                    if (!SoundMeter || !SoundMeter.isRunning) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgStartFirst;
-                        return;
-                    }
-                    const current = getCurrentEstimate();
-                    if (current === null || current <= 0) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgWaitAvg;
-                        return;
-                    }
-                    const offsetOld = typeof SoundMeter.getCalibrationOffsetDb === 'function' ? SoundMeter.getCalibrationOffsetDb() : SoundMeter.calibrationOffsetDb;
-                    let offsetNew = offsetOld + (reference - current);
-                    if (!Number.isFinite(offsetNew)) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgSaveFailed;
-                        return;
-                    }
-                    const parsedOffset = SoundMeter && typeof SoundMeter.parseCalibrationOffsetDb === 'function'
-                        ? SoundMeter.parseCalibrationOffsetDb(offsetNew)
-                        : null;
-                    if (parsedOffset === null) {
-                        if (calibrationMsg) calibrationMsg.textContent = calibrationI18n.msgOffsetOutOfRange;
-                        return;
-                    }
-                    offsetNew = parsedOffset;
-                    let applied = true;
-                    if (typeof SoundMeter.saveCalibrationOffsetDb === 'function') {
-                        applied = SoundMeter.saveCalibrationOffsetDb(offsetNew);
-                        if (applied && typeof applied.then === 'function') applied = await applied;
-                    } else {
-                        try {
-                            localStorage.setItem('soundmeter_calibration_offset_db', String(offsetNew));
-                        } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = offsetNew;
-                    }
-                    if (applied === false) return;
-                    updateCalibrationStatus();
-                    closeCalibrationModal();
-                });
-            }
-
-            if (calibrationResetBtn) {
-                calibrationResetBtn.addEventListener('click', async () => {
-                    let applied = true;
-                    if (typeof SoundMeter.resetCalibrationOffsetDb === 'function') {
-                        applied = SoundMeter.resetCalibrationOffsetDb();
-                        if (applied && typeof applied.then === 'function') applied = await applied;
-                    } else {
-                        try {
-                            localStorage.removeItem('soundmeter_calibration_offset_db');
-                        } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
-                    }
-                    if (applied === false) return;
-                    updateCalibrationStatus();
-                    closeCalibrationModal();
-                });
-            }
-
-            if (calibrationReferenceDb) {
-                calibrationReferenceDb.addEventListener('input', () => updateCalibrationSaveEnabled());
-            }
-            window.addEventListener('sound-meter-update', () => {
-                if (calibrationModal && !calibrationModal.classList.contains('hidden')) {
-                    updateCalibrationSaveEnabled();
-                    refreshCalibrationModalReadings();
-                }
             });
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    const confirmDialog = document.getElementById('soundmeterConfirmDialog');
-                    if (confirmDialog && confirmDialog.open) return;
-                    closeCalibrationModal();
-                }
-            });
-
-            updateCalibrationStatus();
-            updateCalibrationSaveEnabled();
 
             const initExposureCalculator = () => {
                 const inputEl = document.getElementById('exposureDbInput');

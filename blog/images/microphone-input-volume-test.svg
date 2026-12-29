@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 600" role="img" aria-labelledby="t d">
+<title id="t">Windows input volume and two sound level readings</title><desc id="d">54: browser 51.8, phone 64.8. 75: browser 59.6, phone 65. 85: browser 64.6, phone 64.5. 90: browser 69.9, phone 65. 95: browser 73.3, phone 64.8. 100: browser 81.5, phone 64.6</desc>
+<rect width="720" height="600" rx="24" fill="#f1f5ff"/><g font-family="Arial,sans-serif" font-size="27" fill="#163354"><text x="32" y="44" font-weight="bold" font-size="31">Browser change  +29.7 dB</text><path stroke="#1d4ed8" stroke-width="5" d="M35 86h55"/><circle cx="62" cy="86" r="7" fill="#1d4ed8"/><text x="100" y="94">Browser meter</text><path stroke="#b45309" stroke-width="5" stroke-dasharray="9 5" d="M374 86h55"/><rect x="395" y="79" width="14" height="14" fill="#b45309"/><text x="439" y="94">NIOSH app</text><text x="25" y="425" transform="rotate(-90 25 425)">Sound level (dB)</text><path stroke="#cbd5e1" d="M80 505H693"/><text x="42" y="513">45</text>
+<path stroke="#cbd5e1" d="M80 460H693"/><text x="42" y="468">50</text>
+<path stroke="#cbd5e1" d="M80 415H693"/><text x="42" y="423">55</text>
+<path stroke="#cbd5e1" d="M80 370H693"/><text x="42" y="378">60</text>
+<path stroke="#cbd5e1" d="M80 325H693"/><text x="42" y="333">65</text>
+<path stroke="#cbd5e1" d="M80 280H693"/><text x="42" y="288">70</text>
+<path stroke="#cbd5e1" d="M80 235H693"/><text x="42" y="243">75</text>
+<path stroke="#cbd5e1" d="M80 190H693"/><text x="42" y="198">80</text>
+<path stroke="#cbd5e1" d="M80 145H693"/><text x="42" y="153">85</text>
+<polyline fill="none" stroke="#1d4ed8" stroke-width="4" stroke-dasharray="none" points="88,443.8 354.7,373.6 481.7,328.6 545.2,280.9 608.7,250.3 672.2,176.5"/>
+<polyline fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="9 6" points="88,326.8 354.7,325 481.7,329.5 545.2,325 608.7,326.8 672.2,328.6"/>
+<circle cx="88" cy="443.8" r="9" fill="#1d4ed8"/><rect x="82" y="320.8" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="88" y="538" text-anchor="middle">54</text>
+<circle cx="354.7" cy="373.6" r="9" fill="#1d4ed8"/><rect x="348.7" y="319" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="354.7" y="538" text-anchor="middle">75</text>
+<circle cx="481.7" cy="328.6" r="9" fill="#1d4ed8"/><rect x="475.7" y="323.5" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="481.7" y="538" text-anchor="middle">85</text>
+<circle cx="545.2" cy="280.9" r="9" fill="#1d4ed8"/><rect x="539.2" y="319" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="545.2" y="538" text-anchor="middle">90</text>
+<circle cx="608.7" cy="250.3" r="9" fill="#1d4ed8"/><rect x="602.7" y="320.8" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="608.7" y="538" text-anchor="middle">95</text>
+<circle cx="672.2" cy="176.5" r="9" fill="#1d4ed8"/><rect x="666.2" y="322.6" width="12" height="12" stroke="white" stroke-width="2" fill="#b45309"/><text x="672.2" y="538" text-anchor="middle">100</text>
+<text x="380" y="581" text-anchor="middle">Windows microphone input volume</text></g></svg>

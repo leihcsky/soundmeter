@@ -273,7 +273,7 @@ describe('Capture warmup and DSP self-test', () => {
             assert.equal(meter.readDevelopmentUrlOffsetDb(), null, hostname);
             assert.equal(meter.readDevelopmentTestOffsetDb(), null, hostname);
             assert.equal(meter.applyDevelopmentTestOffsetDb(80), false, hostname);
-            assert.equal(meter.loadCalibrationOffsetDb(), 110, hostname);
+            assert.equal(meter.loadCalibrationOffsetDb(), 120, hostname);
             assert.equal(meter.runDspSelfTest(), null, hostname);
             assert.equal(meter.lastSelfTestResults, null, hostname);
         });
@@ -324,7 +324,7 @@ describe('Capture warmup and DSP self-test', () => {
 
     it('keeps genuine low-level audio after warmup', async () => {
         const { meter } = await startMeter();
-        feed(meter, sine(0.0008), 16);
+        feed(meter, sine(0.0008 / Math.sqrt(10)), 16);
         assert.equal(meter.warmupActive, false);
         assert.ok(meter.minValue > 0 && meter.minValue < 50);
         assert.ok(meter.getSessionLeqDb() > 0);
@@ -392,7 +392,7 @@ describe('Capture warmup and DSP self-test', () => {
         PAGES.forEach((rel) => {
             const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
             assert.match(html, /statusMicWarmup:/);
-            assert.match(html, /sound-meter\.js\?v=20261223acc3/);
+            assert.match(html, /sound-meter\.js\?v=5d1/);
         });
     });
 });

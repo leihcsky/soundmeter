@@ -191,17 +191,17 @@ function extract(html, regex) {
 }
 
 describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () => {
-    it('uses default offset 110 for new users and after Reset calibration', () => {
+    it('uses default offset 120 for new users and after Reset calibration', () => {
         const env = createEnv();
         const meter = loadMeter(env).SoundMeter;
-        assert.equal(meter.getDefaultCalibrationOffsetDb(), 110);
-        assert.equal(meter.loadCalibrationOffsetDb(), 110);
+        assert.equal(meter.getDefaultCalibrationOffsetDb(), 120);
+        assert.equal(meter.loadCalibrationOffsetDb(), 120);
         assert.equal(meter.calibrationSource, 'default');
         meter.saveCalibrationOffsetDb(97);
         assert.equal(meter.resetCalibrationOffsetDb(), true);
-        assert.equal(meter.calibrationOffsetDb, 110);
+        assert.equal(meter.calibrationOffsetDb, 120);
         assert.equal(env.store.soundmeter_calibration_offset_db, undefined);
-        assert.equal(meter.loadCalibrationOffsetDb(), 110);
+        assert.equal(meter.loadCalibrationOffsetDb(), 120);
     });
 
     it('keeps a saved user offset of 113 and does not subtract 3', () => {
@@ -234,10 +234,10 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.equal(env.store.soundmeter_calibration_version, '2');
     });
 
-    it('migrates unmarked legacy calibration to default 110 without shifting', () => {
+    it('migrates unmarked legacy calibration to default 120 without shifting', () => {
         const env = createEnv({ store: { soundmeter_calibration_offset_db: '86' } });
         const meter = loadMeter(env).SoundMeter;
-        assert.equal(meter.loadCalibrationOffsetDb(), 110);
+        assert.equal(meter.loadCalibrationOffsetDb(), 120);
         assert.equal(meter.calibrationNeedsRealign, true);
         const backup = JSON.parse(env.store.soundmeter_calibration_legacy_backup);
         assert.equal(backup.offsetDb, 86);
@@ -261,7 +261,7 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
             }
         });
         const loaded = loadMeter(env).SoundMeter;
-        assert.equal(loaded.loadCalibrationOffsetDb(), 110);
+        assert.equal(loaded.loadCalibrationOffsetDb(), 120);
         assert.equal(env.store.soundmeter_calibration_offset_db, '110abc');
     });
 
@@ -281,9 +281,9 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.equal(meter.isDiagnosticsRequested(), false);
     });
 
-    it('shows development URL offset as the active calibration source even when the value equals 110', () => {
+    it('shows development URL offset as the active calibration source even when the value equals 120', () => {
         const env = createEnv({
-            search: '?diag=1&offsetTest=110',
+            search: '?diag=1&offsetTest=120',
             store: {
                 soundmeter_calibration_offset_db: '97',
                 soundmeter_calibration_version: '3'
@@ -291,17 +291,17 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         });
         const meter = loadMeter(env, { diag: true }).SoundMeter;
         meter.calibrationOffsetDb = meter.loadCalibrationOffsetDb();
-        assert.equal(meter.calibrationOffsetDb, 110);
+        assert.equal(meter.calibrationOffsetDb, 120);
         assert.equal(meter.calibrationSource, 'development-url');
         assert.equal(env.store.soundmeter_calibration_offset_db, '97');
         meter.maybeInitDiagnostics();
         meter.renderDiagnostics();
         const text = env.elements.get('soundmeter-diag-body').textContent;
-        assert.match(text, /calibration offset: 110/);
-        assert.match(text, /default calibration offset: 110/);
+        assert.match(text, /calibration offset: 120/);
+        assert.match(text, /default calibration offset: 120/);
         assert.match(text, /calibration source: development-url/);
         assert.match(text, /test offset active: yes/);
-        assert.match(text, /test offset value: 110/);
+        assert.match(text, /test offset value: 120/);
     });
 
     it('restores stored calibration after development test parameters are removed', () => {
@@ -448,9 +448,9 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.equal(meter.dialogOpen, false);
     });
 
-    it('covers 16 language homepages with shared script, offset 110, dialog copy, and no native alerts', () => {
+    it('covers 16 language homepages with shared script, offset 120, dialog copy, and no native alerts', () => {
         const js = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');
-        assert.match(js, /defaultCalibrationOffsetDb: 110/);
+        assert.match(js, /DEFAULT_OFFSET_DB = 120/);
         assert.match(js, /parseCalibrationOffsetDb/);
         assert.match(js, /soundmeterConfirmDialog/);
         assert.match(js, /#soundmeterConfirmDialog\{position:fixed;inset:0;margin:auto;/);
@@ -458,15 +458,17 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.doesNotMatch(js, /params\.get\('cal'\)/);
         PAGES.forEach((page) => {
             const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
-            assert.match(html, /sound-meter\.js\?v=20261223acc3/);
-            assert.match(html, /: 110;/);
+            assert.match(html, /sound-meter\.js\?v=5d1/);
+            assert.match(html, /reference-alignment\.js\?v=5d1/);
+            const workflow = fs.readFileSync('js/reference-alignment.js','utf8');
+            assert.match(workflow, /defaultDb:digital \+ m.getDefaultCalibrationOffsetDb/);
             assert.doesNotMatch(html, /: 113;/);
             assert.match(html, /id="resetBtn"/);
             assert.match(html, /id="calibrationResetBtn"/);
             assert.match(html, /id="startBtn"/);
             assert.match(html, /id="avgValue"/);
-            assert.match(html, /await applied/);
-            assert.match(html, /parseCalibrationOffsetDb/);
+            assert.match(workflow, /await applied/);
+            assert.match(workflow, /parseCalibrationOffsetDb/);
             assert.doesNotMatch(html, /Math\.max\(60,\s*Math\.min\(200/);
             assert.doesNotMatch(html, /\balert\s*\(/);
             assert.doesNotMatch(html, /\bconfirm\s*\(/);
