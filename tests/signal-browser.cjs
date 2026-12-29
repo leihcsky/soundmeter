@@ -13,7 +13,7 @@ const path = require('node:path');
         page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()); });
         page.on('pageerror', e => errors.push(e.message));
         await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.fulfill({status:204}));
-        for (const url of ['microphone-test/','js/signal-ui.js?v=5b2','js/sound-meter.js?v=5b2','css/style.css','css/meter-ui.css?v=5b2','docs/phase-5/PRD.md','tests/signal-browser.cjs']) {
+        for (const url of ['microphone-test/','js/signal-ui.js?v=5b3','js/sound-meter.js?v=5b2','css/style.css','css/meter-ui.css?v=5b2','docs/phase-5/PRD.md','tests/signal-browser.cjs']) {
             const response = await page.request.get(base + url);
             assert.equal(response.status(), /^(docs|tests)/.test(url) ? 404 : 200, url);
         }
@@ -25,16 +25,35 @@ const path = require('node:path');
                 const m = SoundMeter;
                 let time = 0;
                 m.nowMs = () => time;
+                const ui = m.signalUI;
+                if (state==='J1-control') m.signalUI={showAssessment:true,render(){},updateExposure(){}};
                 m.isRunning = true;
                 m.beginNewStatisticalSession({measuring:true});
                 m.syncTransportUi();
-                m.getFrameDurationSec = () => .1;
+                const dt = state.startsWith('J1') ? .04 : .1;
+                m.getFrameDurationSec = () => dt;
                 function feed(db, count, clipped=false) {
                     const power = 10 ** ((db - 110) / 10);
                     m.analyzeFrame = () => ({ valid:true, displayDb:db, dbBeforeClamp:db,
                         unsmoothedDbA:db, rawDbFs:db-110, weightedPower:power, unweightedPower:power, clipped });
-                    for(let i=0;i<count;i++){time+=100; m.processAudioFrame();}
+                    for(let i=0;i<count;i++){time+=dt*1000; m.processAudioFrame();}
                 }
+                // Synthetic timelines using the reported proportions, not recordings.
+                if (state.startsWith('J1')) {
+                    const db = state==='J1-high' ? 96 : 50.7;
+                    feed(db-1,1);
+                    feed(db+.5,1);
+                    for(let i=0;i<4;i++){
+                        feed(db,300);
+                        time+=43.7;
+                    }
+                    feed(db,302);
+                    time+=41.1;
+                    m.renderSessionStatistics();
+                }
+                if (state==='J2') feed(-47.27,600);
+                if (state==='J3') { feed(48,406); feed(-10,490); }
+                if (state==='J4') feed(51.2,644);
                 if (state==='collecting') feed(48,10);
                 if (state==='highBurst') { feed(-10,50); feed(96,1); }
                 if (state==='high') { feed(-10,50); feed(96,50); }
@@ -52,6 +71,7 @@ const path = require('node:path');
                 if (state==='unavailable' || state==='recovered') feed(-10,50);
                 if (state==='recovered') feed(48,50);
                 if (state==='overload') feed(105,50,true);
+                m.signalUI=ui;
                 m.syncControlButtons();
                 document.querySelector('#qualityNotice').scrollIntoView({block:'center',behavior:'instant'});
             },state);
@@ -103,6 +123,63 @@ const path = require('node:path');
                     }
                 }
             }
+            await show('J1-control');
+            const summary = () => page.evaluate(()=>{
+                const m = SoundMeter;
+                const q = m.measurementQuality();
+                return [m.minValue,m.maxValue,m.getSessionLeqDb(),avgValue.textContent,q.exportable,q.canAlign,q.partial,q.gaps];
+            });
+            const baseline = await summary();
+            await show('J1');
+            const result = await summary();
+            assert.deepEqual(result,baseline);
+            assert.ok(await page.evaluate(()=>{
+                const q=SoundMeter.measurementQuality();
+                return Math.abs(q.total.displayCoverage-.9964)<.00005 &&
+                    Math.abs(q.gapSec-.1748)<1e-6 && Math.abs(q.total.missingSec-.2159)<1e-6;
+            }));
+            assert.deepEqual(result.slice(3),['50.7',true,true,true,4]);
+            assert.equal(await page.locator('#qualityNotice').getAttribute('data-state'),'stable');
+            assert.ok(await page.locator('#openCalibrationBtn').isVisible());
+            assert.ok(await page.locator('#signalHelp').isHidden());
+            assert.ok(await page.locator('#signalRestart').isHidden());
+            if (!lang) await shot('J1');
+            assert.ok(await page.evaluate(()=>{
+                const m=SoundMeter;
+                const before=m.calibrationSource;
+                m.calibrationSource='user-aligned';
+                m.renderSessionStatistics();
+                const aligned=qualityNotice.textContent.includes(m.translations.calibrationCustom);
+                m.calibrationSource=before;
+                m.renderSessionStatistics();
+                return aligned;
+            }));
+            await page.evaluate(()=>{SoundMeter.stopMeter();SoundMeter.fillReportFromSnapshot(SoundMeter.frozenSnapshot);});
+            assert.deepEqual(await summary(),result);
+            assert.ok(await page.locator('#exposureWarning').isHidden());
+            assert.ok(await page.evaluate(()=>reportIntegrity.textContent===SoundMeter.translations.reportIncomplete));
+            await show('J1-high');
+            assert.ok(await page.locator('#exposureWarning').isVisible());
+            assert.equal(await page.locator('#qualityNotice').getAttribute('data-state'),'stable');
+            await show('J2');
+            assert.ok(await page.evaluate(()=>SoundMeter.getSessionLeqDb()<0 && avgValue.textContent==='--' && !SoundMeter.measurementQuality().exportable));
+            await page.click('#signalHelp');
+            assert.doesNotMatch(await page.locator('#signalGuide').innerText(),/Windows 11/);
+            await page.keyboard.press('Escape');
+            await show('J3');
+            assert.ok(await page.evaluate(()=>{
+                const q=SoundMeter.measurementQuality();
+                return !q.filteringCandidate && !q.hadFilteringCandidate && !q.exportable &&
+                    Math.abs(q.total.displayCoverage-.4529)<.001;
+            }));
+            await page.click('#signalHelp');
+            assert.match(await page.locator('#signalGuide').innerText(),/Windows 11/);
+            assert.ok(await page.evaluate(()=>signalGuide.innerText.includes(SoundMeter.translations.signalUI.filter)));
+            if (!lang || lang==='cn' || lang==='ar') await shot('J3-'+(lang||'en'));
+            await page.keyboard.press('Escape');
+            await show('J4');
+            assert.equal(await page.locator('#qualityNotice').getAttribute('data-state'),'stable');
+            assert.equal(await page.locator('#avgValue').textContent(),'51.2');
             await show('collecting');
             assert.equal(await page.locator('#exposureWarning').isVisible(),false);
             await show('highBurst');

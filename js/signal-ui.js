@@ -1,11 +1,59 @@
 // Presentation only. All signal decisions belong to MeasurementQuality.
-function signalView(q, running, frozen, error) {
+// Product presentation policy only. These are not acoustic standards or
+// eligibility rules. Never mutate the quality object shared with the report.
+const SIGNAL_PRESENTATION = Object.freeze({
+    minCoverage: .99, maxMissingSec: .5, maxGapSec: .5, maxSingleGapSec: .1,
+    guideDigitalCoverage: .95, guideDisplayCoverage: .8, guideBelowSec: 5
+});
+
+function emptyRecord(value) {
+    return value != null && typeof value === 'object' && !Array.isArray(value) &&
+        Object.keys(value).length === 0;
+}
+
+function isMinorTimingGapOnly(q, statsIncomplete) {
+    const p = SIGNAL_PRESENTATION;
+    const t = q?.total;
+    if (!t || q.state !== 'stable' || q.partial !== true || statsIncomplete !== false ||
+        q.reason !== null || q.exportable !== true || q.hideExtrema !== false) return false;
+    const covered = n => Number.isFinite(n) && n >= p.minCoverage && n <= 1;
+    return covered(t.digitalCoverage) && covered(t.displayCoverage) &&
+        Number.isFinite(t.missingSec) && t.missingSec >= 0 && t.missingSec <= p.maxMissingSec &&
+        Number.isSafeInteger(q.gaps) && q.gaps > 0 &&
+        Number.isFinite(q.gapSec) && q.gapSec > 0 && q.gapSec <= p.maxGapSec &&
+        Number.isFinite(q.maxGap) && q.maxGap > 0 && q.maxGap <= p.maxSingleGapSec &&
+        q.maxGap <= q.gapSec &&
+        t.invalid === 0 && t.below === 0 && t.above === 0 && t.clipped === 0 &&
+        t.invalidSec === 0 && t.belowSec === 0 && t.aboveSec === 0 && t.clippedSec === 0 &&
+        q.everDegraded === false && q.interruption === null &&
+        emptyRecord(q.interruptions) && emptyRecord(q.invalidReasons) &&
+        q.overload === false && q.rawConflict === false && q.displayConflict === false &&
+        q.filteringCandidate === false && q.hadFilteringCandidate === false;
+}
+
+// Offer an optional check, never a detection claim. Persistent silence alone
+// gives no evidence of intermittent suppression.
+function offerFilterHelp(q) {
+    const t = q.total;
+    const p = SIGNAL_PRESENTATION;
+    if (!t || !['limited', 'unavailable'].includes(q.state) ||
+        q.overload || q.interruption || !emptyRecord(q.interruptions) ||
+        t.above !== 0 || t.clipped !== 0 || !(t.display > 0)) return false;
+    return q.filteringCandidate === true || q.hadFilteringCandidate === true ||
+        (Number.isFinite(t.digitalCoverage) && t.digitalCoverage >= p.guideDigitalCoverage &&
+         Number.isFinite(t.displayCoverage) && t.displayCoverage > 0 &&
+         t.displayCoverage < p.guideDisplayCoverage &&
+         Number.isFinite(t.belowSec) && t.belowSec >= p.guideBelowSec);
+}
+
+function signalView(q, running, frozen, error, statsIncomplete) {
     if (error) return 'device';
     if (!running && !frozen) return 'idle';
     if (q.overload && q.window.clipped) return 'overload';
     if (q.state === 'short') return 'short';
     if (q.state !== 'stable') return q.state;
     if (q.reason === 'conflict') return 'conflict';
+    if (isMinorTimingGapOnly(q, frozen ? frozen.statsIncomplete : statsIncomplete)) return 'stable';
     if (q.partial || q.reason) return q.everDegraded || q.interruption ? 'recovered' : 'partial';
     return 'stable';
 }
@@ -95,7 +143,7 @@ class SignalUI {
     render(q) {
         const m = this.meter;
         const snap = m.frozenSnapshot;
-        const view = signalView(q, m.isRunning, snap, this.error);
+        const view = signalView(q, m.isRunning, snap, this.error, m.statsIncomplete);
         const warning = !['idle', 'collecting', 'stable'].includes(view);
         const guide = warning && view !== 'short';
         const source = snap ? snap.calibrationStatus : m.calibrationStatusLabel();
@@ -106,11 +154,11 @@ class SignalUI {
             partial: m.qualityMessage(q)
         }[view] || this.copy[view];
         const text = [label, warning ? null : alignment].filter(Boolean).join(' · ');
-        const key = [view, text, m.isRunning, !!snap].join('|');
-        this.candidate = q.filteringCandidate && view !== 'overload';
+        const key = [view, text, m.isRunning, !!snap, q.partial].join('|');
+        this.filterHelp = !this.error && offerFilterHelp(q);
         if (key === this.key) return;
         this.key = key;
-        this.showAssessment = view === 'stable' || view === 'idle';
+        this.showAssessment = (view === 'stable' && !q.partial) || view === 'idle';
         this.updateExposure(m.lastValidDb);
         const restartFirst = view === 'recovered' && !q.exportable;
         this.row.toggleAttribute('data-restart-first', restartFirst);
@@ -150,11 +198,10 @@ class SignalUI {
         close.onclick = () => dialog.close();
         add('h2', t.help, 'font-weight:700;font-size:20px;margin-bottom:14px').id = 'signalGuideTitle';
         const paragraph = 'margin-bottom:12px';
-        if (this.candidate && !this.error) add('p', t.filter, paragraph + ';color:#92400e');
+        if (this.filterHelp) add('p', t.filter, paragraph + ';color:#92400e');
         add('p', t.device, paragraph);
         add('p', t.gain, paragraph);
-        if (!this.error) {
-            if (!this.candidate) add('p', t.filter, paragraph);
+        if (this.filterHelp) {
             add('h3', 'Windows 11', 'font-weight:700;margin-bottom:6px');
             add('p', t.restore, paragraph);
             add('p', t.path, 'padding:12px;background:#eff6ff;color:#1e3a8a;border-radius:10px;margin-bottom:14px');
