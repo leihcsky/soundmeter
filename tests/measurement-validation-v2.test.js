@@ -234,6 +234,7 @@ test('article keeps publication date and sitemap tracks editorial changes separa
     const changelog = read('changelog.html');
     const latest = changelog.match(/<h2 class="text-xl font-bold text-gray-900">(\d{4}-\d{2}-\d{2})<\/h2>/);
     assert.ok(latest, 'latest changelog date is missing');
+    assert.equal(latest[1], '2026-12-29');
     assert.match(changelog, /<h2 class="text-xl font-bold text-gray-900">2026-12-24<\/h2>/);
     assert.match(changelog, /<h2 class="text-xl font-bold text-gray-900">2026-12-22<\/h2>/);
 
@@ -242,7 +243,7 @@ test('article keeps publication date and sitemap tracks editorial changes separa
         'blog/', 'blog/microphone-input-volume-decibel-readings', 'blog/why-sound-meter-readings-differ']) {
         const entry = sitemap.match(new RegExp(`https://realtimesoundmeter\\.org/${loc}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`));
         assert.ok(entry, `sitemap lastmod missing for ${loc}`);
-        assert.equal(entry[1], ['methodology', 'changelog'].includes(loc) ? latest[1] : editorialDate, `${loc} lastmod`);
+        assert.equal(entry[1], loc === 'methodology' ? '2026-12-24' : loc === 'changelog' ? latest[1] : editorialDate, `${loc} lastmod`);
     }
     assert.doesNotMatch(sitemap, /2026-12-dsp-verification|measurement-validation-v2/);
 });
