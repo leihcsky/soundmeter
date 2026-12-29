@@ -458,15 +458,17 @@ describe('Phase 4B calibration, reset UI, URL safety, and language matrix', () =
         assert.doesNotMatch(js, /params\.get\('cal'\)/);
         PAGES.forEach((page) => {
             const html = fs.readFileSync(path.join(ROOT, page.file), 'utf8');
-            assert.match(html, /sound-meter\.js\?v=5b2/);
-            assert.match(html, /: 110;/);
+            assert.match(html, /sound-meter\.js\?v=5c1/);
+            assert.match(html, /reference-alignment\.js\?v=5c1/);
+            const workflow = fs.readFileSync('js/reference-alignment.js','utf8');
+            assert.match(workflow, /defaultDb:digital \+ m.getDefaultCalibrationOffsetDb/);
             assert.doesNotMatch(html, /: 113;/);
             assert.match(html, /id="resetBtn"/);
             assert.match(html, /id="calibrationResetBtn"/);
             assert.match(html, /id="startBtn"/);
             assert.match(html, /id="avgValue"/);
-            assert.match(html, /await applied/);
-            assert.match(html, /parseCalibrationOffsetDb/);
+            assert.match(workflow, /await applied/);
+            assert.match(workflow, /parseCalibrationOffsetDb/);
             assert.doesNotMatch(html, /Math\.max\(60,\s*Math\.min\(200/);
             assert.doesNotMatch(html, /\balert\s*\(/);
             assert.doesNotMatch(html, /\bconfirm\s*\(/);

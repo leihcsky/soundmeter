@@ -244,6 +244,7 @@ const SoundMeter = {
     calibrationSource: 'default',
     dialogOpen: false,
     dialogReturnFocus: null,
+    calibrationInputKey: 'soundmeter_reference_input',
     calibrationStorageKey: 'soundmeter_calibration_offset_db',
     calibrationVersionKey: 'soundmeter_calibration_version',
     calibrationBackupKey: 'soundmeter_calibration_legacy_backup',
@@ -440,6 +441,7 @@ const SoundMeter = {
             this.silentGain = owned.silentGain;
             this.timeDomainData = new Float32Array(this.levelAnalyser.fftSize);
 
+            this.roundInput = this.calibrationInput();
             this.calibrationOffsetDb = this.loadCalibrationOffsetDb();
             this.precomputeAWeighting();
             this.snapshotTrackSettings();
@@ -502,6 +504,7 @@ const SoundMeter = {
         this.warmupActive = false;
         this.stopDurationTicker();
         this.sessionEndedAtMs = Date.now();
+        this.liveBinding = null;
         this.sessionWallEndedAt = this.nowMs();
         this.snapshotCaptureDiagnostics();
         this.freezeSessionSnapshot();
@@ -659,6 +662,7 @@ const SoundMeter = {
         const aPower = this.getUnsmoothedAWeightedPower(frame);
         const unweighted = frame && frame.unweightedPower;
         if (!(dtSec > 0) || !(aPower > 0) || !(unweighted > 0)) return;
+        if (this.referenceUI?.sample) this.referenceUI.sample.add(aPower, dtSec, this.lastAudioCallbackAt);
         this.sessionSumAPowerTime += aPower * dtSec;
         this.sessionSumUnweightedPowerTime += unweighted * dtSec;
         this.validTimeSec += dtSec;
@@ -786,7 +790,7 @@ const SoundMeter = {
         if (this.calibrationLegacyUnversioned) {
             return this.t('calibrationLegacy', 'Saved legacy alignment') + ' (' + offset + ' dB)';
         }
-        return this.t('calibrationCustom', 'Aligned') + ' (' + offset + ' dB)';
+        return this.t('calibrationCustom', 'Reference aligned') + ' (' + Number(offset.toFixed(2)) + ' dB)';
     },
 
     freezeSessionSnapshot: function() {
@@ -894,6 +898,7 @@ const SoundMeter = {
         const update = (el, value) => {
             if (el && el.textContent !== value) el.textContent = value;
         };
+        if (this.referenceUI) this.referenceUI.tick(q);
         if (this.signalUI) this.signalUI.render(q);
         else update(note, message);
         update(minEl, q.hideExtrema || minValue == null ? '--' : displayStatistic(minValue));
@@ -1109,6 +1114,54 @@ const SoundMeter = {
         }
     },
 
+    calibrationInput: function() {
+        try {
+            const id = this.getActiveTrack()?.getSettings?.().deviceId;
+            return typeof id === 'string' && !['default', 'communications'].includes(id) ? id : '';
+        } catch (_) { return ''; }
+    },
+
+    resolveAlignment: function(offset, binding) {
+        const input = this.calibrationInput();
+        // Legacy v2/v3 offsets have no binding. Remember the first known input
+        // in memory only, without rewriting the user's stored configuration.
+        if (!binding && input && !this.legacyInput) this.legacyInput = input;
+        const expected = binding ? binding.input : this.legacyInput;
+        const mismatch = this.getActiveTrack() && expected && expected !== input;
+        const unverified = binding && !expected && binding !== this.liveBinding;
+        if (mismatch || unverified || (binding && binding.offset !== offset)) {
+            this.calibrationNeedsRealign = true;
+            this.calibrationSource = 'default';
+            return this.defaultCalibrationOffsetDb;
+        }
+        this.calibrationSource = 'user-aligned';
+        return offset;
+    },
+
+    storeAlignment: function(offset) {
+        const binding = offset == null ? null : {input:this.calibrationInput(), offset};
+        this.liveBinding = binding;
+        this.legacyInput = '';
+        const changes = [[this.calibrationInputKey, binding && JSON.stringify(binding)],
+            [this.calibrationVersionKey, binding && String(this.calibrationStorageVersion)],
+            [this.calibrationStorageKey, binding && String(offset)]];
+        const undo = [];
+        const write = (key, value) => value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
+        try {
+            for (const [key, value] of changes) {
+                const old = localStorage.getItem(key);
+                write(key, value);
+                undo.push([key, old]);
+            }
+            this.memoryAlignment = undefined;
+        } catch (_) {
+            for (const entry of undo.reverse()) {
+                try { write(...entry); } catch (_) {}
+            }
+            this.memoryAlignment = binding;
+        }
+    },
+
     loadCalibrationOffsetDb: function() {
         this.calibrationLegacyUnversioned = false;
         this.calibrationNeedsRealign = false;
@@ -1124,6 +1177,11 @@ const SoundMeter = {
             this.calibrationSource = 'development-url';
             return urlOffset;
         }
+        if (this.memoryAlignment !== undefined) {
+            if (this.memoryAlignment) return this.resolveAlignment(this.memoryAlignment.offset, this.memoryAlignment);
+            this.calibrationSource = 'default';
+            return this.defaultCalibrationOffsetDb;
+        }
         try {
             // ?cal= must never write or override official calibration storage.
             const stored = localStorage.getItem(this.calibrationStorageKey);
@@ -1132,8 +1190,13 @@ const SoundMeter = {
                 const version = this.readStoredCalibrationVersion();
                 if (n != null && this.isAcceptedCalibrationVersion(version)) {
                     this.persistCalibrationRealignFlag(false);
-                    this.calibrationSource = 'user-aligned';
-                    return n;
+                    const raw = localStorage.getItem(this.calibrationInputKey);
+                    let binding = null;
+                    if (raw) {
+                        try { binding = JSON.parse(raw) || {}; } catch (_) { binding = {}; }
+                        if (this.liveBinding && JSON.stringify(this.liveBinding) === raw) binding = this.liveBinding;
+                    }
+                    return this.resolveAlignment(n, binding);
                 }
                 if (n != null && !this.isAcceptedCalibrationVersion(version)) {
                     // Old A-weighting-era offsets are backed up, not reused or shifted.
@@ -1151,6 +1214,12 @@ const SoundMeter = {
                 return this.defaultCalibrationOffsetDb;
             }
         } catch (_) {
+            if (this.liveBinding) return this.resolveAlignment(this.liveBinding.offset, this.liveBinding);
+            if (this.calibrationSource === 'user-aligned' && this.getActiveTrack()) {
+                this.calibrationNeedsRealign = true;
+                this.calibrationSource = 'default';
+                return this.defaultCalibrationOffsetDb;
+            }
             if (this.parseCalibrationOffsetDb(this.calibrationOffsetDb) != null) return this.calibrationOffsetDb;
         }
         this.calibrationSource = 'default';
@@ -1162,10 +1231,7 @@ const SoundMeter = {
         this.calibrationLegacyUnversioned = false;
         this.testCalibrationOffsetDb = null;
         this.calibrationSource = 'user-aligned';
-        try {
-            localStorage.setItem(this.calibrationStorageKey, String(offsetDb));
-            localStorage.setItem(this.calibrationVersionKey, String(this.calibrationStorageVersion));
-        } catch (_) {}
+        this.storeAlignment(offsetDb);
         this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
         else if (!this.frozenSnapshot) this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
@@ -1177,10 +1243,7 @@ const SoundMeter = {
         this.calibrationLegacyUnversioned = false;
         this.testCalibrationOffsetDb = null;
         this.calibrationSource = 'default';
-        try {
-            localStorage.removeItem(this.calibrationStorageKey);
-            localStorage.removeItem(this.calibrationVersionKey);
-        } catch (_) {}
+        this.storeAlignment(null);
         this.persistCalibrationRealignFlag(false);
         if (this.isRunning) this.restartRoundKeepingCapture();
         else if (!this.frozenSnapshot) this.sessionCalibrationOffsetDb = this.calibrationOffsetDb;
@@ -1201,7 +1264,8 @@ const SoundMeter = {
         if (offsetDb == null) return false;
         const round = this.roundId;
         const sid = this.sessionId;
-        const allowed = () => round === this.roundId && this.isCurrentSession(sid) && (!this.isRunning && !this.frozenSnapshot
+        const input = this.calibrationInput();
+        const allowed = () => input === this.calibrationInput() && round === this.roundId && this.isCurrentSession(sid) && (!this.isRunning && !this.frozenSnapshot
             || this.measurementQuality().canAlign);
         if (!allowed()) {
             this.showToast(this.t('reportIncomplete', 'Incomplete signal'));
@@ -1820,6 +1884,13 @@ const SoundMeter = {
     },
 
     processAudioFrame: function(event) {
+        // Never integrate a newly identified input into the previous round.
+        if (this.isRunning && this.roundInput != null && this.calibrationInput() !== this.roundInput) {
+            this.handleCaptureInterruption('track_ended');
+            this.stopMeter();
+            if (this.signalUI) this.signalUI.failure(this.translations.errorTrackEnded);
+            return;
+        }
         this.lastAudioCallbackAt = this.nowMs();
         this.pendingTimeDomain = null;
         const block = this.readMeasurementBlock(event);

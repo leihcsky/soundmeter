@@ -356,10 +356,12 @@ describe('Phase 4A default calibration, compatibility, and disconnect display', 
         PAGES.forEach((rel) => {
             const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
             assert.match(html, /calibrationNeedsRealign:/);
-            assert.match(html, /getDefaultCalibrationOffsetDb\(\)/);
+            assert.match(html, /reference-alignment\.js\?v=5c1/);
+            const workflow = fs.readFileSync('js/reference-alignment.js','utf8');
+            assert.match(workflow, /getDefaultCalibrationOffsetDb\(\)/);
             assert.doesNotMatch(html, /calibrationOffsetDb = 80/);
             assert.doesNotMatch(html, /: 80;/);
-            assert.match(html, /: 110;/);
+            assert.match(workflow, /defaultDb:digital \+ m.getDefaultCalibrationOffsetDb/);
             assert.doesNotMatch(html, /Safe for all exposure times|Unlimited exposure|Safe for all day exposure/);
         });
         const js = fs.readFileSync(path.join(ROOT, 'js', 'sound-meter.js'), 'utf8');

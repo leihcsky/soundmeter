@@ -50,7 +50,9 @@ test('all locales include troubleshooting, one status and the same scripts', () 
         assert.ok(Object.values(copy).every(value=>value.trim()));
         assert.equal(html.split('id="qualityNotice"').length,2);
         assert.match(html,/signal-ui\.js\?v=5b3/);
-        assert.match(html,/const closeCalibrationModal =/);
+        assert.match(html, /reference-alignment\.js\?v=5c1/);
+        const workflow = fs.readFileSync('js/reference-alignment.js','utf8');
+        assert.match(workflow,/const closeCalibrationModal =/);
     }
 });
 
@@ -79,7 +81,7 @@ test('localized entry names match the note, migration notice and button', () => 
         const entry = html.match(/id="openCalibrationBtn"[^>]*>([^<]+)/)[1];
         assert.ok(html.match(/calibrationNeedsRealign: .*/)[0].includes(entry),lang);
         assert.ok(html.match(/<strong>.*≈ 30.*/)[0].includes(entry),lang);
-        assert.match(html,/meter-ui\.css\?v=5b2/);
+        assert.match(html,/meter-ui\.css\?v=5c1/);
         assert.equal(html.split('meter-mobile-nav').length,3);
         assert.equal(html.split('meter-desktop-nav').length,2);
     }
