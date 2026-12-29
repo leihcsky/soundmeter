@@ -1,0 +1,17 @@
+/* Keep the complete localized primary menu together at tablet widths. */
+.meter-desktop-nav { display: none; }
+@media (min-width: 80rem) {
+    .meter-desktop-nav { display: flex; }
+    .meter-mobile-nav { display: none; }
+}
+
+#signalCheck, #signalRestart { color: #475569; font-weight: 500; }
+#signalHelp, #signalRestart { overflow-wrap: anywhere; }
+[data-restart-first] #signalHelp { color: #475569; font-weight: 500; }
+[data-restart-first] #signalRestart, #signalHelp {
+    color: #1d4ed8;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+[data-restart-first] #signalHelp:not(:hover) { text-decoration: none; }

@@ -315,7 +315,7 @@ const SoundMeter = {
         this.maybeInitDiagnostics();
         this.maybeInitSelfTest();
         if (this.calibrationNeedsRealign) {
-            this.showNotice(this.t('calibrationNeedsRealign', 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.'));
+            this.showNotice(this.t('calibrationNeedsRealign', 'A previous alignment is no longer valid. Using the default estimate. Select Improve accuracy to realign.'));
         }
     },
 
@@ -590,7 +590,7 @@ const SoundMeter = {
         this.syncControlButtons();
     },
 
-    requestResetMeasurement: async function() {
+    requestResetMeasurement: async function(trigger) {
         if (this.isStarting || this.dialogOpen) return false;
         const canReset = (this.isRunning && this.sessionHasMeasurementData()) ||
             (!this.isRunning && this.hasClearableSession());
@@ -603,7 +603,7 @@ const SoundMeter = {
             confirmLabel: this.t('resetMeasurementsConfirm', 'Reset measurements'),
             cancelLabel: this.t('dialogCancel', 'Cancel'),
             fallbackMessage: this.t('resetMeasurementsBody', 'This will clear your current readings, statistics, and measurement history for this session. Your calibration settings will stay unchanged.'),
-            trigger: document.getElementById('resetBtn')
+            trigger: trigger || document.getElementById('resetBtn')
         });
         if (!confirmed || round !== this.roundId || !this.isCurrentSession(sid)) return false;
         return this.resetMeasurement();
@@ -1904,7 +1904,7 @@ const SoundMeter = {
             }
         }
         this.updateStatistics(frame.displayDb, frame);
-        if (this.quality.state === 'unavailable' && this.quality.clipRun + EPS_SEC < QUALITY.overloadFor) {
+        if (frame.displayDb < 70 && this.quality.state === 'unavailable' && this.quality.clipRun + EPS_SEC < QUALITY.overloadFor) {
             this.showDisconnectedDisplay(this.t('reportIncomplete', 'Incomplete signal'));
             const current = document.getElementById('decibelValue');
             if (current) current.textContent = frame.displayDb.toFixed(1);
@@ -1956,6 +1956,7 @@ const SoundMeter = {
             decibelValue.classList.remove('text-green-600', 'text-blue-600', 'text-yellow-600', 'text-orange-600', 'text-red-600');
             decibelValue.classList.add('text-gray-400');
         }
+        if (this.signalUI) this.signalUI.updateExposure(null);
         if (statusText && message) statusText.textContent = message;
         if (exposureWarning) {
             exposureWarning.className = 'mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl';
@@ -2068,6 +2069,13 @@ const SoundMeter = {
             valueColorClass = 'text-red-600';
         }
         
+        if (this.signalUI && !this.signalUI.showAssessment) {
+            status = db < 70 ? this.signalUI.copy.current : this.signalUI.copy.current + ' · ' + status;
+            if (db < 70 && this.signalUI.note.dataset.state === 'collecting') {
+                valueColorClass = 'text-blue-600';
+                gradientClass = 'gradient-moderate';
+            }
+        }
         decibelValue.textContent = db.toFixed(1);
         
         // Remove old color classes and add new one
@@ -2099,6 +2107,7 @@ const SoundMeter = {
             }
         }
         
+        if (this.signalUI) this.signalUI.updateExposure(db);
         if (statusIcon) statusIcon.querySelector('.absolute').className = `absolute inset-0 rounded-full ${gradientClass} flex items-center justify-center`;
         if (pulseRing) pulseRing.className = `absolute inset-0 rounded-full ${gradientClass} pulse-ring`;
         if (levelBar) {
@@ -2816,9 +2825,9 @@ const SoundMeter = {
                 }
                 const restore = this.dialogReturnFocus;
                 this.dialogReturnFocus = null;
-                if (restore && typeof restore.focus === 'function') {
-                    try { restore.focus(); } catch (_) {}
-                }
+                const target = [restore, document.getElementById('resetBtn'), document.getElementById('startBtn')]
+                    .find(el => el && !el.disabled && !el.hidden && (!el.getClientRects || el.getClientRects().length));
+                if (target && typeof target.focus === 'function') target.focus();
             };
             const finish = (ok) => {
                 if (settled) return;

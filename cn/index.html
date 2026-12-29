@@ -71,6 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5b2" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -187,7 +188,7 @@
                 </div>
 
                 <!-- Navigation -->
-                <nav aria-label="Primary" class="hidden md:flex items-center space-x-8">
+                <nav aria-label="Primary" class="meter-desktop-nav items-center space-x-8">
                     <a href="/cn/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         首页
@@ -291,7 +292,7 @@
                     </div>
                 </nav>
                 <!-- Mobile Menu Button -->
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 meter-mobile-nav">
                     <!-- Mobile Language Switcher -->
                     <div class="relative inline-block text-left">
                         <button id="mobileLangBtn" type="button" aria-label="选择语言" aria-haspopup="menu" aria-controls="mobileLangDropdown" aria-expanded="false" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm p-3 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
@@ -331,7 +332,7 @@
     </header>
 
     <!-- Mobile Menu (Hidden by default) -->
-    <div id="mobile-menu" role="navigation" aria-label="Mobile" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+    <div id="mobile-menu" role="navigation" aria-label="Mobile" class="hidden meter-mobile-nav bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
         <div class="px-2 pt-2 pb-3 space-y-1">
             <a href="/cn/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">首页</a>
             <details class="group mobile-nav-hearing">
@@ -432,7 +433,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">使用技巧：</strong> 为了获得准确的环境分析结果，建议持续测量至少 30-60 秒，以平滑突发噪音的影响。</p>
                             </div>
                             <p class="text-xs text-gray-600 italic">
-                                <strong>注：</strong> 读数为基于设备麦克风的参考估计，采用 A 计权、LAeq 和默认经验对齐。设备灵敏度会造成测量差异；若基线不合理，可使用“对齐读数”。安静房间 ≈ 30–40 dB，正常交谈 ≈ 60 dB，繁忙交通 ≈ 80 dB。
+                                <strong>注：</strong> 读数为基于设备麦克风的参考估计，采用 A 计权、LAeq 和默认经验对齐。设备灵敏度会造成测量差异；若基线不合理，可使用“提高准确性”。安静房间 ≈ 30–40 dB，正常交谈 ≈ 60 dB，繁忙交通 ≈ 80 dB。
                             </p>
                         </div>
                     </div>
@@ -1413,8 +1414,8 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5b1"></script>
-    <script src="../js/sound-meter.js?v=5b1"></script>
+    <script src="../js/signal-ui.js?v=5b2"></script>
+    <script src="../js/sound-meter.js?v=5b2"></script>
     <script src="../js/visualizer.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1472,10 +1473,11 @@
                 statusMicWarmup: '正在初始化麦克风…',
                 calibrationDefault: '默认',
                 calibrationCustom: '已对齐',
-                calibrationNeedsRealign: '旧版对齐已失效，当前使用默认估算。请重新对齐读数。',
+                calibrationNeedsRealign: '旧版对齐已失效，当前使用默认估算。请选择“提高准确性”重新对齐。',
                 calibrationNeedsRealignShort: '默认 — 建议重新对齐',
                 calibrationLegacy: '已保存的旧版对齐',
                 signalUI: {
+                    current: "当前读数",
                     mic: "麦克风测试",
                     collecting: "正在检查信号…",
                     stable: "信号稳定",

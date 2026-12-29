@@ -71,6 +71,7 @@
     
     <!-- Tailwind CSS (Optimized) -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5b2" rel="stylesheet">
     
     <style>
         @keyframes pulse-ring {
@@ -185,7 +186,7 @@
                 </div>
 
                 <!-- Navigation -->
-                <nav aria-label="Primary" class="hidden md:flex items-center space-x-8">
+                <nav aria-label="Primary" class="meter-desktop-nav items-center space-x-8">
                     <a href="/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap" aria-current="page">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         Home
@@ -292,7 +293,7 @@
                 </nav>
 
                 <!-- Mobile Menu Button -->
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 meter-mobile-nav">
                     
                     <!-- Mobile Language Switcher -->
                     <div class="relative inline-block text-left">
@@ -334,7 +335,7 @@
     </header>
 
     <!-- Mobile Menu (Hidden by default) -->
-    <div id="mobile-menu" role="navigation" aria-label="Mobile" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+    <div id="mobile-menu" role="navigation" aria-label="Mobile" class="hidden meter-mobile-nav bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
         <div class="px-2 pt-2 pb-3 space-y-1">
             <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">
                 <svg class="w-5 h-5 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -448,7 +449,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">Pro Tip:</strong> For accurate environmental analysis, measure for at least 30-60 seconds to smooth out sudden noises.</p>
                             </div>
                             <p class="text-xs text-gray-600 italic">
-                                <strong>Note:</strong> Reference-only estimate from the device microphone, using A-weighting, LAeq, and a default empirical alignment. Device sensitivity can shift readings. Use Align reading if the baseline looks off. Quiet room ≈ 30–40 dB, conversation ≈ 60 dB, traffic ≈ 80 dB.
+                                <strong>Note:</strong> Reference-only estimate from the device microphone, using A-weighting, LAeq, and a default empirical alignment. Device sensitivity can shift readings. Select Improve accuracy if your readings seem consistently too high or too low. Quiet room ≈ 30–40 dB, conversation ≈ 60 dB, traffic ≈ 80 dB.
                             </p>
                         </div>
                     </div>
@@ -1564,8 +1565,8 @@
     <!-- JavaScript -->
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/signal-ui.js?v=5b1"></script>
-    <script src="js/sound-meter.js?v=5b1"></script>
+    <script src="js/signal-ui.js?v=5b2"></script>
+    <script src="js/sound-meter.js?v=5b2"></script>
     <script src="js/visualizer.js"></script>
     <script src="js/merryloop-promo.js"></script>
     <script>
@@ -1803,10 +1804,11 @@
                 statusMicWarmup: 'Initializing microphone…',
                 calibrationDefault: 'Default',
                 calibrationCustom: 'Aligned',
-                calibrationNeedsRealign: 'A previous alignment is no longer valid. Using the default estimate. Please Align reading again.',
+                calibrationNeedsRealign: 'A previous alignment is no longer valid. Using the default estimate. Select “Improve accuracy” to realign.',
                 calibrationNeedsRealignShort: 'Default — realign recommended',
                 calibrationLegacy: 'Saved legacy alignment',
                 signalUI: {
+                    current: "Current reading",
                     mic: "Microphone Test",
                     collecting: "Checking signal…",
                     stable: "Signal stable",

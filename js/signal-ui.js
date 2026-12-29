@@ -21,13 +21,24 @@ class SignalUI {
         this.exposure = document.getElementById('exposureWarning');
         this.exposure.before(row);
         const modal = document.getElementById('calibrationModal');
+        modal.addEventListener('keydown', event => {
+            if (meter.dialogOpen || event.key !== 'Tab') return;
+            const controls = Array.from(modal.querySelectorAll('button, input, a[href], [tabindex]'))
+                .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (first && document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            }
+        });
         // Keep the existing alignment flow and restore focus for every close path.
         new MutationObserver(([change]) => {
             if (change.oldValue === modal.className) return;
             if (!modal.classList.contains('hidden')) {
                 document.getElementById('calibrationCloseBtn').focus();
             } else if (!meter.dialogOpen) {
-                (this.align.hidden ? document.getElementById('startBtn') : this.align).focus();
+                (this.align.disabled || !this.align.getClientRects().length ? document.getElementById('startBtn') : this.align).focus();
             }
         }).observe(modal, {attributes:true, attributeFilter:['class'], attributeOldValue:true});
         this.align = document.getElementById('openCalibrationBtn');
@@ -56,7 +67,7 @@ class SignalUI {
         });
         this.restart = button('signalRestart', t.restart, async () => {
             const running = meter.isRunning;
-            if (!await meter.requestResetMeasurement()) return;
+            if (!await meter.requestResetMeasurement(this.restart)) return;
             if (!running && !meter.isRunning && !meter.isStarting) await meter.toggleMeter();
             document.getElementById('startBtn').focus();
         });
@@ -65,6 +76,20 @@ class SignalUI {
     failure(message) {
         this.error = message;
         this.render(this.meter.measurementQuality());
+    }
+
+    updateExposure(db) {
+        // A live caution describes only the current block. Stop uses the frozen
+        // quality decision, never the last live warning from an incomplete run.
+        const liveCaution = this.meter.isRunning && !this.error && db >= 70;
+        const hidden = !this.showAssessment && !liveCaution;
+        if (this.exposure.hidden !== hidden) this.exposure.hidden = hidden;
+        if (liveCaution && !this.showAssessment) {
+            const title = this.exposure.querySelector('strong');
+            if (!title.textContent.startsWith(this.copy.current)) {
+                title.textContent = this.copy.current + ' · ' + title.textContent;
+            }
+        }
     }
 
     render(q) {
@@ -85,9 +110,15 @@ class SignalUI {
         this.candidate = q.filteringCandidate && view !== 'overload';
         if (key === this.key) return;
         this.key = key;
-        // The meter already names a disconnected or overloaded input above the
-        // reading. Do not repeat that message in the exposure panel as well.
-        this.exposure.hidden = ['overload', 'unavailable', 'device'].includes(view);
+        this.showAssessment = view === 'stable' || view === 'idle';
+        this.updateExposure(m.lastValidDb);
+        const restartFirst = view === 'recovered' && !q.exportable;
+        this.row.toggleAttribute('data-restart-first', restartFirst);
+        if (restartFirst && this.row.firstElementChild.nextElementSibling !== this.restart) {
+            this.row.insertBefore(this.restart, this.help);
+        } else if (!restartFirst && this.restart.nextElementSibling !== this.align) {
+            this.row.insertBefore(this.restart, this.align);
+        }
         this.note.dataset.state = view;
         this.row.style.background = warning ? '#fffbeb' : '#f1f5f9';
         this.note.style.color = warning ? '#92400e' : '#334155';

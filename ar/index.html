@@ -71,6 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5b2" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -184,7 +185,7 @@
                 </div>
 
                 <!-- Navigation -->
-                <nav class="hidden md:flex items-center space-x-8 space-x-reverse">
+                <nav class="meter-desktop-nav items-center space-x-8 space-x-reverse">
                     <a href="/ar/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         الرئيسية
@@ -289,7 +290,7 @@
                 </nav>
 
                 <!-- Mobile Menu Button -->
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 meter-mobile-nav">
                     <!-- Mobile Language Switcher -->
                     <div class="relative inline-block text-left">
                         <button id="mobileLangBtn" type="button" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm p-2 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
@@ -330,7 +331,7 @@
     </header>
 
     <!-- Mobile Menu (Hidden by default) -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+    <div id="mobile-menu" class="hidden meter-mobile-nav bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
         <div class="px-2 pt-2 pb-3 space-y-1">
             <a href="/ar/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">الرئيسية</a>
             <details class="group mobile-nav-hearing">
@@ -431,7 +432,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">نصيحة:</strong> للحصول على تحليل بيئي دقيق، قم بالقياس لمدة 30-60 ثانية على الأقل لتخفيف الضوضاء المفاجئة.</p>
                             </div>
                             <p class="text-xs text-gray-400 italic">
-                                <strong>ملاحظة:</strong> قراءة تقديرية مرجعية. تختلف الميكروفونات؛ إذا بدا المستوى الأساسي غير منطقي، استخدم «محاذاة القراءة». غرفة هادئة ≈ 30–40 ديسيبل، محادثة ≈ 60 ديسيبل، حركة المرور ≈ 80 ديسيبل.
+                                <strong>ملاحظة:</strong> قراءة تقديرية مرجعية. تختلف الميكروفونات؛ إذا بدا المستوى الأساسي غير منطقي، استخدم «تحسين الدقة». غرفة هادئة ≈ 30–40 ديسيبل، محادثة ≈ 60 ديسيبل، حركة المرور ≈ 80 ديسيبل.
                             </p>
                         </div>
                     </div>
@@ -1430,8 +1431,8 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5b1"></script>
-    <script src="../js/sound-meter.js?v=5b1"></script>
+    <script src="../js/signal-ui.js?v=5b2"></script>
+    <script src="../js/sound-meter.js?v=5b2"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1504,10 +1505,11 @@
                 statusMicWarmup: 'جارٍ تهيئة الميكروفون…',
                 calibrationDefault: 'افتراضي',
                 calibrationCustom: 'تمت المحاذاة',
-                calibrationNeedsRealign: 'المحاذاة السابقة لم تعد صالحة. تُستخدم القيمة التقديرية الافتراضية. يرجى محاذاة القراءة مرة أخرى.',
+                calibrationNeedsRealign: 'المحاذاة السابقة لم تعد صالحة. تُستخدم القيمة التقديرية الافتراضية. اختر «تحسين الدقة» لإعادة المعايرة.',
                 calibrationNeedsRealignShort: 'افتراضي — يُنصح بإعادة المحاذاة',
                 calibrationLegacy: 'محاذاة قديمة محفوظة',
                 signalUI: {
+                    current: "القراءة الحالية",
                     mic: "اختبار الميكروفون",
                     collecting: "جارٍ فحص الإشارة…",
                     stable: "الإشارة مستقرة",

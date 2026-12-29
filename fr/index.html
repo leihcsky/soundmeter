@@ -71,6 +71,7 @@
     
     <!-- Tailwind CSS -->
     <link href="/css/style.css?v=20261222p4b4" rel="stylesheet">
+    <link href="/css/meter-ui.css?v=5b2" rel="stylesheet">
     <!-- html2canvas for Screenshot Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -183,7 +184,7 @@
                     </a>
                 </div>
                 <!-- Navigation -->
-                <nav class="hidden md:flex items-center space-x-8">
+                <nav class="meter-desktop-nav items-center space-x-8">
                     <a href="/fr/" class="text-blue-600 bg-blue-50 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-2" aria-current="page">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         Accueil
@@ -288,7 +289,7 @@
                     </div>
                 </nav>
                 <!-- Mobile Menu Button -->
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 meter-mobile-nav">
                     <!-- Mobile Language Switcher -->
                     <div class="relative inline-block text-left">
                         <button id="mobileLangBtn" type="button" class="inline-flex items-center justify-center rounded-full border border-gray-200 shadow-sm p-2 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
@@ -328,7 +329,7 @@
     </header>
 
     <!-- Mobile Menu (Hidden by default) -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
+    <div id="mobile-menu" class="hidden meter-mobile-nav bg-white border-t border-gray-100 absolute w-full shadow-lg z-50">
         <div class="px-2 pt-2 pb-3 space-y-1">
             <a href="/fr/" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50">Accueil</a>
             <details class="group mobile-nav-hearing">
@@ -429,7 +430,7 @@
                                 <p class="leading-relaxed"><strong class="text-blue-700">Conseil Pro :</strong> Pour une analyse précise, mesurez pendant au moins 30 à 60 secondes pour lisser les bruits soudains.</p>
                             </div>
                             <p class="text-xs text-gray-400 italic">
-                                <strong>Note :</strong> Estimation de référence. Les microphones varient ; si la valeur de base semble étrange, utilisez « Ajuster la mesure ». Pièce calme ≈ 30–40 dB, conversation ≈ 60 dB, trafic ≈ 80 dB.
+                                <strong>Note :</strong> Estimation de référence. Les microphones varient ; si la valeur de base semble étrange, utilisez « Améliorer la précision ». Pièce calme ≈ 30–40 dB, conversation ≈ 60 dB, trafic ≈ 80 dB.
                             </p>
                         </div>
                     </div>
@@ -1486,8 +1487,8 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/signal-ui.js?v=5b1"></script>
-    <script src="../js/sound-meter.js?v=5b1"></script>
+    <script src="../js/signal-ui.js?v=5b2"></script>
+    <script src="../js/sound-meter.js?v=5b2"></script>
     <script src="../js/visualizer.js"></script>
     <script src="../js/merryloop-promo.js"></script>
         <script>
@@ -1560,10 +1561,11 @@
                 statusMicWarmup: 'Initialisation du microphone…',
                 calibrationDefault: 'Par défaut',
                 calibrationCustom: 'Aligné',
-                calibrationNeedsRealign: 'Un ancien ajustement n’est plus valide. L’estimation par défaut est utilisée. Veuillez réaligner la mesure.',
+                calibrationNeedsRealign: 'Un ancien ajustement n’est plus valide. L’estimation par défaut est utilisée. Sélectionnez « Améliorer la précision » pour refaire le réglage.',
                 calibrationNeedsRealignShort: 'Défaut — réalignement recommandé',
                 calibrationLegacy: 'Alignement ancien enregistré',
                 signalUI: {
+                    current: "Mesure instantanée",
                     mic: "Test du micro",
                     collecting: "Vérification du signal…",
                     stable: "Signal stable",
