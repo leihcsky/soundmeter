@@ -106,7 +106,8 @@ test('unknown input cannot silently transfer to another capture', () => {
     const next = setup(storage);
     next.switchTo('default');
     assert.equal(next.m.loadCalibrationOffsetDb(),110);
-    assert.ok(next.m.calibrationNeedsRealign);
+    assert.equal(storage.size,0);
+    assert.equal(next.m.calibrationSource,'default');
 });
 
 test('unbound legacy settings remain unmodified across a known input switch', () => {
@@ -170,4 +171,80 @@ test('restoring defaults after Stop never changes frozen alignment or average', 
     assert.equal(m.frozenSnapshot.calibrationOffsetDb,117.5);
     assert.equal(m.frozenSnapshot.leqDb,65.1);
     assert.equal(m.loadCalibrationOffsetDb(),110);
+});
+
+for (const [gaps,accepted] of [
+    [[.044],true], [[.1,.1,.1,.1,.1],true], [[.101],false], [[.1,.1,.1,.1,.1,.001],false]
+]) test('window gap budget '+gaps.join('+'),()=>{
+    const {m,q,sample} = setup();
+    let result;
+    for (const gap of gaps) {
+        q.gaps++;
+        q.gapSec = (q.gapSec || 0) + gap;
+        q.canAlign = false;
+        result = sample.read(m,q);
+        if (result) break;
+    }
+    if (!accepted) return assert.equal(result.error,'excessive_gap');
+    sample.add(1e-6,30-q.gapSec);
+    m.nowMs = ()=>30000;
+    const lock = sample.read(m,q);
+    assert.equal(lock.gaps,gaps.length);
+    assert.ok(lock.digitalCoverage<1 && lock.displayCoverage>=.95);
+    assert.ok(Math.abs(lock.digital+60)<1e-7);
+});
+
+test('historical gaps are excluded, actual invalid and out-of-range blocks fail',()=>{
+    for (const kind of ['below','above','invalid','valid']) {
+        const {m,q,sample} = setup();
+        Object.assign(q,{gaps:20,gapSec:1.251,canAlign:true});
+        const w = new sample.constructor(m,q,false);
+        q.total = {[kind]:1};
+        w.add(1e-6,30);
+        m.nowMs = ()=>30000;
+        const result = w.read(m,q);
+        if (kind==='valid') assert.equal(result.gapSec,0);
+        else assert.equal(result.error,kind==='invalid'?'invalid_audio':'out_of_range');
+    }
+});
+
+test('unknown aliases preserve every known input storage key across Reset and release',()=>{
+    for (const id of ['','default','communications']) {
+        const {m,storage,switchTo} = setup();
+        m.isRunning = false;
+        m.applySavedCalibration(118.34);
+        const before = [...storage];
+        switchTo(id);
+        m.isRunning = true;
+        m.beginNewStatisticalSession = ()=>{};
+        m.restartRoundKeepingCapture = ()=>{m.sessionCalibrationOffsetDb=m.calibrationOffsetDb;};
+        m.applySavedCalibration(115);
+        m.showToast = ()=>{};
+        assert.ok(m.resetMeasurement());
+        assert.equal(m.calibrationOffsetDb,115);
+        assert.equal(m.sessionCalibrationOffsetDb,115);
+        assert.deepEqual([...storage],before);
+        m.mediaStream=null;
+        m.releaseCaptureResources();
+        assert.equal(m.calibrationOffsetDb,110);
+        assert.deepEqual([...storage],before);
+        assert.equal(setup(storage).m.loadCalibrationOffsetDb(),118.34);
+    }
+});
+
+test('locked save rechecks identity across confirmation without requiring live canAlign',async()=>{
+    for (const key of ['none','roundId','sessionId','isRunning','calibrationOffsetDb','captureInterrupt','input']) {
+        const {m,sample,q,switchTo} = setup();
+        sample.add(10**(-53/10),30);
+        m.nowMs = ()=>30000;
+        const lock=sample.read(m,q);
+        m.referenceUI={lock,candidate:()=>118.9};
+        m.measurementQuality=()=>({canAlign:false});
+        m.confirmCalibrationRoundRestart=()=>Promise.resolve(true);
+        m.applySavedCalibration=()=>true;
+        const pending=m.saveCalibrationOffsetDb(118.9,lock);
+        if (key==='input') switchTo('test-input-b');
+        else if (key!=='none') m[key]=key==='isRunning'?false:999;
+        assert.equal(await pending,key==='none',key);
+    }
 });

@@ -147,7 +147,8 @@ class SignalUI {
         const warning = !['idle', 'collecting', 'stable'].includes(view);
         const guide = warning && view !== 'short';
         const source = snap ? snap.calibrationStatus : m.calibrationStatusLabel();
-        const alignment = source === m.translations.calibrationDefault ? this.copy.estimate : source;
+        const labelSource = source === m.translations.calibrationDefault ? this.copy.estimate : source;
+        const alignment = snap && source !== m.calibrationStatusLabel() ? m.translations.previousMeasurement + ' · ' + labelSource : labelSource;
         const label = {
             device: this.error, overload: this.copy.gain,
             short: m.translations.qualityShort, conflict: m.translations.qualityConflict,

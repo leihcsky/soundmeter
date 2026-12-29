@@ -290,9 +290,9 @@ describe('Phase 2.1 measurement stability fixes', () => {
         const pages = ['index.html', 'cn/index.html', 'ja/index.html', 'de/index.html', 'ar/index.html'];
         pages.forEach((rel) => {
             const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-            assert.match(html, /reference-alignment\.js\?v=5c1/);
+            assert.match(html, /reference-alignment\.js\?v=5c2/);
             const workflow = fs.readFileSync('js/reference-alignment.js','utf8');
-            assert.match(workflow, /applied = m\.saveCalibrationOffsetDb\(offsetNew\)/);
+            assert.match(workflow, /applied = m\.saveCalibrationOffsetDb\(offsetNew, lock\)/);
             assert.match(workflow, /applied = m\.resetCalibrationOffsetDb\(\)/);
             assert.match(workflow, /if \(applied === false\) return;/);
         });
