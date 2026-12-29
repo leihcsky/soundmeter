@@ -414,11 +414,10 @@
                                     <span class="text-gray-500">Máx: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">Duração: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">Méd. (Leq) é o nível contínuo equivalente desta medição, não a leitura instantânea.</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus">Calibração: padrão</span>
-                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Calibrar leitura</button>
+                                    <span id="qualityNotice" role="status" aria-atomic="true"></span>
+                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">Melhorar precisão</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Como funciona</a>
                                     <a href="../blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">Ver seis comparações de medições de som (em inglês)</a>
                                 </div>
@@ -1436,7 +1435,8 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261228q5a1"></script>
+    <script src="../js/signal-ui.js?v=5b1"></script>
+    <script src="../js/sound-meter.js?v=5b1"></script>
     <script src="../js/visualizer.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1511,6 +1511,24 @@
                 calibrationNeedsRealign: 'Um alinhamento anterior já não é válido. A estimativa padrão está em uso. Alinhe a leitura novamente.',
                 calibrationNeedsRealignShort: 'Padrão — realinhar recomendado',
                 calibrationLegacy: 'Alinhamento antigo salvo',
+                signalUI: {
+                    mic: "Teste de microfone",
+                    collecting: "Verificando sinal…",
+                    stable: "Sinal estável",
+                    estimate: "Estimativa padrão",
+                    improve: "Melhorar precisão",
+                    limited: "Sinal intermitente",
+                    unavailable: "Áudio insuficiente para uma média confiável",
+                    recovered: "Sinal recuperado · As falhas afetam o resultado",
+                    help: "Verificar microfone",
+                    check: "Verificar novamente",
+                    restart: "Nova medição",
+                    device: "Confira o microfone selecionado, o volume de entrada e as permissões do sistema e do navegador. Teste outro microfone ou navegador.",
+                    gain: "Se houver saturação, reduza o ganho ou aumente a distância e recalibre.",
+                    filter: "A supressão de ruído pode filtrar sons ambientes.",
+                    path: "Configurações → Sistema → Som → Entrada → Escolha o microfone → Aprimoramentos de áudio → Desativado",
+                    restore: "Anote o ajuste original. Se disponível, desative a opção e reinicie o navegador para testar. Você pode restaurá-la depois.",
+                },
                 qualityExtrema: 'Amostra incompleta. Mín./máx. apenas das leituras exibidas.',
                 qualityShort: 'Medição muito curta',
                 qualityOverload: 'Entrada saturada',
@@ -1549,7 +1567,6 @@
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
-            const calibrationStatus = document.getElementById('calibrationStatus');
             const calibrationModal = document.getElementById('calibrationModal');
             const calibrationCloseBtn = document.getElementById('calibrationCloseBtn');
             const calibrationSaveBtn = document.getElementById('calibrationSaveBtn');
@@ -1586,29 +1603,7 @@
                 calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
-            const updateCalibrationStatus = () => {
-                if (!calibrationStatus) return;
-                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
-                    calibrationStatus.textContent = calibrationI18n.statusRealign;
-                    return;
-                }
-                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getCalibrationOffsetDb()
-                    : null;
-                if (offset === null) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 110;
-                const delta = offset - baseOffset;
-                if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                calibrationStatus.textContent = calibrationI18n.statusOffset(delta);
-            };
+            const updateCalibrationStatus = () => SoundMeter.renderSessionStatistics();
 
             const closeCalibrationModal = () => {
                 if (!calibrationModal) return;
@@ -1700,7 +1695,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
+                        SoundMeter.calibrationOffsetDb = typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110;
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();

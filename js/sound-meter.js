@@ -308,6 +308,7 @@ const SoundMeter = {
         this.bindVisibilityReset();
         this.ensureMeterUi();
         this.calibrationOffsetDb = this.loadCalibrationOffsetDb();
+        if (typeof SignalUI !== "undefined") this.signalUI = new SignalUI(this);
         this.restoreIdleDisplay();
         this.renderSessionStatistics();
         this.syncControlButtons();
@@ -353,7 +354,8 @@ const SoundMeter = {
                 if (!this.isRunning) {
                     // Keep the previous completed round and report eligibility.
                     this.renderSessionStatistics();
-                    this.showToast(this.describeMicError(error));
+                    if (this.signalUI) this.signalUI.failure(this.describeMicError(error));
+                    else this.showToast(this.describeMicError(error));
                 }
             } finally {
                 this.syncTransportUi();
@@ -560,6 +562,7 @@ const SoundMeter = {
     beginNewStatisticalSession: function(options) {
         options = options || {};
         this.roundId += 1;
+        if (this.signalUI) this.signalUI.error = null;
         if (this.isRunning && this.javascriptNode) this.bindAudioRound(this.sessionId);
         this.sessionStartedAtMs = Date.now();
         this.sessionEndedAtMs = null;
@@ -891,7 +894,8 @@ const SoundMeter = {
         const update = (el, value) => {
             if (el && el.textContent !== value) el.textContent = value;
         };
-        update(note, message);
+        if (this.signalUI) this.signalUI.render(q);
+        else update(note, message);
         update(minEl, q.hideExtrema || minValue == null ? '--' : displayStatistic(minValue));
         update(avgEl, q.reason || leqDb == null ? '--' : displayStatistic(leqDb));
         update(maxEl, q.hideExtrema || maxValue == null ? '--' : displayStatistic(maxValue));
@@ -1833,6 +1837,7 @@ const SoundMeter = {
             this.handleWarmupFrame(frame);
             if (frame.reason === 'track_ended') {
                 this.stopMeter();
+                if (this.signalUI) this.signalUI.failure(this.translations.errorTrackEnded);
                 this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
             }
             return;
@@ -1861,6 +1866,7 @@ const SoundMeter = {
             }));
             if (frame.reason === 'track_ended') {
                 this.stopMeter();
+                if (this.signalUI) this.signalUI.failure(this.translations.errorTrackEnded);
                 this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
             }
             return;
@@ -2459,6 +2465,7 @@ const SoundMeter = {
             if (!this.isCurrentSession(sid) || !this.isRunning) return;
             this.handleCaptureInterruption('track_ended');
             this.stopMeter();
+            if (this.signalUI) this.signalUI.failure(this.translations.errorTrackEnded);
             this.showDisconnectedDisplay(this.t('errorTrackEnded', 'Microphone disconnected. Reconnect the input device and start again.'));
         };
         this.trackMuteHandler = () => {

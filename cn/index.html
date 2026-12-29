@@ -411,11 +411,10 @@
                                     <span class="text-gray-500">最大值: <b id="maxValue" class="text-red-600">--</b></span>
                                     <span class="text-gray-500">时长: <b id="durationValue" class="text-gray-700">00:00</b></span>
                                 </div>
-                                <p id="qualityNotice" role="status" class="text-sm font-semibold text-red-800"></p>
                                 <p id="leqHint" class="text-xs text-gray-500 mt-2 leading-relaxed">平均值 (Leq) 是本轮等效连续声级，不是瞬时读数。</p>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span id="calibrationStatus">对齐：默认</span>
-                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">对齐读数</button>
+                                    <span id="qualityNotice" role="status" aria-atomic="true"></span>
+                                    <button id="openCalibrationBtn" type="button" class="text-blue-700 hover:underline font-semibold">提高准确性</button>
                                     <a href="../accuracy" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">原理说明</a>
                                     <a href="../blog/online-decibel-meter-accuracy-test.html" class="text-gray-600 hover:text-blue-700 hover:underline font-semibold">查看六组分贝计实测对比（英文）</a>
                                 </div>
@@ -1414,7 +1413,8 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../js/sound-meter.js?v=20261228q5a1"></script>
+    <script src="../js/signal-ui.js?v=5b1"></script>
+    <script src="../js/sound-meter.js?v=5b1"></script>
     <script src="../js/visualizer.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1475,6 +1475,24 @@
                 calibrationNeedsRealign: '旧版对齐已失效，当前使用默认估算。请重新对齐读数。',
                 calibrationNeedsRealignShort: '默认 — 建议重新对齐',
                 calibrationLegacy: '已保存的旧版对齐',
+                signalUI: {
+                    mic: "麦克风测试",
+                    collecting: "正在检查信号…",
+                    stable: "信号稳定",
+                    estimate: "默认估算",
+                    improve: "提高准确性",
+                    limited: "信号断续",
+                    unavailable: "可用音频不足，无法可靠计算平均值",
+                    recovered: "信号已恢复，之前的缺失仍影响结果",
+                    help: "检查麦克风",
+                    check: "重新检查",
+                    restart: "开始新测量",
+                    device: "检查所选麦克风、输入音量以及系统和浏览器的麦克风权限。可换用其他麦克风或浏览器对比。",
+                    gain: "输入过载时，请降低增益或远离声源，然后重新对齐。",
+                    filter: "降噪功能可能会过滤环境声。",
+                    path: "设置 → 系统 → 声音 → 输入 → 选择麦克风 → 音频增强 → 关闭",
+                    restore: "先记下原设置。部分设备没有此选项。如可关闭，请关闭后重启浏览器再试，之后可恢复原设置。",
+                },
                 qualityExtrema: '样本不完整，最小值和最大值仅反映可显示的读数。',
                 qualityShort: '测量时间太短',
                 qualityOverload: '输入过载',
@@ -1514,7 +1532,6 @@
             };
 
             const openCalibrationBtn = document.getElementById('openCalibrationBtn');
-            const calibrationStatus = document.getElementById('calibrationStatus');
             const calibrationModal = document.getElementById('calibrationModal');
             const calibrationCloseBtn = document.getElementById('calibrationCloseBtn');
             const calibrationSaveBtn = document.getElementById('calibrationSaveBtn');
@@ -1551,29 +1568,7 @@
                 calibrationSaveBtn.disabled = !(isMeasuring && hasAvg && SoundMeter.measurementQuality().canAlign);
             };
 
-            const updateCalibrationStatus = () => {
-                if (!calibrationStatus) return;
-                if (SoundMeter && SoundMeter.calibrationNeedsRealign) {
-                    calibrationStatus.textContent = calibrationI18n.statusRealign;
-                    return;
-                }
-                const offset = SoundMeter && typeof SoundMeter.getCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getCalibrationOffsetDb()
-                    : null;
-                if (offset === null) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                const baseOffset = SoundMeter && typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function'
-                    ? SoundMeter.getDefaultCalibrationOffsetDb()
-                    : 110;
-                const delta = offset - baseOffset;
-                if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) {
-                    calibrationStatus.textContent = calibrationI18n.statusDefault;
-                    return;
-                }
-                calibrationStatus.textContent = calibrationI18n.statusOffset(delta);
-            };
+            const updateCalibrationStatus = () => SoundMeter.renderSessionStatistics();
 
             const closeCalibrationModal = () => {
                 if (!calibrationModal) return;
@@ -1665,7 +1660,7 @@
                         try {
                             localStorage.removeItem('soundmeter_calibration_offset_db');
                         } catch (_) {}
-                        SoundMeter.calibrationOffsetDb = (typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110);
+                        SoundMeter.calibrationOffsetDb = typeof SoundMeter.getDefaultCalibrationOffsetDb === 'function' ? SoundMeter.getDefaultCalibrationOffsetDb() : 110;
                     }
                     if (applied === false) return;
                     updateCalibrationStatus();
