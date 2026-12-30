@@ -246,6 +246,8 @@ test('article keeps publication date and sitemap tracks editorial changes separa
         if (loc.startsWith('blog/') && loc !== 'blog/' && loc !== 'blog/online-decibel-meter-accuracy-test') {
             const html = read(loc + '.html');
             assert.match(html, /"datePublished": "2026-12-29"/);
+            assert.ok(html.includes('two identical HP OmniBook X laptops running the same operating system version'));
+            assert.match(html, /7 dB .*all five/);
             assert.match(html, /Updated December 30, 2026/);
             assert.match(html, /"dateModified": "2026-12-30"/);
             assert.equal(entry[1], '2026-12-30', loc);
