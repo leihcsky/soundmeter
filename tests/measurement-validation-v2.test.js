@@ -243,6 +243,14 @@ test('article keeps publication date and sitemap tracks editorial changes separa
         'blog/', 'blog/microphone-input-volume-decibel-readings', 'blog/why-sound-meter-readings-differ']) {
         const entry = sitemap.match(new RegExp(`https://realtimesoundmeter\\.org/${loc}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`));
         assert.ok(entry, `sitemap lastmod missing for ${loc}`);
+        if (loc.startsWith('blog/') && loc !== 'blog/' && loc !== 'blog/online-decibel-meter-accuracy-test') {
+            const html = read(loc + '.html');
+            assert.match(html, /"datePublished": "2026-12-29"/);
+            assert.match(html, /Updated December 30, 2026/);
+            assert.match(html, /"dateModified": "2026-12-30"/);
+            assert.equal(entry[1], '2026-12-30', loc);
+            continue;
+        }
         assert.equal(entry[1], loc === 'methodology' ? '2026-12-24' : loc === 'changelog' ? latest[1] : editorialDate, `${loc} lastmod`);
     }
     assert.doesNotMatch(sitemap, /2026-12-dsp-verification|measurement-validation-v2/);

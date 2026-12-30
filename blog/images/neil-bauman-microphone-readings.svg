@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" role="img" aria-labelledby="title desc">
+<title id="title">How Three Microphones Responded to Windows Input Volume Changes</title>
+<desc id="desc">Dr. Neil Bauman’s Firefox observations at 0, 25, 50, 75 and 100 percent. Computer 1 built-in: 24, 26, 29, 32, 36 dB. Computer 2 built-in: 31, 33, 36, 39, 43 dB. Logitech webcam: 32 dB throughout. Full table precedes this figure.</desc>
+<rect width="640" height="680" rx="22" fill="#f1f5ff"/>
+<g font-family="Arial,sans-serif" font-size="24" fill="#163354">
+<g font-weight="bold" font-size="28"><text x="28" y="41">How Three Microphones Responded</text>
+<text x="28" y="76">to Windows Input Volume Changes</text></g>
+<path stroke="#cbd5e1" d="M96 600H590"/><text x="80" y="608" text-anchor="end">20</text>
+<path stroke="#cbd5e1" d="M96 530H590"/><text x="80" y="538" text-anchor="end">25</text>
+<path stroke="#cbd5e1" d="M96 460H590"/><text x="80" y="468" text-anchor="end">30</text>
+<path stroke="#cbd5e1" d="M96 390H590"/><text x="80" y="398" text-anchor="end">35</text>
+<path stroke="#cbd5e1" d="M96 320H590"/><text x="80" y="328" text-anchor="end">40</text>
+<path stroke="#cbd5e1" d="M96 250H590"/><text x="80" y="258" text-anchor="end">45</text>
+<text x="96" y="631" text-anchor="middle">0</text>
+<text x="219" y="631" text-anchor="middle">25</text>
+<text x="342" y="631" text-anchor="middle">50</text>
+<text x="465" y="631" text-anchor="middle">75</text>
+<text x="588" y="631" text-anchor="middle">100</text>
+<text transform="translate(30 425) rotate(-90)" text-anchor="middle">Reported sound meter reading (dB)</text>
+<text x="341" y="667" text-anchor="middle">Windows microphone input volume (%)</text>
+<text x="121" y="124">Computer 1 · Built-in microphone</text>
+<g stroke="#1d4ed8" stroke-width="4" fill="none" stroke-dasharray="none"><path d="M30 116h72"/><polyline points="96,544 219,516 342,474 465,432 588,376"/></g>
+<circle cx="66" cy="116" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<circle cx="96" cy="544" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<circle cx="219" cy="516" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<circle cx="342" cy="474" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<circle cx="465" cy="432" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<circle cx="588" cy="376" r="10" fill="white" stroke="#1d4ed8" stroke-width="4"/>
+<text x="121" y="163">Computer 2 · Built-in microphone</text>
+<g stroke="#047857" stroke-width="4" fill="none" stroke-dasharray="14 7"><path d="M30 155h72"/><polyline points="96,446 219,418 342,376 465,334 588,278"/></g>
+<path fill="#047857" d="M66 145l10 10-10 10-10-10Z"/>
+<path fill="#047857" d="M96 436l10 10-10 10-10-10Z"/>
+<path fill="#047857" d="M219 408l10 10-10 10-10-10Z"/>
+<path fill="#047857" d="M342 366l10 10-10 10-10-10Z"/>
+<path fill="#047857" d="M465 324l10 10-10 10-10-10Z"/>
+<path fill="#047857" d="M588 268l10 10-10 10-10-10Z"/>
+<text x="121" y="202">Computer 2 · Logitech webcam microphone</text>
+<g stroke="#b45309" stroke-width="4" fill="none" stroke-dasharray="5 5"><path d="M30 194h72"/><polyline points="96,432 219,432 342,432 465,432 588,432"/></g>
+<rect x="61" y="189" width="10" height="10" fill="#b45309"/>
+<rect x="91" y="427" width="10" height="10" fill="#b45309"/>
+<rect x="214" y="427" width="10" height="10" fill="#b45309"/>
+<rect x="337" y="427" width="10" height="10" fill="#b45309"/>
+<rect x="460" y="427" width="10" height="10" fill="#b45309"/>
+<rect x="583" y="427" width="10" height="10" fill="#b45309"/>
+</g></svg>
