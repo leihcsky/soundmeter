@@ -42,7 +42,7 @@
       "image": "https://realtimesoundmeter.org/blog/images/microphone-input-volume-test.png",
       "dateCreated": "2026-12-29",
       "datePublished": "2026-12-29",
-      "dateModified": "2026-12-29",
+      "dateModified": "2026-12-30",
       "author": {
         "@type": "Organization",
         "name": "RealTimeSoundMeter team"
@@ -167,6 +167,11 @@
         .field th,.field td {padding:10px 6px;border-bottom:1px solid #cbd5e1;text-align:left;line-height:1.45}
         .field th {background:#eff6ff;color:#172554}
         @media(max-width:520px){.field table {font-size:13px} .field th,.field td {padding:8px 3px;hyphens:auto}}
+    .mic-data {overflow-x:auto;margin:1.4rem 0}
+        .mic-data caption {padding:0 0 .8rem;text-align:left;font-weight:600}
+        .field .mic-data table {min-width:580px;margin:0;font-size:15px}
+        .field .mic-data :is(th,td) {padding:10px;text-align:center}
+        .mic-data tfoot {font-weight:700;background:#eff6ff}
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -295,7 +300,7 @@
 
         <article class="field">
             <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">How Microphone Input Volume Affects Decibel Readings: A 29.7 dB Difference in Our Test</h1>
-            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 29, 2026</p>
+            <p class="text-sm text-gray-500 mb-6">By the RealTimeSoundMeter team · Published December 29, 2026 · Updated December 30, 2026</p>
             <p class="mb-4 leading-relaxed">Yes. On one Windows 11 laptop, moving the microphone input volume from 54 to 100 took our browser sound meter from 51.8 to 81.5 dB. The iPhone reference stayed between 64.5 and 65.0 dBA across all six settings. That’s a 29.7 dB swing on the laptop while the phone moved through a range of just half a decibel.</p>
                 <p class="mb-4 leading-relaxed">If you’re measuring a classroom fan before and after a repair, a change in input volume could easily overwhelm the difference you’re trying to measure. There’s a simple precaution you can take before the first reading. Write down the microphone setting alongside the result.</p>
                 <nav aria-label="In this article"><strong>In this article</strong><a href="#why">Why we changed the input volume</a>
@@ -303,6 +308,7 @@
 <a href="#results">The results: a 29.7 dB difference</a>
 <a href="#gain">What happens between air pressure and a browser reading?</a>
 <a href="#setting">Should you set microphone volume to 85?</a>
+<a href="#neil-bauman">Independent microphone tests by Dr. Neil Bauman</a>
 <a href="#repeat">How to make a useful before-and-after comparison</a>
 <a href="#limits">What the experiment leaves open</a>
 <a href="#faq">Common questions about microphone volume</a></nav>
@@ -335,10 +341,43 @@
                 <h2 id="setting" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Should you set microphone volume to 85?</h2>
                 <p class="mb-4 leading-relaxed">No universal setting emerged. At 85 our historical estimate of 64.6 dB happened to come close to 64.5 dBA on the phone. We tried one source level at that setting. We don’t know how the same pair would have compared with a quiet refrigerator or a high-pitched whistle.</p>
                 <p class="mb-4 leading-relaxed">Moving the slider until a room “looks quiet enough” makes future comparisons hard to interpret. Pick a setting that gives a usable signal without overload. Keep it fixed. If you have a suitable reference, use <a href="/accuracy">Improve accuracy</a> to align a simultaneous average and check it again at a different level.</p>
+                <h2 id="neil-bauman" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Independent Microphone Tests by Dr. Neil Bauman</h2>
+                <p class="mb-4 leading-relaxed">Dr. Neil Bauman, director of the <a href="https://hearinglosshelp.com/">Center for Hearing Loss Help</a> and curator of the <a href="https://www.hearingaidmuseum.com/">Hearing Aid Museum</a>, independently tested RealTimeSoundMeter in Firefox on two computers. He used the built-in microphone on each computer and also tried a Logitech webcam microphone on the second one. He shared his observations and gave us permission to publish them.</p>
+                <p class="mb-4 leading-relaxed">His second computer offers a useful way to look at the Windows slider. At 100%, its built-in microphone gave a reading of 43 dB. With the webcam selected, he saw 32 dB. At 0%, the built-in reading had fallen to 31 dB, while the webcam still showed 32 dB.</p>
+                <div class="mic-data" tabindex="0" role="region" aria-labelledby="mic-caption">
+                <table>
+                <caption id="mic-caption">Readings Dr. Bauman reported in Firefox, by Windows input setting</caption>
+                <thead><tr><th scope="col">Windows microphone input volume</th><th scope="col">Computer 1<br>Built-in microphone</th><th scope="col">Computer 2<br>Built-in microphone</th><th scope="col">Computer 2<br>Logitech webcam microphone</th></tr></thead>
+                <tbody>
+                <tr><th scope="row">100%</th><td>36 dB</td><td>43 dB</td><td>32 dB</td></tr>
+                <tr><th scope="row">75%</th><td>32 dB</td><td>39 dB</td><td>32 dB</td></tr>
+                <tr><th scope="row">50%</th><td>29 dB</td><td>36 dB</td><td>32 dB</td></tr>
+                <tr><th scope="row">25%</th><td>26 dB</td><td>33 dB</td><td>32 dB</td></tr>
+                <tr><th scope="row">0%</th><td>24 dB</td><td>31 dB</td><td>32 dB</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Observed range</th><td>12 dB</td><td>12 dB</td><td>0 dB</td></tr></tfoot>
+                </table>
+                </div>
+                <figure>
+                <img src="images/neil-bauman-microphone-readings.svg" width="640" height="680" alt="From 0% to 100%, the built-in readings rise from 24 to 36 dB and from 31 to 43 dB. The webcam stays at 32 dB.">
+                <figcaption>At 75%, the circle and square share one point at 32 dB. The lines connect five reported settings for each microphone.</figcaption>
+                </figure>
+                <h3>What these results tell us</h3>
+                <p class="mb-4 leading-relaxed">Both built-in microphones spanned 12 dB. The second computer read 7 dB higher at every matching percentage. You can see the pattern even in the smaller steps. Moving from 25% to 50% raised both readings by 3 dB, while moving from 75% to 100% raised both by 4 dB.</p>
+                <p class="mb-4 leading-relaxed">The computers were about 12 inches (30 cm) apart. Even at that distance, microphone position, sensitivity, input gain and audio processing can all affect what reaches the browser. The sound source was unconfirmed, and there were no external reference readings to tell us which computer came closer to the actual room level.</p>
+                <p class="mb-4 leading-relaxed">The Logitech webcam returned 32 dB at all five settings. Its driver, hardware gain or internal processing could help explain the flat line. The observations don’t establish the cause or tell us how another Logitech, USB or external microphone would behave.</p>
+                <p class="mb-4 leading-relaxed">Our laptop reading changed by 29.7 dB over a smaller part of the slider, from 54 to 100. Dr. Bauman used different equipment in a different environment and covered 0% to 100%. These independent observations illustrate why a Windows percentage can’t serve as a common gain scale or a measure of sound pressure. There’s no single percentage we can recommend across devices.</p>
+                <p class="mb-4 leading-relaxed">These were everyday checks. The exact durations, computer models, operating system and Firefox versions, meter software version, calibration offset and full room conditions weren’t documented. We’ve kept the readings separate from our Windows 11 experiment and phone comparisons above. We can’t verify them as LAeq measurements or treat them as laboratory results.</p>
+                <h3>When steady sounds disappear</h3>
+                <p class="mb-4 leading-relaxed">Dr. Bauman also noticed a problem similar to ours when measuring steady background sound in Firefox with the built-in microphones. Turning off Windows Audio enhancements improved measurements on both computers. With the webcam, he noticed no clear difference between on and off. Our <a href="/blog/why-sound-meter-readings-differ#filter">guide to disappearing readings</a> shows where to find that switch if your device offers it.</p>
                 <h2 id="repeat" class="text-2xl font-bold text-gray-900 mt-10 mb-4">How to make a useful before-and-after comparison</h2>
                 <p class="mb-4 leading-relaxed">Start by recording the microphone name, Windows input volume and any optional enhancement settings. Use the same browser and microphone for both runs. After connecting a headset, double-check which input the browser selected.</p>
                 <p class="mb-4 leading-relaxed">Mark the positions of the microphone and sound source. If you use a phone as a reference, put its microphone close to the laptop’s without covering either opening. Use a steady external sound and start the two averages together. Keep both devices still until the interval ends.</p>
                 <p class="mb-4 leading-relaxed">Repeat once without changing anything. That second run gives you a sense of how much variation to expect from the setup itself. Then change only the item you’re investigating. If you change microphones, gain or processing settings, repeat the reference alignment before comparing absolute levels.</p>
+                <h3>For built-in laptop microphones</h3>
+                <p class="mb-4 leading-relaxed">Confirm that the browser is using the laptop microphone and note the original input volume. If steady sounds disappear, record the enhancement setting and temporarily turn enhancements off where available. Restart the browser and repeat the measurement. Restore the original settings if needed, and realign after changing the microphone settings.</p>
+                <h3>For external USB or webcam microphones</h3>
+                <p class="mb-4 leading-relaxed">Select the external microphone explicitly. With a steady sound playing, check whether changing the system input level changes the recorded level. If it doesn’t, look for a gain dial or a control in the manufacturer’s software. Keep the configuration fixed during comparisons and use a suitable reference meter when available.</p>
                 <h2 id="limits" class="text-2xl font-bold text-gray-900 mt-10 mb-4">What the experiment leaves open</h2>
                 <p class="mb-4 leading-relaxed">Six positions on one slider give us one response pattern for one array, browser and driver configuration. We have no independent device validation of that pattern. The phone was a comparison reference and the experiment cannot establish certified accuracy. Our <a href="/validation">other field comparisons</a> show why the equipment and test conditions belong beside the numbers.</p>
                 <h2 id="faq" class="text-2xl font-bold text-gray-900 mt-10 mb-4">Common questions about microphone volume</h2>
@@ -352,7 +391,9 @@
                 <p class="mb-4 leading-relaxed">This meter cannot reliably read the Windows slider. Check it in system settings. The microphone permission prompt only tells you about access.</p>
                 <h3>Should I recalibrate after changing gain?</h3>
                 <p class="mb-4 leading-relaxed">Yes, if you rely on an absolute comparison. Without a reference, start a new series and compare changes within that series.</p>
-            <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Related reading</h2>
+            <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Acknowledgments</h2>
+                <p class="mb-4 leading-relaxed">We thank <a href="https://hearinglosshelp.com/meet-the-director/">Dr. Neil Bauman</a> of the Center for Hearing Loss Help for testing RealTimeSoundMeter independently, sharing his readings and granting permission to publish them. His comparison of two inputs on the same computer helped us explain why the first troubleshooting step is to check which microphone is active.</p>
+                <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Related reading</h2>
             <p><a href="/blog/why-sound-meter-readings-differ">Why Your Online Decibel Meter Shows Different Readings: 7 Causes and Fixes</a></p>
             <p><a href="/blog/online-decibel-meter-accuracy-test">Six comparisons with the NIOSH app</a></p>
         </article>
